@@ -91,6 +91,7 @@ Add one content file per assumption table, following `content/securities-haircut
 - Call the product **Console** in anything written, never Explorer.
 - Numbers appear only as labelled examples; the guide stores no bank's results.
 - All page text comes from `content/*.json`; `js/app.js` should stay generic.
+- Every query in `queries.json` must run as copied: real Demo Acme dev values at the top (role, warehouse, database, project 401, Idiosyncratic), no `<PLACEHOLDER>`s and no `SET` variables. Before pushing, run each query's stored SQL unchanged with `snow sql -c edp-ilst-sso -f …`.
 - Check phone width (about 390px): the nav collapses, tables and SQL scroll in their own box.
 
 ## Also in the repo

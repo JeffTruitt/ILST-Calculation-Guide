@@ -344,7 +344,7 @@
         shot(s.screenshot, 'Snowflake worksheet header with the role, warehouse and database pickers', s.markers, 'Screenshot from Snowflake, dev environment.') +
         markerLegend(s.markers) +
         h2('Helpful queries') +
-        '<p class="p">Click a query to see its SQL, or use Copy to grab it straight away. Every query starts with the same five values to set for your environment: role, warehouse, database, project number and scenario. <a href="#queries">See all Snowflake queries</a>.</p>' +
+        '<p class="p">Click a query to see its SQL, or use Copy to grab it straight away. Every query runs as copied against Demo Acme dev (project 401, Idiosyncratic). For another environment or project, change the role, warehouse, database, project number and scenario at the top. <a href="#queries">See all Snowflake queries</a>.</p>' +
         queryList({ scope: s.queryGroup, search: false }) +
         (s.placeholderNote ? '<div class="notice">' + esc(s.placeholderNote) + ' Run the <b>Setup</b> queries first to confirm the names.</div>' : '');
     },
@@ -408,7 +408,7 @@
       '<main class="main" id="main">' +
         '<div class="main-head"><div class="page-head-row"><div style="display:flex;flex-direction:column;gap:6px;flex:1 1 360px">' +
           '<div class="eyebrow">Snowflake</div><h1>Snowflake queries</h1>' +
-          '<p>All ' + n + ' queries in the guide, for any environment and any bank\'s data. Search, open a query to see its SQL, then copy it into a Snowflake worksheet. Set the five values at the top of each query first: role, warehouse, database, project number and scenario.</p></div>' +
+          '<p>All ' + n + ' queries in the guide, for any environment and any bank\'s data. Search, open a query to see its SQL, then copy it into a Snowflake worksheet. Each runs as copied against Demo Acme dev (project 401, Idiosyncratic); for another environment or project, change the role, warehouse, database, project number and scenario at the top.</p></div>' +
           '<a class="btn btn-primary" href="' + esc(workspaceUrl()) + '" target="_blank" rel="noopener">OPEN IN SNOWFLAKE ↗</a></div></div>' +
         '<div class="main-body">' + queryList({ scope: 'all', search: true }) +
           ((state.queries.placeholders || []).length ? '<div class="notice">Schema and table names are placeholders until confirmed: ' +
