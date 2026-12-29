@@ -43,6 +43,5 @@ Screenshot markers use `x` and `y` as percentages of the image's width and heigh
 
 ## Open items
 
-- **Table names:** `<ILST_SCHEMA>`, `<ASSUMPTION_TABLE>`, `<RESULT_TABLE>`, `<WALK_PLAN_TABLE>` are placeholders. Run *Setup › Find the ILST tables in this database* in dev and replace them. Column names in queries B, C and F need checking.
 - **Step 3 screenshots:** Results › Monetization and Results › Liquidity walk are not in the ILST dev build yet (checked 29 Dec 2026).
 - **Missing table codes:** Cash › Other inflow, Securities › FHLB collateral haircut, Securities › Prepayment speed.

@@ -36,7 +36,22 @@ Each content file lists its sources in `sources`; the guide shows them at the bo
 
 ## Next tasks, in order
 
-### 1. Confirm Snowflake names and fix the SQL (`content/queries.json`)
+### 1. Confirm Snowflake names and fix the SQL (`content/queries.json`): done 29 Dec 2026
+
+Confirmed in DemoAcme DEV and the queries rewritten; all seven haircut queries return rows for project 401, and query C ties to Excel for Idiosyncratic ($2,400,000,000). What the data model turned out to be:
+
+| What | Where |
+|---|---|
+| Positions | `APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT`. Column names have underscores: `AS_OF_DATE`, `LOAD_ID`, `SEC_ID`, `MKT_VAL`, `ILST_ACCOUNT_NUM` (numeric account), `UNENCUMBERED`, `TREASURY_CONTROL`, `SETTLEMENT_INDICATOR`, `LONG_SHORT_INDICATOR`, `PLEDGED_TO_FUNDING_ID`, `ENCUMBRANCE_TYPE`, `COLLATERAL_CLASS` |
+| Leaf mnemonic | `APP_ILST_DATA.REF_SACCOUNTSETUP` (`ACCOUNTNUM` → `MNEMONIC`, per `VERSION_ID`) |
+| Project | `APP_ILST_DATA.PROJECT` (`AS_OF_DATE`, `POSITION_RUN_ID` = the view's `LOAD_ID`, `SETUP_VERSION_ID`); scenario names in `PROJECT_SCENARIO` (`SCENARIO_NUM`, `SCENARIO_NAME`); runs in `PROJECT_RUN` (`BATCH_ID`, `STATUS`, `FINISHED_AT`) |
+| Haircut tables | `APP_ILST_DATA.VW_SETUP_LOOKUP_DATA` (`VERSION_ID`, `MNEMONIC` = `ILST_HAIRCUT` / `ILST_HAIRCUT_CHANNEL`, `ACCOUNTMNEMONIC`, `SCENARIONUM`, `ROWID`, `RESULT`), a decoded view over `LOOKUP_DATA` |
+| Walk plan | `APP_ILST_DATA.MON_PLAN_ROW` (`VERSION_ID`, `ROWID`, `SCENARIONUM`, `ACCOUNTMNEMONIC`, `CHANNEL`, `VENUE`, `COUNTERPARTYCODE`, `PRIORITY`) |
+| Day-0 buffer | `APP_ILST_DATA.RES_BUFFER` (`BATCH_ID`, `PROJECT_ID`, `SCENARIO` number, `LEAF`, `KIND`, `INVENTORY`, `HAIRCUT`, `BUFFER_VALUE`). No as-of date or day column; filter by the run |
+
+Results are keyed by project, scenario number and run, so the queries now take a project number instead of an as-of date and derive the rest. They use a `params` CTE rather than `SET` variables, which Snowsight drops.
+
+The original brief for this task, kept for reference:
 
 The queries use the schemas from the 15 Dec inventory, but column names and the assumption and result tables are unconfirmed. Run:
 
@@ -57,6 +72,8 @@ Queries are lettered A, B, C… by their order within a group, and the how-to-te
 ### 2. Confirm the Reg YY buffer check tile
 
 Step 3 marker 4 points at the "Reg YY buffer check (30 days)" tile on Results › Overview. It's unclear whether it shows the day-0 buffer or its surplus over the 30-day net need (Market-wide shows $895.2M). Check against `RES_SUMMARY` or the dev team, then fix the marker text and the paragraph in `steps.ilstResult.screens[0]`.
+
+Lead from task 1: for run `c7281bd1`, `RES_SUMMARY` Market-wide has `BUFFER` 2,346,000,000, `NET_OUTFLOWS_30` 1,450,835,636 and `BUFFER_SURPLUS` 895,164,364, so $895.2M looks like the surplus (buffer less 30-day net need), not the buffer. Confirm with dev before changing the text.
 
 ### 3. Step 3 screenshots (waiting on dev)
 

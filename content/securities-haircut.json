@@ -308,8 +308,7 @@
         }
       ],
       "workspaceUrl": "https://app.snowflake.com/east-us-2.azure/eha18763/#/workspaces/ws/USER%24/PUBLIC/DEFAULT%24/ILST%20-%20Demo%20Acme.sql",
-      "queryGroup": "Securities › Haircut",
-      "placeholderNote": "Schema names come from the DemoAcme DEV inventory (15 Dec 2026): positions in APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT, the library and monetization plan in APP_ILST_DATA (LOOKUP_SETUP, LOOKUP_DATA, MON_PLAN, MON_PLAN_ROW). Column names, and the result tables, are still to confirm: <ASSUMPTION_TABLE>, <RESULT_TABLE> and <WALK_PLAN_TABLE> remain placeholders."
+      "queryGroup": "Securities › Haircut"
     },
     "excelInput": [
       {
@@ -396,7 +395,7 @@
     ]
   },
   "howToTest": [
-    "Note the run's scenario and as-of date in ILST.",
+    "Note the project number (in the project's URL) and the run's scenario in ILST.",
     "Open the haircut table (step 2) and note each leaf's haircut for that scenario.",
     "Run query A for eligible market value by leaf (step 4).",
     "Work out eligible MV × (1 − haircut) per leaf.",
