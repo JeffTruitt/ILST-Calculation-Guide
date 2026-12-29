@@ -108,8 +108,50 @@
           "kind": "Table",
           "row": "One row per row of the monetization plan, per setup version and scenario.",
           "columns": "VERSION_ID, ROWID, SCENARIONUM, ACCOUNTMNEMONIC (the leaf), CHANNEL (Sale, Repo, FHLB advance, Discount window), VENUE (Bilateral, FICC), COUNTERPARTYCODE, PRIORITY",
-          "use": "The walk plan: which leaf is turned into cash through which channel and venue, and in what order. Its ROWID is the walk row in RES_WALK_ROW_DAILY and VW_RUN_WALK_COLLATERAL. COUNTERPARTYCODE is the repo counterparty for a bilateral repo row (BNY_MELLON, JPMORGAN_CHASE_BANK): the counterparty assumptions are entered by. It is not the COUNTERPARTY on a position.",
+          "use": "The walk plan: which leaf is turned into cash through which channel and venue, and in what order. Its ROWID is the walk row in RES_WALK_ROW_DAILY and VW_RUN_WALK_COLLATERAL, and the ROW_ID that capacity is entered by (PROJECT_WALK_CAPACITY). S2, S3 and S4 list one row per plan row. COUNTERPARTYCODE is the repo counterparty for a bilateral repo row (BNY_MELLON, JPMORGAN_CHASE_BANK): the counterparty assumptions are entered by. It is not the COUNTERPARTY on a position.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.MON_PLAN_ROW LIMIT 100;"
+        }
+      ]
+    },
+    {
+      "name": "Monetization walk inputs",
+      "text": "What the walk can do each day, entered on the project rather than in the setup version: capacity per walk row and the repo line left with each counterparty.",
+      "tables": [
+        {
+          "name": "PROJECT_WALK_CAPACITY",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per walk row, per project and scenario.",
+          "columns": "PROJECT_ID, SCENARIO_NUM, ROW_ID, LEAF, CHANNEL, VENUE, COUNTERPARTY_CODE, SOURCE, CONFIRMED, IS_NEW, UPDATED_BY_NAME, UPDATED_AT",
+          "use": "The walk rows capacity is entered for, keyed by ROW_ID (the plan row's ROWID in MON_PLAN_ROW), with where the value came from (SOURCE) and whether it was confirmed. S3 reads it.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.PROJECT_WALK_CAPACITY LIMIT 100;"
+        },
+        {
+          "name": "PROJECT_WALK_CAPACITY_STEP",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per walk row and capacity step, per project and scenario.",
+          "columns": "PROJECT_ID, SCENARIO_NUM, ROW_ID, FROM_DAY, AMOUNT_PER_DAY",
+          "use": "How much the walk row can sell or pledge per day from FROM_DAY on. A row that opens later has a 0 step from day 1, then its amount (Demo Acme, Idiosyncratic: municipal sales 20M a day from day 3). S3 reads it.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.PROJECT_WALK_CAPACITY_STEP LIMIT 100;"
+        },
+        {
+          "name": "PROJECT_REPO_LINE",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per repo counterparty, per project.",
+          "columns": "PROJECT_ID, COUNTERPARTY_CODE, LINE_LEFT, SOURCE, CONFIRMED, IS_NEW, UPDATED_BY_NAME, UPDATED_AT",
+          "use": "The repo line left with each counterparty at the as-of date: the facility less what is already borrowed (Demo Acme: BNY Mellon 500M, JPMorgan Chase Bank 400M). S4 reads it.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.PROJECT_REPO_LINE LIMIT 100;"
+        },
+        {
+          "name": "REF_MON_COUNTERPARTY",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per repo counterparty.",
+          "columns": "CODE, NAME, SORT_ORDER",
+          "use": "Turns a counterparty code such as BNY_MELLON into the name ILST shows. S4 reads it. It isn't versioned.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.REF_MON_COUNTERPARTY LIMIT 100;"
         }
       ]
     },
@@ -123,7 +165,7 @@
           "kind": "View",
           "row": "One row per security position, per as-of date and load.",
           "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, CUSIP, MKT_VAL, CURR_FACE, ILST_ACCOUNT_NUM, UNENCUMBERED, TREASURY_CONTROL, SETTLEMENT_INDICATOR, LONG_SHORT_INDICATOR, ENCUMBRANCE_TYPE, PLEDGED_TO_FUNDING_ID, COLLATERAL_CLASS, COUNTERPARTY, COUNTERPARTY_TYPE",
-          "use": "The securities the haircut applies to, one row per instrument, with the flags that decide whether each is eligible. Query P1 reads it for the project's LOAD_ID and shows each instrument's CUSIP, collateral class, COUNTERPARTY (the issuer; blank for Treasury, agency and GSE securities), COUNTERPARTY_TYPE and the four flags, with IN_BUFFER and EXCLUDED_REASON worked out from them; S1 lists every position on a Securities leaf as stored; the data checks look for missing leaves and blank flags.",
+          "use": "The securities the haircut applies to, one row per instrument, with the flags that decide whether each is eligible. Query P1 reads it for the project's LOAD_ID and shows each instrument's CUSIP, collateral class, COUNTERPARTY (the issuer; blank for Treasury, agency and GSE securities), COUNTERPARTY_TYPE and the four flags, with IN_BUFFER and EXCLUDED_REASON worked out from them; S1 lists every position on a Securities leaf as stored; S5 totals each leaf's market value and the part that passes the four flags; the data checks look for missing leaves and blank flags.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT LIMIT 100;"
         },
         {
@@ -192,7 +234,7 @@
           "kind": "Table",
           "row": "One row per leaf, per scenario and run: the day-0 buffer.",
           "columns": "BATCH_ID, PROJECT_ID, SCENARIO, LEAF, KIND (SECURITY or CASH), INVENTORY, HAIRCUT (the valuation haircut rate), BUFFER_VALUE",
-          "use": "R1 Excel Output Compare lays it out like the Excel buffer table (Securities!A31:F36), and R3 shows the account's raw row. It has no date column, so filter by the run.",
+          "use": "R1 Excel Output Compare lays it out like the Excel buffer table (Securities!A31:F36), R3 shows the account's raw row, S5 sets it beside the positions that pass the four flags and S6 totals the securities rows per scenario. It has no date column, so filter by the run.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_BUFFER LIMIT 100;"
         },
         {
@@ -201,7 +243,7 @@
           "kind": "Table",
           "row": "One row per walk row, per business day, scenario and run, holding the position to date (cumulative).",
           "columns": "BATCH_ID, JOB_ID, SCENARIO, ROWID, LEAF, PRIORITY, DAY, INVENTORY, CAPACITY_OPEN, HAIRCUT (the total rate: valuation + collateral), MODE_A_USED, MODE_A_CASH, MODE_B_USED, MODE_B_CASH",
-          "use": "R2 returns its raw rows for one leaf, every column as stored. The run writes business days only, so a missing day means no row was written, not zero. MODE_B_USED and MODE_B_CASH are empty in Demo Acme.",
+          "use": "R2 returns its raw rows for one leaf, every column as stored; S4 takes each repo row's MODE_A_USED on its last stored day to see whether the repo line ran out. The run writes business days only, so a missing day means no row was written, not zero. MODE_B_USED and MODE_B_CASH are empty in Demo Acme.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_WALK_ROW_DAILY LIMIT 100;"
         },
         {
@@ -210,7 +252,7 @@
           "kind": "View",
           "row": "One row per walk row, per scenario and run.",
           "columns": "BATCH_ID, SCENARIO, ROW_ID, COLLATERAL (the collateral haircut rate)",
-          "use": "The collateral haircut the run used for each walk row: the part of the walk row's total HAIRCUT that isn't the valuation haircut. No query reads it now.",
+          "use": "The collateral haircut the run used for each walk row: the part of the walk row's total HAIRCUT that isn't the valuation haircut. S2 shows it beside the value entered in ILST_HAIRCUT_CHANNEL.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.VW_RUN_WALK_COLLATERAL LIMIT 100;"
         },
         {
@@ -219,8 +261,35 @@
           "kind": "Table",
           "row": "One row per scenario and run: the headline metrics.",
           "columns": "BATCH_ID, PROJECT_ID, SCENARIO, RESOURCES_30, NET_OUTFLOWS_30, RATIO_30, SURPLUS_30, SURVIVAL_DAY, RATIO_365, BUFFER, BUFFER_SURPLUS, BUFFER_PASSED, HAIRCUT_LOSSES_30",
-          "use": "The check figure for the account trace: with leaf NULL and day_to 30, MODE_A_USED − MODE_A_CASH on R2's securities rows at day 30 adds up to HAIRCUT_LOSSES_30. BUFFER_SURPLUS is the buffer less the 30-day net outflows. No query reads it yet.",
+          "use": "The check figure for the account trace: with leaf NULL and day_to 30, MODE_A_USED − MODE_A_CASH on R2's securities rows at day 30 adds up to HAIRCUT_LOSSES_30. BUFFER_SURPLUS is the buffer less the 30-day net outflows. S6 shows one row per scenario.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_SUMMARY LIMIT 100;"
+        },
+        {
+          "name": "RES_SOURCE",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per buffer leaf, per day (all 365), scenario and run: the walk's running totals for the leaf.",
+          "columns": "BATCH_ID, JOB_ID, PROJECT_ID, SCENARIO, LEAF, KIND (SECURITY or CASH), DAY, INVENTORY, MODE_A_USED, MODE_A_CASH, MODE_B_USED, MODE_B_CASH, INVENTORY_LEFT",
+          "use": "The leaf-level view of the walk: how much of the leaf's inventory its walk rows have used to date and the cash raised (both cumulative), and what is left. S6 adds up the securities leaves on day 30.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_SOURCE LIMIT 100;"
+        },
+        {
+          "name": "RUN_WALK_CAPACITY_STEP",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per walk row and capacity step, per scenario and run: the capacity the run used.",
+          "columns": "BATCH_ID, SCENARIO_NUM, ROW_ID, FROM_DAY, AMOUNT_PER_DAY",
+          "use": "The run's copy of PROJECT_WALK_CAPACITY_STEP, taken when the run started. S3 shows it beside the value entered.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RUN_WALK_CAPACITY_STEP LIMIT 100;"
+        },
+        {
+          "name": "VW_RUN_PLAN_ROW",
+          "schema": "APP_ILST_DATA",
+          "kind": "View",
+          "row": "One row per walk row, per scenario and run: the plan as the run used it.",
+          "columns": "BATCH_ID, SCENARIO, ROW_ID, LEAF, CHANNEL, COUNTERPARTY, LINE_LEFT, PRIORITY, PLAN_ORD",
+          "use": "The run's plan rows with the repo line left it used for each row's counterparty (LINE_LEFT, the run's copy of PROJECT_REPO_LINE). S4 reads LINE_LEFT.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.VW_RUN_PLAN_ROW LIMIT 100;"
         },
         {
           "name": "RES_LEAF_DAILY",
