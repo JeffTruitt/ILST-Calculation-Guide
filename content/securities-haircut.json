@@ -549,7 +549,9 @@
           "title": "Starting point: the account's positions",
           "text": "Run P1 for the account. It lists each position on the leaf with its starting balance and the two flags the buffer reads. Demo Acme has two: SEC002, 800,000,000, unencumbered and under treasury control; and SEC006, 100,000,000, pledged under ISDA001, so encumbered. Only the unencumbered 800,000,000 is inventory for the buffer and the walk.",
           "set": {
-            "where": "At the top of P1, replace the value on the matching line.",
+            "where": "The top of P1 with the account filled in, so it is one copy and paste. Every params line is kept so the rest of the query still runs; the highlighted line is the one set for this trace.",
+            "paste": "Copy this and paste it over everything above {next} in {label}.",
+            "legend": "Set for this trace:",
             "values": [
               {
                 "name": "leaf",
@@ -567,7 +569,9 @@
           "title": "Assumptions applied to this account",
           "text": "Run A1 for the valuation haircut and A4 for the account's monetization plan rows, each with the scenario and version named. Both show version_name and scenario_name first, so you can see which setup the values come from.",
           "set": {
-            "where": "At the top of A1 and of A4, replace the value on each matching line.",
+            "where": "The top of A1 and of A4 with the account, scenario and version filled in, so each is one copy and paste. Every params line is kept so the rest of the query still runs; the highlighted lines are the ones set for this trace.",
+            "paste": "Copy this and paste it over everything above {next} in {label}.",
+            "legend": "Set for this trace:",
             "values": [
               {
                 "name": "leaf",

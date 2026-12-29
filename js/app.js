@@ -169,13 +169,8 @@
     var cats = state.queries.categories || [];
     var html = groups.map(function (g) {
       // labels follow the full group order so "query P1" or "query A" means the same thing everywhere
-      var groupAll = all.filter(function (q) { return q.group === g; });
-      var label = function (q) {
-        if (!q.category) return letter(groupAll.indexOf(q));
-        return q.category + (groupAll.filter(function (x) { return x.category === q.category; }).indexOf(q) + 1);
-      };
       var row = function (q) {
-        var L = label(q);
+        var L = queryLabel(q);
         var open = state.open === q.id;
         var done = state.copied === q.id;
         return '<div class="ql-row' + (open ? ' open' : '') + '">' +
@@ -302,15 +297,7 @@
         v.lastChild.textContent = 'Copied';
         clearTimeout(v._t);
         v._t = setTimeout(function () { v.classList.remove('done'); v.lastChild.textContent = v.getAttribute('data-label'); }, 2500);
-      }).catch(function () { alertless('Copy failed. Select the value and copy it instead.'); });
-      return;
-    }
-    var pv = e.target.closest('.param-value');
-    if (pv && window.getSelection) {
-      var r = document.createRange();
-      r.selectNodeContents(pv);
-      var sel = window.getSelection();
-      sel.removeAllRanges(); sel.addRange(r);
+      }).catch(function () { alertless('Copy failed. Select the SQL and copy it instead.'); });
       return;
     }
     var c = e.target.closest('[data-copy]');
@@ -441,7 +428,7 @@
       var parts = t.parts.map(function (p, i) {
         var out = h2((i + 1) + ' · ' + p.title);
         if (p.text) out += '<p class="p">' + esc(p.text) + '</p>';
-        if (p.set) out += paramsBox(p.set);
+        if (p.set) out += paramsBox(p.set, p.queries);
         if (p.table) out += rulesTable(p.table.columns, p.table.rows, p.table.widths);
         if (p.after) out += '<p class="p">' + esc(p.after) + '</p>';
         if (p.queries) out += queryList({ scope: 'all', search: false, ids: p.queries });
@@ -452,27 +439,63 @@
         parts + notes;
     }
   };
-  // set: { where, values: [{ name, value (the SQL literal, quotes included), note }] }
-  function paramsBox(set) {
+  // The stored query's top section (comments, USE lines, the whole params CTE through its closing "),")
+  // with the value on each "<value> AS <name>" line replaced where `values` names it.
+  // Returns { lines: [{ text, set }], next: the CTE name after params } or null.
+  function paramsTop(sql, values) {
+    var start = sql.search(/^WITH params AS \(/m);
+    if (start < 0) return null;
+    var close = /^\),?[ \t]*$/m.exec(sql.slice(start));
+    if (!close) return null;
+    var end = start + close.index + close[0].length;
+    var used = {}, at = 0;
+    var lines = sql.slice(0, end).split('\n').map(function (line) {
+      var inParams = at >= start;
+      at += line.length + 1;
+      var m = inParams && /^(\s*(?:SELECT\s+)?)(\S.*?)(\s+)(AS\s+)(\w+)(.*)$/.exec(line);
+      if (!m || !Object.prototype.hasOwnProperty.call(values, m[5])) return { text: line, set: false };
+      used[m[5]] = 1;
+      var v = String(values[m[5]]);
+      var pad = Math.max(1, m[2].length + m[3].length - v.length);
+      return { text: m[1] + v + new Array(pad + 1).join(' ') + m[4] + m[5] + m[6], set: true };
+    });
+    Object.keys(values).forEach(function (k) { if (!used[k]) console.warn('params has no ' + k); });
+    var after = /^\s*(\w+)\s+AS\s*\(/m.exec(sql.slice(end));
+    return { lines: lines, next: after ? after[1] + ' AS (' : '' };
+  }
+  function queryLabel(q) {
+    var groupAll = state.queries.queries.filter(function (x) { return x.group === q.group; });
+    if (!q.category) return letter(groupAll.indexOf(q));
+    return q.category + (groupAll.filter(function (x) { return x.category === q.category; }).indexOf(q) + 1);
+  }
+  // set: { where, paste ("{next}" and "{label}" filled in), legend, values: [{ name, value (SQL literal), note }], queries (default: the part's) }
+  function paramsBox(set, partQueries) {
     var vals = set.values || [];
-    // the same layout as the params CTE: value padded to 16, then "AS name,"
-    var all = vals.map(function (v) {
-      var lit = String(v.value);
-      return lit + (lit.length < 16 ? new Array(17 - lit.length).join(' ') : '') + ' AS ' + v.name + ',';
-    }).join('\n');
-    var copyBtn = function (text, label, aria) {
-      return '<button type="button" class="copy-btn" data-copy-value="' + esc(text) + '" data-label="' + esc(label) + '" aria-label="' + esc(aria) + '">' + icon('copy') + esc(label) + '</button>';
-    };
-    var rows = vals.map(function (v) {
-      return '<li class="param"><span class="param-name">' + esc(v.name) + '</span>' +
-        '<code class="param-value" title="Click to select">' + esc(v.value) + '</code>' +
-        copyBtn(v.value, 'Copy', 'Copy ' + v.name + ' value ' + v.value) +
-        (v.note ? '<span class="param-note">' + esc(v.note) + '</span>' : '') + '</li>';
+    var map = {};
+    vals.forEach(function (v) { map[v.name] = v.value; });
+    var blocks = (set.queries || partQueries || []).map(function (id) {
+      var q = state.queries.queries.filter(function (x) { return x.id === id; })[0];
+      var top = q && paramsTop(q.sql, map);
+      if (!top) return '';
+      var L = queryLabel(q);
+      var text = top.lines.map(function (l) { return l.text; }).join('\n');
+      var shown = top.lines.map(function (l) {
+        return l.set ? '<span class="sql-set">' + esc(l.text) + '</span>' : esc(l.text);
+      }).join('\n');
+      var paste = esc(set.paste || '').replace('{next}', '<code>' + esc(top.next) + '</code>').replace('{label}', esc(L));
+      return '<div class="params-block">' +
+        '<div class="params-block-head"><span class="params-q"><span class="ql-letter">' + esc(L) + '</span><span>' + esc(q.title) + '</span></span>' +
+          '<button type="button" class="copy-btn" data-copy-value="' + esc(text) + '" data-label="Copy" aria-label="Copy the top of ' + esc(L) + ' with the values set">' + icon('copy') + 'Copy</button></div>' +
+        (paste ? '<p class="params-paste">' + paste + '</p>' : '') +
+        '<pre class="sql">' + shown + '</pre></div>';
     }).join('');
-    return '<div class="params"><div class="params-head"><div class="params-title"><b>' + esc(set.title || 'Set in params') + '</b>' +
+    var legend = vals.length ? '<div class="params-legend">' + (set.legend ? '<span>' + esc(set.legend) + '</span>' : '') +
+      '<ul>' + vals.map(function (v) {
+        return '<li><code>' + esc(v.value) + ' AS ' + esc(v.name) + '</code>' + (v.note ? ' ' + esc(v.note) : '') + '</li>';
+      }).join('') + '</ul></div>' : '';
+    return '<div class="params"><div class="params-title"><b>' + esc(set.title || 'Set in params') + '</b>' +
       (set.where ? '<span class="params-where">' + esc(set.where) + '</span>' : '') + '</div>' +
-      (vals.length > 1 ? copyBtn(all, 'Copy all', 'Copy all values as params lines') : '') + '</div>' +
-      '<ul class="params-list">' + rows + '</ul></div>';
+      blocks + legend + '</div>';
   }
   function sourcesBlock(c) {
     if (!c.sources) return '';
