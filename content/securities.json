@@ -24,41 +24,48 @@
        "Account",
        "Leaf",
        "Title",
-       "Sits under"
+       "Sits under",
+       "Its positions' collateral class"
       ],
       "rows": [
        [
         "12100",
         "SEC_UST_AFS",
         "Treasuries, AFS",
-        "HQLA › Level 1"
+        "HQLA › Level 1",
+        "A-1-Q"
        ],
        [
         "12200",
         "SEC_AGY_MBS",
         "Agency MBS",
-        "HQLA › Level 2A"
+        "HQLA › Level 2A",
+        "G-2-Q"
        ],
        [
         "12300",
         "SEC_MUNI_IG",
         "IG municipal bonds",
-        "HQLA › Level 2B"
+        "HQLA › Level 2B",
+        "IG-2-Q"
        ],
        [
         "12400",
         "SEC_CORP_BBB",
         "Corporate bonds, BBB",
-        "Non-HQLA › Corporate"
+        "Non-HQLA › Corporate",
+        "IG-1"
        ]
       ],
       "widths": [
-       "14%",
-       "26%",
-       "30%",
-       "30%"
+       "12%",
+       "22%",
+       "24%",
+       "22%",
+       "20%"
       ]
-     }
+     },
+     "after": "The tree's HQLA and Non-HQLA accounts only group results for reporting. Whether a security counts toward the buffer comes from its own collateral class and position flags: see the Buffer eligibility tab."
     },
     {
      "type": "ilst",
@@ -87,7 +94,7 @@
      "cells": [
       [
        "Data Input!A74:I101",
-       "The liquidity chart of accounts, one row per leaf (headings in row 75). Product tab (F) says Securities on rows 77 to 80, the same four leaves; In the buffer? (I) says Yes for the three HQLA leaves and No for the BBB corporate bonds (I80)."
+       "The liquidity chart of accounts, one row per leaf (headings in row 75). Product tab (F) says Securities on rows 77 to 80, the same four leaves; In the buffer? (I) says Yes for the three leaves whose positions have an HQLA collateral class and No for the BBB corporate bonds (I80)."
       ],
       [
        "Data Input!A14:X22",
@@ -793,61 +800,63 @@
    "label": "Buffer eligibility",
    "title": "Buffer eligibility",
    "kind": "assumption",
-   "subtitle": "Which securities count toward the buffer and the walk: the leaf must sit under HQLA, and each position must pass four flags.",
+   "subtitle": "Which securities count toward the buffer and the walk: the instrument's collateral class must be HQLA, and each position must pass four flags.",
    "parts": [
     {
      "type": "explain",
      "paras": [
-      "Two things decide whether a security counts. The setup assumption is where its leaf sits in the chart of accounts: a leaf under HQLA (Level 1, 2A or 2B) is buffer-eligible, and one elsewhere, such as BBB corporate bonds under Non-HQLA, is not. Then each position must be under treasury control, unencumbered, settled and long. The leaf's inventory is the market value of the positions that pass.",
-      "That inventory is what the day-0 buffer and the monetization walk start from, so moving a leaf in the chart of accounts, or a position failing a flag, changes the buffer and the cash the walk can raise."
+      "Eligibility is decided one position at a time, from the bank's position file. It isn't a setting on the account: the chart of accounts has no eligibility field (REF_SACCOUNTSETUP holds the account number, title, mnemonic, product group, parent and sort order only), so moving a leaf in the tree doesn't put a security in or out of the buffer.",
+      "Step 1, the collateral class. Every security carries a CollateralClass: its asset category in the FR 2052a Appendix III codes. The ILST data dictionary, Appendix A, gives the HQLA level of each code. A code ending in -Q meets the HQLA tests of Reg WW § 249.20 and is Level 1, 2A or 2B. The same code without -Q, and every other code, is non-HQLA, and the security never counts, whatever its flags.",
+      "Step 2, the four position flags. The position must be under treasury control (TreasuryControl true), unencumbered (Unencumbered true: not securing a repo or an advance and not posted as margin), settled and long. A security pre-positioned at the FHLB or the Fed with nothing drawn against it still counts as unencumbered.",
+      "Step 3, the leaf's inventory. The market value of the positions that pass both steps adds up to their leaf's inventory. That is what the day-0 buffer (after the valuation haircut) and the monetization walk start from, so a position with a non-HQLA class, or one that fails a flag, lowers the buffer and the cash the walk can raise. The leaf matters only because the haircut, inflow and walk rows are set per leaf.",
+      "The collateral classes Demo Acme's positions use, with the level Appendix A gives each one:"
      ],
      "table": {
       "columns": [
-       "Leaf",
-       "Sits under",
-       "Positions · market value",
-       "Passes the four flags",
-       "Inventory in the run"
+       "Collateral class",
+       "What it is (Appendix A)",
+       "HQLA level",
+       "Demo Acme positions"
       ],
       "rows": [
        [
-        "SEC_UST_AFS",
-        "HQLA › Level 1",
-        "3 · 1,306M",
-        "1,000M",
-        "1,000M"
+        "A-1-Q",
+        "Debt issued by the U.S. Treasury",
+        "Level 1",
+        "SEC001, SEC007, SEC008 (SEC_UST_AFS)"
        ],
        [
-        "SEC_AGY_MBS",
-        "HQLA › Level 2A",
-        "2 · 900M",
-        "800M",
-        "800M"
+        "G-2-Q",
+        "Vanilla debt (incl. pass-through MBS) guaranteed by a U.S. GSE",
+        "Level 2A",
+        "SEC002, SEC006 (SEC_AGY_MBS)"
        ],
        [
-        "SEC_MUNI_IG",
-        "HQLA › Level 2B",
-        "1 · 200M",
-        "200M",
-        "200M"
+        "IG-2-Q",
+        "Investment grade municipal obligations",
+        "Level 2B",
+        "SEC004 (SEC_MUNI_IG)"
        ],
        [
-        "SEC_CORP_BBB",
-        "Non-HQLA › Corporate",
-        "1 · 20M",
-        "20M",
-        "Not in the buffer"
+        "IG-1",
+        "Investment grade corporate debt (non-qualifying)",
+        "Non-HQLA",
+        "SEC005 (SEC_CORP_BBB)"
        ]
       ],
       "widths": [
-       "18%",
-       "22%",
-       "22%",
-       "18%",
-       "20%"
+       "14%",
+       "42%",
+       "14%",
+       "30%"
       ]
      },
-     "example": "The evidence it changes results (latest Demo Acme run, RES_BUFFER): the Treasuries' inventory is 1,000M, not their 1,306M market value, because SEC007 and SEC008 (306M) are pledged to the bank's own repos and fail the unencumbered flag; agency MBS is 800M of 900M, because SEC006 (100M) is pledged as derivative variation margin. The BBB corporate bonds pass every flag but have no RES_BUFFER row, because their leaf isn't under HQLA."
+     "list": [
+      "SEC002, agency MBS, 800M: class G-2-Q is Level 2A, and all four flags pass. In the buffer.",
+      "SEC006, agency MBS, 100M: class G-2-Q is Level 2A, but it is pledged to ISDA001 as derivative variation margin, so it fails the unencumbered flag. Out. The leaf's inventory is 800M of its 900M.",
+      "SEC005, BBB corporate bond, 20M: under treasury control, unencumbered, settled and long, but its class is IG-1, with no -Q suffix, so it is non-HQLA. Out. SEC_CORP_BBB has no inventory in the buffer."
+     ],
+     "example": "The evidence it changes results (latest Demo Acme run, RES_BUFFER): the Treasuries' inventory is 1,000M, not their 1,306M market value, because SEC007 and SEC008 (306M) are pledged to the bank's own repos; agency MBS is 800M, without SEC006; municipal bonds are 200M. SEC_CORP_BBB has no RES_BUFFER row in any scenario. Its class is the one test it fails. It also has no walk row, so its absence can't be pinned on the class from the run alone: the run engine's code isn't visible in Snowflake, and the run's position copy doesn't keep the class."
     },
     {
      "type": "ilst",
@@ -856,11 +865,11 @@
       "Step 1 - Data",
       "By chart"
      ],
-     "text": "The segment tree shows each leaf under its parents (HQLA › Level 1, 2A and 2B; Non-HQLA › Corporate); the same tree is in Assumption Library › Chart of accounts › Accounts. Choose a leaf for its liquidity attributes: agency MBS has 900.0M across two records, of which 800.0M is unencumbered, the inventory the run counts. The position flags come from the bank's position file, and the run checks list positions with a blank flag.",
+     "text": "Choose a leaf for its records and liquidity attributes: agency MBS has 900.0M across two records, of which 800.0M is unencumbered, the inventory the run counts. The HQLA level and In the buffer attributes are where ILST shows the result of steps 1 and 2; in this dev build they show a dash. The collateral class and the four flags come from the bank's position file, and the run checks list positions with a blank flag.",
      "shots": [
       {
        "src": "assets/img/ilst-sec-buffer-eligibility.png",
-       "alt": "ILST project Step 1 - Data, By chart, Agency MBS selected under HQLA, Level 2A: 2 records, 900.0M balance, and liquidity attributes with 800.0M unencumbered and 0.0M pledged",
+       "alt": "ILST project Step 1 - Data, By chart, Agency MBS selected: 2 records, 900.0M balance, and liquidity attributes with 800.0M unencumbered and 0.0M pledged; HQLA level and In the buffer show a dash",
        "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 1 - Data › By chart, Agency MBS selected. HQLA level and In the buffer show a dash in this dev build."
       }
      ]
@@ -869,12 +878,16 @@
      "type": "excel",
      "cells": [
       [
-       "Data Input!A74:I101",
-       "In the buffer? (column I): Yes for the three HQLA leaves (I77 to I79), No for SEC_CORP_BBB (I80)."
+       "Data Input!Q16:Q22",
+       "CollateralClass per position, as a label: Level 1 - US Treasury, Level 2A - Agency MBS, Level 2B - Municipal, and Non-HQLA - Corporate for SEC005 (Q20)."
       ],
       [
        "Data Input!A14:X22",
        "The flags per position: Unencumbered (S), PledgedToFundingID (W) and TreasuryControl (X). The workbook has no settlement or long/short columns."
+      ],
+      [
+       "Data Input!A74:I101",
+       "In the buffer? (column I): the workbook's summary per leaf, Yes for the three leaves whose positions are HQLA (I77 to I79) and No for SEC_CORP_BBB (I80). ILST decides it per position, from the collateral class."
       ],
       [
        "Securities!A31:F36",
@@ -894,9 +907,9 @@
     },
     {
      "type": "snowflake",
-     "text": "Query S5 shows, for each Securities leaf and scenario in the latest run, its buffer basis (the HQLA level above it; blank means not eligible), its positions and market value, the market value that passes the four flags, the inventory that makes, and the run's own INVENTORY, HAIRCUT and BUFFER_VALUE beside it. version_name (NULL = the latest run) and scenario_name (NULL = all) come first.",
+     "text": "Query S5 shows one row per security and scenario in the latest run: its COLLATERAL_CLASS, the HQLA_LEVEL that class maps to, its market value, the four flags, IN_BUFFER and ELIGIBILITY_REASON (the first test it fails, or why it is in). Then the leaf's totals: the market value in the buffer beside the run's own INVENTORY, HAIRCUT and BUFFER_VALUE. No Snowflake table maps collateral class to HQLA level, so the query writes out Appendix A in a commented CASE. version_name (NULL = the latest run) and scenario_name (NULL = all) come first; leaf, account_num and sec_id narrow it.",
      "query": "sec-a-eligibility",
-     "after": "Default rows: 16 (4 scenarios × 4 Securities leaves). EXPECTED_INVENTORY matches RUN_INVENTORY on every buffer leaf.",
+     "after": "Default rows: 28 (4 scenarios × 7 securities). SEC005 reads IG-1, Non-HQLA, IN_BUFFER N, 'Out: Not HQLA: collateral class IG-1 has no -Q suffix (Appendix A)'; SEC006 reads 'Out: Encumbered (Derivative VM, pledged to ISDA001)'. LEAF_EXPECTED_INVENTORY matches RUN_INVENTORY on every leaf in the buffer.",
      "tables": [
       "SETUP_VERSION",
       "PROJECT_SCENARIO",
@@ -911,7 +924,7 @@
    "notes": [
     {
      "title": "Sources",
-     "text": "06-assumptions/monetization-walk.md § 3 (inventory = unencumbered market value under treasury control) and § 11 (Reg YY § 252.35(b)(3): buffer of unencumbered highly liquid assets under the liquidity function's control). Workbook: Data Input!A74:I101 and A14:X22, Securities!A31:F36. Snowflake, Demo Acme dev: REF_SACCOUNTSETUP, VW_ILST_INVESTMENT_POSITION_FACT and RES_BUFFER for run c7281bd1, queried 29 Dec 2026."
+     "text": "ILST data dictionary v1.0 (04-data-architecture/Data Dictionaries/ILST_Data_Dictionary_v1.0.html): the Investments fields CollateralClass ('HQLA tier, see Appendix A'), TreasuryControl, Unencumbered, SettlementIndicator and LongShortIndicator, and Appendix A (the collateral class codes and their HQLA levels). 06-assumptions/mvp-assumption-catalog.md, Buffer rules (eligibility under Reg YY § 252.35(b)(3)(i): HQLA under Reg WW § 249.20 from the position's CollateralClass). 06-assumptions/monetization-walk.md § 3 (inventory = unencumbered market value under treasury control). Workbook: Data Input!Q16:Q22, A14:X22 and A74:I101, Securities!A31:F36. Snowflake, Demo Acme dev: REF_SACCOUNTSETUP, VW_ILST_INVESTMENT_POSITION_FACT and RES_BUFFER for run c7281bd1, queried 29 Dec 2026."
     }
    ]
   }

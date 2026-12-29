@@ -54,7 +54,7 @@
           "kind": "Table",
           "row": "One row per account in the chart of accounts, per setup version.",
           "columns": "ACCOUNTNUM, TITLE, MNEMONIC, PRODUCTGROUPID, PARENTACCOUNTNUM, SORTORDER, VERSION_ID",
-          "use": "Maps a position's numeric account (ILST_ACCOUNT_NUM) to its leaf mnemonic, such as SEC_AGY_MBS, and gives the account title the queries show. P1 also reads the two accounts above each leaf (PARENTACCOUNTNUM) for BUFFER_BASIS: in Demo Acme a leaf under HQLA is buffer-eligible. S1 keeps the leaves whose PRODUCTGROUPID is 2 (Securities): the securities.",
+          "use": "Maps a position's numeric account (ILST_ACCOUNT_NUM) to its leaf mnemonic, such as SEC_AGY_MBS, and gives the account title the queries show. It has no eligibility, HQLA or buffer field: whether a security counts toward the buffer comes from its own COLLATERAL_CLASS and flags, not from its account. S1 keeps the leaves whose PRODUCTGROUPID is 2 (Securities): the securities.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.REF_SACCOUNTSETUP LIMIT 100;"
         },
         {
@@ -165,7 +165,7 @@
           "kind": "View",
           "row": "One row per security position, per as-of date and load.",
           "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, CUSIP, MKT_VAL, CURR_FACE, ILST_ACCOUNT_NUM, UNENCUMBERED, TREASURY_CONTROL, SETTLEMENT_INDICATOR, LONG_SHORT_INDICATOR, ENCUMBRANCE_TYPE, PLEDGED_TO_FUNDING_ID, COLLATERAL_CLASS, COUNTERPARTY, COUNTERPARTY_TYPE",
-          "use": "The securities the haircut applies to, one row per instrument, with the flags that decide whether each is eligible. Query P1 reads it for the project's LOAD_ID and shows each instrument's CUSIP, collateral class, COUNTERPARTY (the issuer; blank for Treasury, agency and GSE securities), COUNTERPARTY_TYPE and the four flags, with IN_BUFFER and EXCLUDED_REASON worked out from them; S1 lists every position on a Securities leaf as stored; S5 totals each leaf's market value and the part that passes the four flags; the data checks look for missing leaves and blank flags.",
+          "use": "The securities the haircut applies to, one row per instrument, with what decides whether each is in the buffer: COLLATERAL_CLASS (HQLA Level 1, 2A or 2B when the code ends in -Q, per Appendix A of the ILST data dictionary; non-HQLA otherwise) and the four flags. Query P1 reads it for the project's LOAD_ID and shows each instrument's CUSIP, collateral class and its HQLA level, COUNTERPARTY (the issuer; blank for Treasury, agency and GSE securities), COUNTERPARTY_TYPE and the four flags, with IN_BUFFER and EXCLUDED_REASON worked out from them; S1 lists every position on a Securities leaf as stored; S5 shows each security's class, HQLA level, flags and ELIGIBILITY_REASON, and totals each leaf's market value in the buffer; the data checks look for missing leaves and blank flags.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT LIMIT 100;"
         },
         {

@@ -22,7 +22,7 @@
         {
           "label": "Filter",
           "title": "Keep eligible positions",
-          "detail": "Buffer-eligible leaf, unencumbered, under treasury control, settled, long"
+          "detail": "HQLA collateral class, unencumbered, under treasury control, settled, long"
         },
         {
           "label": "Apply",
@@ -75,11 +75,11 @@
             "Data Input columns D (L1) and F (Product tab): Securities"
           ],
           [
-            "4 · Leaf → buffer eligibility",
-            "HQLA level and buffer eligibility belong to the leaf; each position must also pass the flags in the next row. In Demo Acme the HQLA level is the leaf's parent account: Level 1, Level 2A and Level 2B under HQLA, Corporate under Non-HQLA.",
-            "The parent accounts in the Chart of accounts tree. Its Attributes tab, where leaf attributes will go, says Coming soon",
-            "No column holds a buffer flag. Read the parent in REF_SACCOUNTSETUP; RES_BUFFER rows with KIND = SECURITY are the leaves the run counted (query R1, Excel Output Compare)",
-            "Data Input column I, In the buffer?: Yes for the three HQLA leaves, No for SEC_CORP_BBB"
+            "4 · Collateral class → HQLA level",
+            "Each instrument's collateral class gives its HQLA level, as Appendix A of the ILST data dictionary lists it: a code ending in -Q is Level 1, 2A or 2B; any other code is non-HQLA and never counts. Each position must also pass the flags in the next row. The chart of accounts holds no eligibility field: where a leaf sits in the tree doesn't decide it.",
+            "Project › Step 1 - Data › By chart: a leaf's liquidity attributes include HQLA level and In the buffer (a dash in this dev build); the class comes from the INVESTMENTS upload",
+            "COLLATERAL_CLASS in VW_ILST_INVESTMENT_POSITION_FACT; no table maps it to a level, so queries P1 and S5 write out Appendix A. RES_BUFFER rows with KIND = SECURITY are the leaves the run counted (query R1)",
+            "Data Input column Q, CollateralClass: Level 1, 2A and 2B for the HQLA positions, Non-HQLA - Corporate for SEC005; column I, In the buffer?, summarises it per leaf"
           ],
           [
             "5 · Position → starting balance",
@@ -99,8 +99,8 @@
       "eligibility": [
         {
           "field": "ILSTACCOUNTNUM / COLLATERALCLASS",
-          "mustBe": "The account number of a buffer-eligible leaf",
-          "ifNot": "Eligibility is HQLA under Reg WW § 249.20, from the position's collateral class (IG munis are Level 2B), or an asset the bank has demonstrated to the Board. Non-HQLA securities give principal and interest inflows instead, after an inflow haircut"
+          "mustBe": "A Securities leaf's account number, and an HQLA collateral class: a code ending in -Q (Appendix A of the ILST data dictionary)",
+          "ifNot": "Eligibility is HQLA under Reg WW § 249.20, from the position's collateral class (IG munis, IG-2-Q, are Level 2B; IG corporate debt, IG-1, is not HQLA), or an asset the bank has demonstrated to the Board. Non-HQLA securities give principal and interest inflows instead, after an inflow haircut"
         },
         {
           "field": "UNENCUMBERED",
@@ -582,10 +582,10 @@
                 "12200, Agency MBS, SEC_AGY_MBS"
               ],
               [
-                "PRODUCT_GROUP, BUFFER_BASIS",
-                "The product group, and the two accounts above the leaf. A leaf under HQLA is buffer-eligible.",
-                "Securities, HQLA Level 2A",
-                "Securities, HQLA Level 2A"
+                "PRODUCT_GROUP",
+                "The leaf's product group, which lets it have a valuation haircut. It doesn't decide buffer eligibility.",
+                "Securities",
+                "Securities"
               ],
               [
                 "SEC_ID",
@@ -594,10 +594,10 @@
                 "SEC006"
               ],
               [
-                "CUSIP, COLLATERAL_CLASS",
-                "The instrument's CUSIP (blank in Demo Acme) and its FR 2052a collateral class.",
-                "blank, G-2-Q",
-                "blank, G-2-Q"
+                "CUSIP, COLLATERAL_CLASS, HQLA_LEVEL",
+                "The instrument's CUSIP (blank in Demo Acme), its FR 2052a collateral class, and the HQLA level Appendix A of the ILST data dictionary gives that class. Only a code ending in -Q is HQLA.",
+                "blank, G-2-Q, Level 2A",
+                "blank, G-2-Q, Level 2A"
               ],
               [
                 "COUNTERPARTY, COUNTERPARTY_TYPE",
@@ -625,7 +625,7 @@
               ],
               [
                 "IN_BUFFER",
-                "Y when the leaf is buffer-eligible and all four flags pass.",
+                "Y when the collateral class is HQLA and all four flags pass.",
                 "Y",
                 "N"
               ],
@@ -875,14 +875,14 @@
   "howToTest": [
     "Note the project number (in the project's URL) and the run's scenario in ILST.",
     "Open the haircut table (step 2) and note each leaf's haircut for that scenario; query A1 shows the same values in Snowflake.",
-    "Run query P1 (step 4) for each instrument's leaf, account, counterparty and starting balance. Add up MARKET_VALUE by leaf for the rows with IN_BUFFER = 'Y' (buffer-eligible leaf; unencumbered, under treasury control, settled and long). Set leaf, account_num or counterparty at the top to narrow it.",
+    "Run query P1 (step 4) for each instrument's leaf, account, counterparty and starting balance. Add up MARKET_VALUE by leaf for the rows with IN_BUFFER = 'Y' (an HQLA collateral class; unencumbered, under treasury control, settled and long). Set leaf, account_num or counterparty at the top to narrow it.",
     "Work out eligible MV × (1 − haircut) per leaf.",
     "Compare with the run's output: query R1, Excel Output Compare, returns the run's day-0 buffer in the same rows, headings and $M units as the Excel buffer table (Securities!A31:F36), with the Excel cell for each row. Then check Results in ILST (step 3).",
     "To prove it for one account, follow step 7, Trace one account: P1, then A1 and A4, then R2's raw daily rows and R3's day-0 row, and R1 against the workbook.",
     "For the reference version, follow the same cells in the Excel worked example (steps 5 and 6)."
   ],
   "ifNoTie": [
-    "A position counted that shouldn't be: check its account number and leaf in P1, and its IN_BUFFER and EXCLUDED_REASON, which apply the leaf rule and the four flags.",
+    "A position counted that shouldn't be: check its account number and leaf in P1, and its IN_BUFFER and EXCLUDED_REASON, which apply the collateral class (Appendix A) and the four flags.",
     "The wrong haircut: check which scenario the run used, and whether that scenario inherits the table from Base.",
     "Buffer higher than expected: securities pledged to repos are encumbered on day 0 and shouldn't be in it.",
     "Walk cash lower than the buffer suggests: the walk adds collateral haircuts and is limited by capacity and lines.",
