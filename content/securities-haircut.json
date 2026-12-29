@@ -396,10 +396,10 @@
   },
   "howToTest": [
     "Note the project number (in the project's URL) and the run's scenario in ILST.",
-    "Open the haircut table (step 2) and note each leaf's haircut for that scenario.",
-    "Run query A for eligible market value by leaf (step 4).",
+    "Open the haircut table (step 2) and note each leaf's haircut for that scenario; query A1 shows the same values in Snowflake.",
+    "Run query P3 for eligible market value by leaf (step 4).",
     "Work out eligible MV × (1 − haircut) per leaf.",
-    "Compare with the run's output: query C, and Results in ILST (step 3).",
+    "Compare with the run's output: query R1, and Results in ILST (step 3).",
     "For the reference version, follow the same cells in the Excel worked example (steps 5 and 6)."
   ],
   "ifNoTie": [

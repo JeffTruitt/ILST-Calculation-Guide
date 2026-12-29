@@ -158,11 +158,16 @@
     var groups = [];
     hits.forEach(function (q) { if (groups.indexOf(q.group) < 0) groups.push(q.group); });
     var url = workspaceUrl();
+    var cats = state.queries.categories || [];
     var html = groups.map(function (g) {
-      // letters follow the full group order so "query A" means the same thing everywhere
+      // labels follow the full group order so "query P1" or "query A" means the same thing everywhere
       var groupAll = all.filter(function (q) { return q.group === g; });
-      var rows = hits.filter(function (q) { return q.group === g; }).map(function (q) {
-        var L = letter(groupAll.indexOf(q));
+      var label = function (q) {
+        if (!q.category) return letter(groupAll.indexOf(q));
+        return q.category + (groupAll.filter(function (x) { return x.category === q.category; }).indexOf(q) + 1);
+      };
+      var row = function (q) {
+        var L = label(q);
         var open = state.open === q.id;
         var done = state.copied === q.id;
         return '<div class="ql-row' + (open ? ' open' : '') + '">' +
@@ -178,8 +183,21 @@
             '<button type="button" class="btn btn-primary' + (done ? ' done' : '') + '" data-copy="' + esc(q.id) + '">' + (done ? 'COPIED' : 'COPY SQL') + '</button>' +
             '<a class="btn btn-secondary" href="' + esc(url) + '" target="_blank" rel="noopener">OPEN SNOWFLAKE ↗</a></div></div>' : '') +
         '</div>';
-      }).join('');
-      return '<div class="ql-group"><div class="eyebrow">' + esc(g) + '</div><div class="ql-box">' + rows + '</div></div>';
+      };
+      var gHits = hits.filter(function (q) { return q.group === g; });
+      var body;
+      if (gHits.some(function (q) { return q.category; })) {
+        body = cats.map(function (c) {
+          var cHits = gHits.filter(function (q) { return q.category === c.code; });
+          if (!cHits.length) return '';
+          return '<div class="ql-cat"><div class="ql-cat-head"><span class="ql-cat-name">' + esc(c.code) + ' · ' + esc(c.name) + '</span>' +
+            '<span class="ql-cat-text">' + esc(c.text) + '</span></div>' +
+            '<div class="ql-box">' + cHits.map(row).join('') + '</div></div>';
+        }).join('');
+      } else {
+        body = '<div class="ql-box">' + gHits.map(row).join('') + '</div>';
+      }
+      return '<div class="ql-group"><div class="eyebrow">' + esc(g) + '</div>' + body + '</div>';
     }).join('');
     var search = opts.search ?
       '<div class="ql-search"><label class="eyebrow" for="qsearch">Search queries</label>' +

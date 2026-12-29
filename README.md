@@ -22,7 +22,7 @@ Then open http://localhost:8000.
 |---|---|
 | `index.html`, `css/guide.css`, `js/app.js` | The whole app. Plain HTML, CSS and JS, no build step. |
 | `content/assumption-tables.json` | Every assumption table by instrument type. Drives the left navigation and filter. |
-| `content/queries.json` | The Snowflake query library. Queries are lettered A, B, C… within their group. |
+| `content/queries.json` | The Snowflake query library. Queries are lettered A, B, C… within their group; a group whose queries set `category` shows them under P · Positions, A · Assumptions and R · Results (from `categories`), labelled P1, A1, R1… |
 | `content/securities-haircut.json` | The six steps for Securities › Haircut: valuation. |
 | `assets/img/` | Screenshots used by the content files. |
 | `design-reference/`, `design-system/` | The approved design and Console tokens, for reference only. |

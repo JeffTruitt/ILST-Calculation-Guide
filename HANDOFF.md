@@ -38,7 +38,7 @@ Each content file lists its sources in `sources`; the guide shows them at the bo
 
 ### 1. Confirm Snowflake names and fix the SQL (`content/queries.json`): done 29 Dec 2026
 
-Confirmed in DemoAcme DEV and the queries rewritten; all seven haircut queries return rows for project 401, and query C ties to Excel for Idiosyncratic ($2,400,000,000). What the data model turned out to be:
+Confirmed in DemoAcme DEV and the queries rewritten. The haircut queries are now in three categories, set by `category` on each query and named in `categories` in `queries.json`: **P · Positions** (records before any calculation), **A · Assumptions** (where the entered haircuts are saved) and **R · Results** (what the run wrote). They're labelled P1, A1, R1… by order within their category, and `howToTest` refers to P3, A1 and R1. All thirteen return rows for project 401. R1 ties to Excel for Idiosyncratic ($2,400,000,000), and R4's haircut losses ($119M) tie to `RES_SUMMARY.HAIRCUT_LOSSES_30`. What the data model turned out to be:
 
 | What | Where |
 |---|---|
@@ -47,6 +47,8 @@ Confirmed in DemoAcme DEV and the queries rewritten; all seven haircut queries r
 | Project | `APP_ILST_DATA.PROJECT` (`AS_OF_DATE`, `POSITION_RUN_ID` = the view's `LOAD_ID`, `SETUP_VERSION_ID`); scenario names in `PROJECT_SCENARIO` (`SCENARIO_NUM`, `SCENARIO_NAME`); runs in `PROJECT_RUN` (`BATCH_ID`, `STATUS`, `FINISHED_AT`) |
 | Haircut tables | `APP_ILST_DATA.VW_SETUP_LOOKUP_DATA` (`VERSION_ID`, `MNEMONIC` = `ILST_HAIRCUT` / `ILST_HAIRCUT_CHANNEL`, `ACCOUNTMNEMONIC`, `SCENARIONUM`, `ROWID`, `RESULT`), a decoded view over `LOOKUP_DATA` |
 | Walk plan | `APP_ILST_DATA.MON_PLAN_ROW` (`VERSION_ID`, `ROWID`, `SCENARIONUM`, `ACCOUNTMNEMONIC`, `CHANNEL`, `VENUE`, `COUNTERPARTYCODE`, `PRIORITY`) |
+| Positions the run read | `APP_ILST_DATA.RUN_POSITION` (`BATCH_ID`, `SOURCE_VIEW` = `VW_INVESTMENTS`, `ACCOUNT_NUM` as text, `SEC_ID`, `MARKET_VALUE`, `UNENCUMBERED`, `TREASURY_CONTROL`) |
+| Walk results | `APP_ILST_DATA.RES_WALK_ROW_DAILY` (`ROWID`, `LEAF`, `DAY`, `HAIRCUT` total, `MODE_A_USED`, `MODE_A_CASH`; each day holds the position to date), `VW_RUN_WALK_COLLATERAL` (the collateral haircut the run used), `RES_SUMMARY` (`BUFFER`, `NET_OUTFLOWS_30`, `BUFFER_SURPLUS`, `HAIRCUT_LOSSES_30`) |
 | Day-0 buffer | `APP_ILST_DATA.RES_BUFFER` (`BATCH_ID`, `PROJECT_ID`, `SCENARIO` number, `LEAF`, `KIND`, `INVENTORY`, `HAIRCUT`, `BUFFER_VALUE`). No as-of date or day column; filter by the run |
 
 Results are keyed by project, scenario number and run, so the queries now take a project number instead of an as-of date and derive the rest. They use a `params` CTE rather than `SET` variables, which Snowsight drops.
