@@ -2,7 +2,8 @@
  * Static, no backend. Pages are generated from the JSON in content/.
  * To add a calculation: add content/<id>.json and its images, then set
  * "guide": "<id>" on its table in content/assumption-tables.json.
- * Routes: #<calc-id>--<step>  and  #queries
+ * A page organised by account (content with `tabs`) is listed in `pages` there instead.
+ * Routes: #<calc-id>--<step>, #<page-id>--<tab>  and  #queries
  */
 (function () {
   'use strict';
@@ -16,8 +17,10 @@
     { key: 'excel-results', label: 'Excel results',  title: 'Excel results' },
     { key: 'trace',         label: 'Trace one account', title: 'Trace one account', needs: 'trace' }
   ];
-  // a step with `needs` shows only for a calculation whose content has that step
+  // a step with `needs` shows only for a calculation whose content has that step;
+  // a page whose content has `tabs` shows those instead, each drawn like steps.trace
   function stepsFor(calc) {
+    if (calc.tabs) return calc.tabs.map(function (t) { return { key: t.key, label: t.label, title: t.title || t.label, tab: t }; });
     return STEPS.filter(function (s) { return !s.needs || (calc.steps && calc.steps[s.needs]); });
   }
 
@@ -127,9 +130,17 @@
     }).join('');
     var note = shown.length === 1 && shown[0].note ? '<div class="nav-note">' + esc(shown[0].note) + '</div>' : '';
     var n = items.length;
+    var pages = (state.tables.pages || []).filter(function (pg) { return inst === 'all' || !pg.instrumentType || pg.instrumentType === inst; });
+    var pageList = pages.length ? '<div class="nav-pages">' + (state.tables.pagesLabel ? '<div class="eyebrow">' + esc(state.tables.pagesLabel) + '</div>' : '') +
+      '<ul class="nav-list">' + pages.map(function (pg) {
+        var on = route.calc === pg.guide;
+        var first = state.calcs[pg.guide] ? stepsFor(state.calcs[pg.guide])[0].key : '';
+        return '<li><a class="nav-item' + (on ? ' on' : '') + '" href="#' + esc(pg.guide) + (first ? '--' + esc(first) : '') + '"' + (on ? ' aria-current="page"' : '') + '><span>' + esc(pg.name) + '</span></a></li>';
+      }).join('') + '</ul></div>' : '';
     $nav.innerHTML =
       '<nav class="nav" aria-label="Assumption tables">' +
         '<a class="nav-q' + (route.page === 'queries' ? ' on' : '') + '" href="#queries">' + icon('db') + '<span class="grow">Snowflake queries</span><span aria-hidden="true">›</span></a>' +
+        pageList +
         '<div class="nav-filter"><label class="eyebrow" for="inst">Instrument type</label>' +
           '<select id="inst">' + options + '</select>' +
           '<span class="nav-count">' + n + (n === 1 ? ' assumption table' : ' assumption tables') + (live ? ' · ' + live + ' with a guide' : '') + '</span></div>' +
@@ -257,7 +268,7 @@
   function workspaceUrl() {
     var ids = Object.keys(state.calcs);
     for (var i = 0; i < ids.length; i++) {
-      var sf = state.calcs[ids[i]].steps.snowflake;
+      var sf = (state.calcs[ids[i]].steps || {}).snowflake;
       if (sf && sf.workspaceUrl) return sf.workspaceUrl;
     }
     return 'https://app.snowflake.com/';
@@ -423,22 +434,23 @@
         excelBlocks(c.steps.excelResult);
     },
     // fixed four-part layout: starting point, assumptions applied, daily walk, Excel tie-out
-    'trace': function (c) {
-      var t = c.steps.trace;
-      var parts = t.parts.map(function (p, i) {
-        var out = h2((i + 1) + ' · ' + p.title);
-        if (p.text) out += '<p class="p">' + esc(p.text) + '</p>';
-        if (p.set) out += paramsBox(p.set, p.queries);
-        if (p.table) out += rulesTable(p.table.columns, p.table.rows, p.table.widths);
-        if (p.after) out += '<p class="p">' + esc(p.after) + '</p>';
-        if (p.queries) out += queryList({ scope: 'all', search: false, ids: p.queries });
-        return out;
-      }).join('');
-      var notes = (t.notes || []).map(function (n) { return h2(n.title) + '<p class="p">' + esc(n.text) + '</p>'; }).join('');
-      return (t.intro ? '<section class="plain">' + h2(t.introTitle || 'The account') + '<p>' + esc(t.intro) + '</p></section>' : '') +
-        parts + notes;
-    }
+    'trace': function (c) { return partsBody(c.steps.trace); }
   };
+  // numbered parts, each with text, a params box, a table and a query list; used by steps.trace and by tabs
+  function partsBody(t) {
+    var parts = t.parts.map(function (p, i) {
+      var out = h2((i + 1) + ' · ' + p.title);
+      if (p.text) out += '<p class="p">' + esc(p.text) + '</p>';
+      if (p.set) out += paramsBox(p.set, p.queries);
+      if (p.table) out += rulesTable(p.table.columns, p.table.rows, p.table.widths);
+      if (p.after) out += '<p class="p">' + esc(p.after) + '</p>';
+      if (p.queries) out += queryList({ scope: 'all', search: false, ids: p.queries });
+      return out;
+    }).join('');
+    var notes = (t.notes || []).map(function (n) { return h2(n.title) + '<p class="p">' + esc(n.text) + '</p>'; }).join('');
+    return (t.intro ? '<section class="plain">' + h2(t.introTitle || 'The account') + '<p>' + esc(t.intro) + '</p></section>' : '') +
+      parts + notes;
+  }
   // The stored query's top section (comments, USE lines, the whole params CTE through its closing "),")
   // with the value on each "<value> AS <name>" line replaced where `values` names it.
   // Returns { lines: [{ text, set }], next: the CTE name after params } or null.
@@ -464,6 +476,7 @@
     return { lines: lines, next: after ? after[1] + ' AS (' : '' };
   }
   function queryLabel(q) {
+    if (q.label) return q.label;
     var groupAll = state.queries.queries.filter(function (x) { return x.group === q.group; });
     if (!q.category) return letter(groupAll.indexOf(q));
     return q.category + (groupAll.filter(function (x) { return x.category === q.category; }).indexOf(q) + 1);
@@ -529,16 +542,17 @@
     var inst = instrumentOf(calc);
     $title.textContent = (inst ? inst + ' › ' : '') + calc.name;
     $step.hidden = false;
-    $step.textContent = 'Step ' + (idx + 1) + ' of ' + steps.length;
+    $step.textContent = (calc.stepWord || 'Step') + ' ' + (idx + 1) + ' of ' + steps.length;
     document.title = calc.name + ' · ' + (idx + 1) + ' ' + s.title + ' · ILST Calculation Guide';
+    var subtitle = s.tab ? s.tab.subtitle : ((s.needs && calc.steps[s.needs].subtitle) || SUBTITLES[s.key]);
     $body.innerHTML =
       '<main class="main" id="main">' +
         '<div class="main-head"><div class="eyebrow">' + esc(calc.title) + '</div>' +
-          '<h1>' + (idx + 1) + ' · ' + esc(s.title) + '</h1><p>' + esc(((s.needs && calc.steps[s.needs].subtitle) || SUBTITLES[s.key]) || '') + '</p></div>' +
+          '<h1>' + (idx + 1) + ' · ' + esc(s.title) + '</h1><p>' + esc(subtitle || '') + '</p></div>' +
         stepTabs(calc, idx) +
-        '<div class="main-body">' + bodies[s.key](calc) + pager(calc, idx) + '</div>' +
+        '<div class="main-body">' + (s.tab ? partsBody(s.tab) : bodies[s.key](calc)) + pager(calc, idx) + '</div>' +
       '</main>' +
-      '<div class="col-rail">' + testRail(calc) + '</div>';
+      (calc.howToTest ? '<div class="col-rail">' + testRail(calc) + '</div>' : '');
   }
   function renderQueries() {
     $title.textContent = 'Snowflake queries';
@@ -592,6 +606,7 @@
       state.tables.instrumentTypes.forEach(function (g) {
         g.tables.forEach(function (t) { if (t.guide && ids.indexOf(t.guide) < 0) ids.push(t.guide); });
       });
+      (state.tables.pages || []).forEach(function (pg) { if (pg.guide && ids.indexOf(pg.guide) < 0) ids.push(pg.guide); });
       return Promise.all(ids.map(function (id) { return getJSON('content/' + id + '.json'); }));
     })
     .then(function (calcs) {

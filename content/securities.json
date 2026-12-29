@@ -1,0 +1,53 @@
+{
+  "id": "securities",
+  "name": "Securities",
+  "title": "Securities · by account",
+  "stepWord": "Tab",
+  "tabs": [
+    {
+      "key": "positions",
+      "label": "Positions",
+      "title": "Positions",
+      "subtitle": "What a security is in ILST, which accounts hold securities, and every position on them at the as-of date.",
+      "introTitle": "What a security is",
+      "intro": "In ILST a security is any position on a Securities leaf. A leaf is an account at the bottom of the chart of accounts, with no accounts under it. Every account has a product group, a fixed system list that tells ILST which assumption tables and mechanics the account can use. A leaf whose product group is Securities (PRODUCTGROUPID = 2 in REF_SACCOUNTSETUP) holds securities: bonds the bank owns, such as Treasuries, agency MBS and municipal or corporate bonds. Each position is placed on a leaf by its account number (ILST_ACCOUNT_NUM), so every position on a Securities leaf is a security. The accounts above those leaves (Securities, HQLA, Level 1 and so on) carry the same product group, because accounts inherit it from their parent, but they hold no positions: they only add results up.",
+      "parts": [
+        {
+          "title": "Which leaves are securities",
+          "text": "In Demo Acme (project 401, setup version 1103) four leaves have the Securities product group. This is an example: your chart of accounts has its own leaves.",
+          "table": {
+            "columns": ["Account", "Leaf", "Title", "Sits under"],
+            "rows": [
+              ["12100", "SEC_UST_AFS", "Treasuries, AFS", "HQLA › Level 1"],
+              ["12200", "SEC_AGY_MBS", "Agency MBS", "HQLA › Level 2A"],
+              ["12300", "SEC_MUNI_IG", "IG municipal bonds", "HQLA › Level 2B"],
+              ["12400", "SEC_CORP_BBB", "Corporate bonds, BBB", "Non-HQLA › Corporate"]
+            ],
+            "widths": ["14%", "26%", "30%", "30%"]
+          },
+          "after": "Query S1 below finds them the same way: accounts with PRODUCTGROUPID 2 that are leaves (VW_SETUP_LEAF), which leaves out the seven heading accounts above them."
+        },
+        {
+          "title": "Where to see it in ILST",
+          "text": "Assumption Library › Chart of accounts › Accounts, in the setup version the project uses. The Product Group column says Securities for the four 12xxx leaves. A product group is set on an account, and the accounts under it inherit it unless it is changed on them."
+        },
+        {
+          "title": "Where to see it in Excel",
+          "text": "In the Excel worked example, Data Input!A74:I101 is the liquidity chart of accounts, one row per leaf (headings in row 75, leaves in rows 76 to 101). The Product tab column (F) says Securities on rows 77 to 80, the same four leaves. The In the buffer? column (I) says Yes for the three HQLA leaves and No for the BBB corporate bonds."
+        },
+        {
+          "title": "Every current position, in Snowflake",
+          "text": "Query S1 lists every position on a Securities leaf at the as-of date in params, from the project's position load (APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT): the leaf, account number and title, SEC_ID, CUSIP, market value and the four eligibility flags (treasury control, unencumbered, settlement and long/short). It shows the positions as loaded and works nothing out. Set leaf or sec_id in params to narrow it; NULL shows all.",
+          "queries": ["sec-positions"],
+          "after": "Example (Demo Acme, project 401, as of 2026-09-30): 7 positions. SEC001, SEC007 and SEC008 are on Treasuries, SEC002 and SEC006 on agency MBS, SEC004 on municipal bonds and SEC005 on the BBB corporate bonds. CUSIP is blank in Demo Acme, and the position view has no description column."
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "Product group on the chart of accounts: 04-data-architecture/ilst-product-groupings.md. Chart of accounts in Excel: 06-assumptions/examples/ilst-mvp-worked-example.xlsx, Data Input!A74:I101. Leaves and positions: Snowflake, Demo Acme dev (REF_SACCOUNTSETUP, VW_SETUP_LEAF, PROJECT and VW_ILST_INVESTMENT_POSITION_FACT), queried 29 Dec 2026."
+        }
+      ]
+    }
+  ]
+}

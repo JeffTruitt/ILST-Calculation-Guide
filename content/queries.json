@@ -20,6 +20,15 @@
   ],
   "queries": [
     {
+      "id": "sec-positions",
+      "group": "Securities",
+      "label": "S1",
+      "title": "Securities positions on the as-of date",
+      "purpose": "Every position on a Securities leaf (product group 2 in the chart of accounts) at the as-of date, as loaded: one row per instrument with its leaf, account number and title, SEC_ID, CUSIP, market value and the four eligibility flags. Reads the project's position load and setup version; no eligibility logic is applied. The position view has no description column.",
+      "sql": "-- runs as is on Demo Acme dev; change these values for another environment or project\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\nUSE DATABASE EDP__DEMOACME__DEV;\n\nWITH params AS (\n  SELECT TO_DATE('2026-09-30') AS as_of_date, -- project 401's as-of date\n         401              AS project_id,     -- the number in the project's URL\n         NULL             AS leaf,           -- e.g. 'SEC_AGY_MBS'; NULL = all\n         NULL             AS sec_id          -- e.g. 'SEC002'; NULL = all\n),\nctx AS (   -- the project's position load and setup version\n  SELECT pj.POSITION_RUN_ID, pj.SETUP_VERSION_ID\n  FROM   APP_ILST_DATA.PROJECT pj\n  JOIN   params p ON p.project_id = pj.PROJECT_ID\n),\nleaves AS (   -- the Securities leaves: accounts with PRODUCTGROUPID 2 that are leaves, not the headings above them\n  SELECT l.LEAF       AS leaf,\n         a.ACCOUNTNUM AS account_num,\n         a.TITLE      AS account_title\n  FROM   APP_ILST_DATA.REF_SACCOUNTSETUP a\n  JOIN   ctx c ON a.VERSION_ID = c.SETUP_VERSION_ID\n  JOIN   APP_ILST_DATA.VW_SETUP_LEAF l ON l.VERSION_ID = a.VERSION_ID AND l.ACCOUNTNUM = a.ACCOUNTNUM\n  WHERE  a.PRODUCTGROUPID = 2\n)\nSELECT t.AS_OF_DATE,\n       l.leaf                   AS LEAF,\n       l.account_num            AS ACCOUNT_NUM,\n       l.account_title          AS ACCOUNT_TITLE,\n       t.SEC_ID,\n       t.CUSIP,\n       t.MKT_VAL                AS MARKET_VALUE,\n       t.TREASURY_CONTROL,\n       t.UNENCUMBERED,\n       t.SETTLEMENT_INDICATOR,\n       t.LONG_SHORT_INDICATOR\nFROM   APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT t\nJOIN   ctx c ON t.LOAD_ID = c.POSITION_RUN_ID\nJOIN   leaves l ON l.account_num = t.ILST_ACCOUNT_NUM\nCROSS  JOIN params p\nWHERE  t.AS_OF_DATE = p.as_of_date\n  AND  (p.leaf          IS NULL OR l.leaf = p.leaf)\n  AND  (p.sec_id        IS NULL OR t.SEC_ID = p.sec_id)\nORDER  BY l.account_num, t.SEC_ID;",
+      "calc": "securities"
+    },
+    {
       "id": "hc-p-positions",
       "group": "Securities › Haircut",
       "category": "P",
