@@ -27,6 +27,7 @@ Then open http://localhost:8000.
 | `assets/img/` | Screenshots used by the content files. |
 | `design-reference/`, `design-system/` | The approved design and Console tokens, for reference only. |
 | `source-data/` | Excel worked example, data dictionary and Demo Acme upload CSVs, for reference. |
+| `HANDOFF.md` | Current state, environments and next tasks. Read first. |
 | `CLAUDE.md` | The original build brief. |
 
 Routes are hash-based: `#<calc-id>--<step>` (steps: `what`, `input`, `result`, `snowflake`, `excel-inputs`, `excel-results`) and `#queries`.

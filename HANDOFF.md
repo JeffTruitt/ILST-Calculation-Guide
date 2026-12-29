@@ -1,0 +1,79 @@
+# Handoff to Cursor: ILST Calculation Guide
+
+Written 29 Dec 2026 at the end of the first Claude session. Read this first, then `README.md`. `CLAUDE.md` is the original build brief: its goal and design rules still hold, but its repo name and Snowflake placeholders are out of date (see below).
+
+## Where things stand
+
+- **Repo:** `JeffTruitt/ILST-Calculation-Guide`, branch `main`. Static site: `index.html`, `css/guide.css`, `js/app.js`, content in `content/*.json`. No build step.
+- **Live site:** GitHub Pages from `main` / root, at https://jefftruitt.github.io/ILST-Calculation-Guide/ (turn Pages on in Settings › Pages if it isn't yet).
+- **Run locally:** `python3 -m http.server 8000` from the repo root, then open http://localhost:8000. Pages fetch their JSON, so opening `index.html` from disk won't work.
+- **Built:** Securities › Haircut: valuation, all six steps; the Snowflake queries page; left navigation with instrument filter; how-to-test panel; query list with search and copy; phone layout; Excel workbook download links on steps 5 and 6.
+- **Routes:** plain hashes, `#securities-haircut--what` … `--excel-results`, and `#queries`. Keep them plain (`#name`, no slashes) so they also work in Claude's artifact preview.
+
+## Source of truth for explanations
+
+Jess's ILST knowledge base: `C:\Users\JeffTruitt\MDs from Jess 11.26.2026`. Every explanation in the guide should trace to it. The haircut content came from:
+
+| Document | Used for |
+|---|---|
+| `06-assumptions/monetization-walk.md` | § 3 building blocks, § 9 results, § 10 rules, § 11 regulatory basis |
+| `06-assumptions/mvp-assumption-catalog.md` | § 2.1 tables and inheritance, M3, § 4.2 Securities |
+| `05-application-architecture/results-and-reporting.md` | Result set (`RES_SUMMARY`, `RES_BUFFER`, `RES_WALK_DAILY`) |
+| `04-data-architecture/ilst-field-guide.md` | `LongShortIndicator`, `SettlementIndicator` |
+| `ILST-Snowflake-Databases.md` | DemoAcme DEV schemas and objects (inventoried 15 Dec 2026) |
+
+Each content file lists its sources in `sources`; the guide shows them at the bottom of step 1.
+
+## Environments
+
+| | |
+|---|---|
+| ILST dev app | https://ilst.dev.empyreancloudqa.dev/ |
+| Project with results | Projects › **ILST answer-key run 17 Dec** (project 401, Bank A, as of 09/30/2026, run `c7281bd1…`). Results at `/workspace/projects/401/results` |
+| Snowflake | Account `eha18763` (east-us-2.azure), role `EDP_ILST_ROLE`, warehouse `EDP_APP_ILST_WH`, database `EDP__DEMOACME__DEV` |
+| Snowflake CLI | `snow sql -c edp-ilst-sso -q "…"` (Microsoft SSO via the local `snow` connection profile) |
+| Excel answer key | `source-data/ilst-mvp-worked-example.xlsx` (also in the knowledge base at `06-assumptions/examples/`) |
+
+## Next tasks, in order
+
+### 1. Confirm Snowflake names and fix the SQL (`content/queries.json`)
+
+The queries use the schemas from the 15 Dec inventory, but column names and the assumption and result tables are unconfirmed. Run:
+
+```powershell
+snow sql -c edp-ilst-sso -q "SELECT table_schema, table_name, table_type, row_count FROM EDP__DEMOACME__DEV.INFORMATION_SCHEMA.TABLES WHERE table_schema IN ('APP_ILST_DATA','APP_ILST_GOLD') ORDER BY 1,2;"
+snow sql -c edp-ilst-sso -q "SELECT table_name, column_name, data_type FROM EDP__DEMOACME__DEV.INFORMATION_SCHEMA.COLUMNS WHERE table_schema IN ('APP_ILST_DATA','APP_ILST_GOLD') AND (table_name LIKE 'VW_ILST_INVESTMENT%' OR table_name LIKE 'LOOKUP%' OR table_name LIKE 'MON_PLAN%' OR table_name LIKE 'RES_%' OR table_name LIKE '%RESULT%') ORDER BY table_name, ordinal_position;"
+```
+
+Then:
+- Check the column names used against `APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT`: `ASOFDATE`, `MKTVAL`, `ILSTACCOUNTNUM`, `UNENCUMBERED`, `TREASURYCONTROL`, `SETTLEMENTINDICATOR`, `LONGSHORTINDICATOR`, `SECID`, `PLEDGEDTOFUNDINGID`, `ENCUMBRANCETYPE`, `COLLATERALCLASS`. The upload CSV (`source-data/INVESTMENTS.csv`) uses these names; the view may differ.
+- Replace the placeholders `<ASSUMPTION_TABLE>` (where `ILST_HAIRCUT` and `ILST_HAIRCUT_CHANNEL` values live; the 15 Dec note lists `LOOKUP_SETUP` / `LOOKUP_DATA`), `<WALK_PLAN_TABLE>` (likely `MON_PLAN_ROW`) and `<RESULT_TABLE>` (the day-0 buffer by leaf; the design calls it `RES_BUFFER`).
+- Remove them from `placeholders` in `queries.json` and update `steps.snowflake.placeholderNote` in `content/securities-haircut.json`.
+- Run every query in group "Securities › Haircut" against project 401's as-of date (2026-09-30) and a scenario, and make sure each returns rows.
+- Tie query C (buffer recalculated) to the Excel `Securities!E32:E36` for the same scenario: Idiosyncratic should give Treasuries $980M, agency MBS $760M, munis $160M, plus $500M cash = $2,400M (Excel is $M, Snowflake dollars).
+
+Queries are lettered A, B, C… by their order within a group, and the how-to-test steps refer to "query A" and "query C". Keep the order, or update `howToTest`.
+
+### 2. Confirm the Reg YY buffer check tile
+
+Step 3 marker 4 points at the "Reg YY buffer check (30 days)" tile on Results › Overview. It's unclear whether it shows the day-0 buffer or its surplus over the 30-day net need (Market-wide shows $895.2M). Check against `RES_SUMMARY` or the dev team, then fix the marker text and the paragraph in `steps.ilstResult.screens[0]`.
+
+### 3. Step 3 screenshots (waiting on dev)
+
+Results › Monetization and Results › Liquidity walk aren't in the dev build yet (checked 29 Dec). When they ship, save screenshots to `assets/img/`, set `screenshot` on those screens and add `markers` (x and y as % of the image).
+
+### 4. Next calculations
+
+Add one content file per assumption table, following `content/securities-haircut.json`, then set `"guide": "<id>"` on the table in `content/assumption-tables.json` and add its queries to `queries.json` with a matching `group`. Missing table codes still to get: Cash › Other inflow, Securities › FHLB collateral haircut, Securities › Prepayment speed.
+
+## Conventions
+
+- Console design system: Source Sans 3; navy `#1a2942`, steel `#4682b4`, canvas `#f0f2f5`; white cards, 8px radius; tables defined by rules; no emoji. Tokens are in `design-system/tokens/`, the approved design in `design-reference/`.
+- Call the product **Console** in anything written, never Explorer.
+- Numbers appear only as labelled examples; the guide stores no bank's results.
+- All page text comes from `content/*.json`; `js/app.js` should stay generic.
+- Check phone width (about 390px): the nav collapses, tables and SQL scroll in their own box.
+
+## Also in the repo
+
+- A preview of the same site exists as a private Claude artifact. It isn't updated automatically; GitHub Pages is the real environment now.

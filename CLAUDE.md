@@ -1,3 +1,5 @@
+> **Start with `HANDOFF.md`.** It has the current state and next tasks. This file is the original build brief: its goal and design rules still hold, but the repo is now `JeffTruitt/ILST-Calculation-Guide`, and the Snowflake schemas are `APP_ILST_GOLD` / `APP_ILST_DATA` (see `HANDOFF.md`).
+
 # Build brief: ILST Calculation Guide
 
 Paste this file into Claude Code (or keep it at the repo root as `CLAUDE.md`) and ask it to build the app.
