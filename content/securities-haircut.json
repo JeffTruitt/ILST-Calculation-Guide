@@ -7,7 +7,7 @@
   "mechanic": "M3 monetization walk",
   "steps": {
     "what": {
-      "plainLanguage": "When a bank is under stress it may need to turn its securities into cash quickly, by selling them or by borrowing against them (a repo). It rarely gets their full market value: prices fall, buyers ask for a discount and lenders lend less than the collateral is worth. The haircut is that discount, set as a percentage for each type of security in each stress scenario. ILST uses it in two places. First, to decide how much of the bank's securities really count toward its liquidity buffer on day 0. Second, in the monetization walk, to work out how much cash each sale or repo actually raises. Safer securities such as US Treasuries get small haircuts, riskier ones such as municipal bonds get larger ones, and harsher scenarios use larger haircuts than Base.",
+      "plainLanguage": "When a bank is under stress it may need to turn its securities into cash quickly, by selling them or by borrowing against them (a repo). It rarely gets their full market value: prices fall, buyers ask for a discount and lenders lend less than the collateral is worth. The haircut is that discount. The bank sets it as a percentage for each security leaf in each scenario (these are its own haircuts, not the LCR's). ILST uses it in two places. First, the day-0 liquidity buffer counts each eligible security at its market value less the valuation haircut; that buffer is tested against the 30-day net stressed cash-flow need under Reg YY. Second, the monetization walk raises cash from each sale or repo at market value less the total haircut: the valuation haircut plus any collateral haircut the repo venue or counterparty charges (none for a sale). Safer securities such as US Treasuries get small haircuts, riskier ones such as municipal bonds get larger ones, and stress scenarios use larger haircuts than Base.",
       "flow": [
         {
           "label": "Start",
@@ -17,7 +17,7 @@
         {
           "label": "Filter",
           "title": "Keep eligible positions",
-          "detail": "HQLA leaf, unencumbered, treasury control, settled, long"
+          "detail": "Buffer-eligible leaf, unencumbered, under treasury control, settled, long"
         },
         {
           "label": "Apply",
@@ -31,55 +31,90 @@
         }
       ],
       "formula": [
-        "Buffer holdings (leaf) = eligible market value × (1 − haircut[scenario, leaf])",
-        "Buffer holdings, day 0 = Σ HQLA securities leaves + usable cash at the Fed",
-        "Walk row haircut = valuation haircut (leaf) + collateral haircut (channel or counterparty)"
+        "Buffer holdings (leaf) = eligible market value × (1 − valuation haircut[scenario, leaf])",
+        "Buffer holdings, day 0 = Σ securities leaves + usable cash at the Fed",
+        "Walk row total haircut = valuation haircut (leaf) + collateral haircut (walk row; 0 for a sale), capped at 100%",
+        "Cash raised (walk row) = market value used × (1 − total haircut)"
       ],
       "eligibility": [
         {
-          "field": "ILSTACCOUNTNUM",
-          "mustBe": "An HQLA leaf",
-          "ifNot": "Non-HQLA securities are an inflow (principal and interest), not buffer"
+          "field": "ILSTACCOUNTNUM / COLLATERALCLASS",
+          "mustBe": "A buffer-eligible leaf",
+          "ifNot": "Eligibility is HQLA under Reg WW § 249.20, from the position's collateral class (IG munis are Level 2B), or an asset the bank has demonstrated to the Board. Non-HQLA securities give principal and interest inflows instead, after an inflow haircut"
         },
         {
           "field": "UNENCUMBERED",
           "mustBe": "TRUE",
-          "ifNot": "Pledged to a repo or FHLB advance, or posted as margin: stays out until the funding runs off"
+          "ifNot": "Securing a repo or FHLB advance, or posted as margin: out of the buffer and the walk until that funding runs off. Pledged to the FHLB or the Fed but not securing an advance still counts as unencumbered"
         },
         {
           "field": "TREASURYCONTROL",
           "mustBe": "TRUE",
-          "ifNot": "Left out of the inventory and listed in the run's data checks"
+          "ifNot": "Not under the liquidity function's control (Reg YY § 252.35(b)(3)(iv)(A)): left out of the inventory"
         },
         {
           "field": "SETTLEMENTINDICATOR",
           "mustBe": "Settled",
-          "ifNot": "Unsettled purchases never count"
+          "ifNot": "Unsettled positions are stock-only and don't count"
         },
         {
           "field": "LONGSHORTINDICATOR",
           "mustBe": "Long",
-          "ifNot": "Shorts never count"
+          "ifNot": "A short is not an asset and never counts"
         }
       ],
-      "example": "A Treasury leaf with $1,000M of eligible market value and a 2% haircut counts $1,000M × (1 − 0.02) = $980M toward the buffer. If the walk sells $100M of it in a day through a channel with no collateral haircut, it raises $98M. Repo'd at a venue that adds a further 1%, the same $100M raises $97M.",
+      "example": "From the worked example, Idiosyncratic scenario. Valuation haircuts: Treasuries 2%, agency MBS 5%, IG munis 20%. Day-0 buffer: Treasuries $1,000M × 0.98 = $980M, agency MBS $800M × 0.95 = $760M, munis $200M × 0.80 = $160M, plus $500M of cash at the Fed = $2,400M, against a 30-day net stressed need of $2,255.4M, so the buffer check passes. In the walk, the same Treasuries sold raise 98¢ on the dollar (2% + 0%); repo'd at FICC, which adds 1%, they raise 97¢ (3%). Agency MBS repo'd with BNY Mellon (+2%) carry 7%, and with JPMorgan (+3%) 8%.",
       "terms": [
         {
           "term": "Leaf",
-          "meaning": "One line of the bank's liquidity chart of accounts, e.g. SEC_UST_AFS. Every position sits on one leaf and every assumption is keyed by leaf."
+          "meaning": "One line of the bank's liquidity chart of accounts, keyed by its AccountMnemonic, e.g. SEC_UST_AFS. Every position sits on one leaf and every assumption is keyed by leaf. Split a leaf only when its positions need different assumptions (e.g. Treasuries AFS vs HTM)."
         },
         {
           "term": "Valuation haircut",
-          "meaning": "The security's own market haircut, the same whichever way it is monetized."
+          "meaning": "The security's own market haircut (table ILST_HAIRCUT, by leaf), the same whichever way it is monetized. The only haircut the day-0 buffer uses."
         },
         {
           "term": "Collateral haircut",
-          "meaning": "An extra haircut charged by a repo venue or counterparty, set per walk row on the Monetization Plan."
+          "meaning": "An extra haircut charged by a repo venue or counterparty (table ILST_HAIRCUT_CHANNEL, by walk row on the Monetization Plan). 0 for a sale."
+        },
+        {
+          "term": "Walk row",
+          "meaning": "One leaf through one channel (sale, repo, Fed standing repo facility, FHLB advance, discount window), with a priority, capacity and optional line. Rows on a leaf share its inventory, so nothing is counted twice."
+        },
+        {
+          "term": "Haircut losses",
+          "meaning": "Market value used less cash raised in the walk (mode A). Reported by day 30 as a profitability input: $121M in the worked example."
         },
         {
           "term": "Inheritance",
-          "meaning": "A scenario that leaves the table blank takes the whole table from Base."
+          "meaning": "A scenario that sets no rows for the table takes the whole table from its parent (Base by default). ILST warns when a stress scenario inherits a table from Base."
         }
+      ],
+      "rules": [
+        "One value per leaf per scenario at MVP: the haircut doesn't change over the horizon.",
+        "Total haircut is capped at 100%; a 100% row raises nothing.",
+        "Contingent-capacity rows (FHLB capacity, discount window) use 0%: reported capacity is already after the lender's haircut. Stress on FHLB collateral is a separate table, ILST_FHLB_HAIRCUT.",
+        "Securities pledged to existing repos are encumbered on day 0, so they are not in the buffer. Collateral that comes back when a repo isn't rolled rejoins the walk's inventory, not the day-0 buffer.",
+        "Buffer securities are like for like: one that matures or pays down keeps its value in the inventory and produces no separate inflow.",
+        "HTM securities can't be sold: they monetize by repo or a reclass."
+      ],
+      "regulatory": [
+        [
+          "§ 252.35(b)(3)(iii)",
+          "The buffer is held at discounted fair value, discounted for credit risk and price volatility: the valuation haircut."
+        ],
+        [
+          "§ 252.35(a)(5)(i)",
+          "An asset used as a cash-flow source must be discounted for credit risk and market volatility: valuation plus collateral haircut in the walk."
+        ],
+        [
+          "§ 252.35(b)(1)–(2)",
+          "The buffer must at least equal the 30-day net stressed cash-flow need in each scenario: the Reg YY buffer check."
+        ],
+        [
+          "§ 252.35(b)(3)(ii)",
+          "Buffer assets must be unencumbered; pledged to a central bank or GSE but not securing credit still counts."
+        ]
       ]
     },
     "ilstInput": {
@@ -163,6 +198,46 @@
         {
           "path": [
             "Project",
+            "Step 4 - Results",
+            "Overview (one scenario selected)"
+          ],
+          "screenshot": "assets/img/ilst-results-scenario-overview.jpg",
+          "markers": [
+            {
+              "n": 1,
+              "x": 43.6,
+              "y": 3.3,
+              "label": "Step 4 - Results",
+              "text": "Open the project and go to Step 4 - Results."
+            },
+            {
+              "n": 2,
+              "x": 10.2,
+              "y": 23.2,
+              "label": "Run",
+              "text": "The run you are testing. Note its date: the haircut table version must match what this run used."
+            },
+            {
+              "n": 3,
+              "x": 54.4,
+              "y": 23.2,
+              "label": "Select Scenario",
+              "text": "Pick one scenario. The haircuts applied are that scenario's own values, or Base's if it inherits."
+            },
+            {
+              "n": 4,
+              "x": 60.6,
+              "y": 42.3,
+              "label": "Reg YY buffer check (30 days)",
+              "text": "The day-0 buffer at valuation haircuts compared with the 30-day net stressed need. This is where the valuation haircut shows today."
+            }
+          ],
+          "caption": "Screenshot from ILST dev (Bank A, as of 09/30/2026, Market-wide).",
+          "text": "Available in dev today. Use it to check the buffer side of the haircut. Confirm with the dev team whether the tile shows the buffer or its surplus over the 30-day need."
+        },
+        {
+          "path": [
+            "Project",
             "Results",
             "Monetization"
           ],
@@ -170,7 +245,7 @@
           "columns": [
             [
               "Action",
-              "The walk row: leaf × channel, in priority order"
+              "The walk row: leaf × channel (× venue × counterparty), in priority order"
             ],
             [
               "Haircut",
@@ -186,7 +261,7 @@
             ],
             [
               "Status",
-              "Whether the action was needed"
+              "Whether the action was needed (mode B), or what it could raise (mode A)"
             ]
           ]
         },
@@ -197,13 +272,14 @@
             "Liquidity walk"
           ],
           "screenshot": null,
-          "text": "The Buffer KPI and the first bar of the walk start from buffer holdings after the haircut."
+          "text": "Resources by day are usable cash plus what the walk could raise (mode A), after total haircuts."
         }
       ],
       "checks": [
-        "Each action's Haircut equals the leaf's haircut for the run's scenario plus that row's collateral haircut.",
+        "Buffer check: Σ eligible market value × (1 − valuation haircut) by leaf, plus usable cash at the Fed, equals the run's day-0 buffer.",
+        "Each action's Haircut equals the leaf's valuation haircut for the run's scenario plus that row's collateral haircut (0 for a sale).",
         "Cash raised ÷ Used = 1 − Haircut on every row.",
-        "Change one leaf's haircut in the assumption table, rerun, and only the actions on that leaf move."
+        "Change one leaf's haircut in the assumption table, rerun, and only that leaf's buffer and walk rows move."
       ]
     },
     "snowflake": {
@@ -233,7 +309,7 @@
       ],
       "workspaceUrl": "https://app.snowflake.com/east-us-2.azure/eha18763/#/workspaces/ws/USER%24/PUBLIC/DEFAULT%24/ILST%20-%20Demo%20Acme.sql",
       "queryGroup": "Securities › Haircut",
-      "placeholderNote": "Schema and table names are placeholders until confirmed: <ILST_SCHEMA>, <ASSUMPTION_TABLE>, <RESULT_TABLE>, <WALK_PLAN_TABLE>."
+      "placeholderNote": "Schema names come from the DemoAcme DEV inventory (15 Dec 2026): positions in APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT, the library and monetization plan in APP_ILST_DATA (LOOKUP_SETUP, LOOKUP_DATA, MON_PLAN, MON_PLAN_ROW). Column names, and the result tables, are still to confirm: <ASSUMPTION_TABLE>, <RESULT_TABLE> and <WALK_PLAN_TABLE> remain placeholders."
     },
     "excelInput": [
       {
@@ -328,8 +404,37 @@
     "For the reference version, follow the same cells in the Excel worked example (steps 5 and 6)."
   ],
   "ifNoTie": [
-    "A position counted that shouldn't be: check the four eligibility flags.",
-    "The wrong haircut: check which scenario the run used, and whether that scenario inherits from Base.",
+    "A position counted that shouldn't be: check the eligibility flags and that its leaf is buffer-eligible.",
+    "The wrong haircut: check which scenario the run used, and whether that scenario inherits the table from Base.",
+    "Buffer higher than expected: securities pledged to repos are encumbered on day 0 and shouldn't be in it.",
+    "Walk cash lower than the buffer suggests: the walk adds collateral haircuts and is limited by capacity and lines.",
     "Off by a factor: Excel is in $M, Snowflake in dollars."
-  ]
+  ],
+  "sources": [
+    {
+      "doc": "06-assumptions/monetization-walk.md",
+      "where": "§ 3 building blocks, § 9 results, § 10 rules, § 11 regulatory basis"
+    },
+    {
+      "doc": "06-assumptions/mvp-assumption-catalog.md",
+      "where": "§ 2.1 tables and inheritance, M3, § 4.2 Securities"
+    },
+    {
+      "doc": "05-application-architecture/results-and-reporting.md",
+      "where": "Result set: RES_SUMMARY, RES_BUFFER, RES_WALK_DAILY"
+    },
+    {
+      "doc": "04-data-architecture/ilst-field-guide.md",
+      "where": "LongShortIndicator, SettlementIndicator"
+    },
+    {
+      "doc": "ILST-Snowflake-Databases.md",
+      "where": "DemoAcme DEV schemas and objects"
+    }
+  ],
+  "sourcesNote": "Jess's ILST knowledge base, MDs from Jess 11.26.2026",
+  "excelWorkbook": {
+    "name": "ilst-mvp-worked-example.xlsx",
+    "href": "source-data/ilst-mvp-worked-example.xlsx"
+  }
 }

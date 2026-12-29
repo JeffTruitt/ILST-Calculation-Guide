@@ -7,7 +7,6 @@
     "SCENARIO"
   ],
   "placeholders": [
-    "ILST_SCHEMA",
     "ASSUMPTION_TABLE",
     "RESULT_TABLE",
     "WALK_PLAN_TABLE"
@@ -18,7 +17,7 @@
       "group": "Securities › Haircut",
       "title": "Eligible inventory by leaf",
       "purpose": "Market value of the positions that pass the eligibility rules, by leaf. The input to the haircut.",
-      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT ILSTACCOUNTNUM   AS leaf,\n       COUNT(*)         AS positions,\n       SUM(MKTVAL)      AS eligible_mv\nFROM   <ILST_SCHEMA>.INVESTMENTS\nWHERE  ASOFDATE = $as_of\n  AND  UNENCUMBERED = TRUE\n  AND  TREASURYCONTROL = TRUE\n  AND  SETTLEMENTINDICATOR = 'Settled'\n  AND  LONGSHORTINDICATOR = 'Long'\nGROUP  BY ILSTACCOUNTNUM\nORDER  BY ILSTACCOUNTNUM;",
+      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT ILSTACCOUNTNUM   AS leaf,\n       COUNT(*)         AS positions,\n       SUM(MKTVAL)      AS eligible_mv\nFROM   APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT\nWHERE  ASOFDATE = $as_of\n  AND  UNENCUMBERED = TRUE\n  AND  TREASURYCONTROL = TRUE\n  AND  SETTLEMENTINDICATOR = 'Settled'\n  AND  LONGSHORTINDICATOR = 'Long'\nGROUP  BY ILSTACCOUNTNUM\nORDER  BY ILSTACCOUNTNUM;",
       "calc": "securities-haircut"
     },
     {
@@ -26,7 +25,7 @@
       "group": "Securities › Haircut",
       "title": "Haircut table as entered",
       "purpose": "The valuation haircut for the run's scenario, with Base beside it for inheritance.",
-      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT SCENARIO, LEAF, VALUE AS haircut\nFROM   <ILST_SCHEMA>.<ASSUMPTION_TABLE>\nWHERE  TABLE_NAME = 'ILST_HAIRCUT'\n  AND  SCENARIO IN ($scenario, 'Base')   -- blank scenario inherits Base\nORDER  BY LEAF, SCENARIO;",
+      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT SCENARIO, LEAF, VALUE AS haircut\nFROM   APP_ILST_DATA.<ASSUMPTION_TABLE>\nWHERE  TABLE_NAME = 'ILST_HAIRCUT'\n  AND  SCENARIO IN ($scenario, 'Base')   -- blank scenario inherits Base\nORDER  BY LEAF, SCENARIO;",
       "calc": "securities-haircut"
     },
     {
@@ -34,7 +33,7 @@
       "group": "Securities › Haircut",
       "title": "Buffer holdings the run wrote, recalculated",
       "purpose": "The output, with eligible MV × (1 − haircut) recalculated next to it. Difference should be zero.",
-      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT r.LEAF, r.ELIGIBLE_MV, r.HAIRCUT, r.BUFFER_HOLDINGS,\n       r.ELIGIBLE_MV * (1 - r.HAIRCUT)   AS recalculated,\n       r.BUFFER_HOLDINGS - recalculated  AS difference\nFROM   <ILST_SCHEMA>.<RESULT_TABLE> r\nWHERE  r.ASOFDATE = $as_of\n  AND  r.SCENARIO = $scenario\n  AND  r.DAY = 0\nORDER  BY r.LEAF;",
+      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT r.LEAF, r.ELIGIBLE_MV, r.HAIRCUT, r.BUFFER_HOLDINGS,\n       r.ELIGIBLE_MV * (1 - r.HAIRCUT)   AS recalculated,\n       r.BUFFER_HOLDINGS - recalculated  AS difference\nFROM   APP_ILST_DATA.<RESULT_TABLE> r\nWHERE  r.ASOFDATE = $as_of\n  AND  r.SCENARIO = $scenario\n  AND  r.DAY = 0\nORDER  BY r.LEAF;",
       "calc": "securities-haircut"
     },
     {
@@ -42,7 +41,7 @@
       "group": "Securities › Haircut",
       "title": "Securities left out of the buffer, and why",
       "purpose": "Every position that fails an eligibility rule, with the rule it fails. Start here when a leaf is lower than expected.",
-      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT SECID, ILSTACCOUNTNUM AS leaf, MKTVAL,\n       CASE WHEN NOT UNENCUMBERED          THEN 'Encumbered'\n            WHEN NOT TREASURYCONTROL       THEN 'No treasury control'\n            WHEN SETTLEMENTINDICATOR <> 'Settled' THEN 'Not settled'\n            WHEN LONGSHORTINDICATOR <> 'Long'     THEN 'Short'\n       END AS reason, PLEDGEDTOFUNDINGID, ENCUMBRANCETYPE\nFROM   <ILST_SCHEMA>.INVESTMENTS\nWHERE  ASOFDATE = $as_of\n  AND  (NOT UNENCUMBERED OR NOT TREASURYCONTROL\n        OR SETTLEMENTINDICATOR <> 'Settled' OR LONGSHORTINDICATOR <> 'Long')\nORDER  BY leaf, SECID;",
+      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT SECID, ILSTACCOUNTNUM AS leaf, MKTVAL,\n       CASE WHEN NOT UNENCUMBERED          THEN 'Encumbered'\n            WHEN NOT TREASURYCONTROL       THEN 'No treasury control'\n            WHEN SETTLEMENTINDICATOR <> 'Settled' THEN 'Not settled'\n            WHEN LONGSHORTINDICATOR <> 'Long'     THEN 'Short'\n       END AS reason, PLEDGEDTOFUNDINGID, ENCUMBRANCETYPE\nFROM   APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT\nWHERE  ASOFDATE = $as_of\n  AND  (NOT UNENCUMBERED OR NOT TREASURYCONTROL\n        OR SETTLEMENTINDICATOR <> 'Settled' OR LONGSHORTINDICATOR <> 'Long')\nORDER  BY leaf, SECID;",
       "calc": "securities-haircut"
     },
     {
@@ -50,7 +49,7 @@
       "group": "Securities › Haircut",
       "title": "Encumbered securities and what they secure",
       "purpose": "Pledged positions grouped by the funding they back. These return to the inventory when that funding runs off.",
-      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT PLEDGEDTOFUNDINGID, ENCUMBRANCETYPE,\n       ILSTACCOUNTNUM AS leaf, COUNT(*) AS positions, SUM(MKTVAL) AS mkt_val\nFROM   <ILST_SCHEMA>.INVESTMENTS\nWHERE  ASOFDATE = $as_of AND UNENCUMBERED = FALSE\nGROUP  BY 1, 2, 3\nORDER  BY 1, 3;",
+      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT PLEDGEDTOFUNDINGID, ENCUMBRANCETYPE,\n       ILSTACCOUNTNUM AS leaf, COUNT(*) AS positions, SUM(MKTVAL) AS mkt_val\nFROM   APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT\nWHERE  ASOFDATE = $as_of AND UNENCUMBERED = FALSE\nGROUP  BY 1, 2, 3\nORDER  BY 1, 3;",
       "calc": "securities-haircut"
     },
     {
@@ -58,7 +57,7 @@
       "group": "Securities › Haircut",
       "title": "Total haircut per walk row",
       "purpose": "Valuation haircut by leaf plus collateral haircut by walk row: the Haircut column on Results › Monetization.",
-      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT w.WALK_ROW, w.LEAF,\n       v.VALUE              AS valuation,\n       c.VALUE              AS collateral,\n       v.VALUE + c.VALUE    AS total_haircut\nFROM   <ILST_SCHEMA>.<WALK_PLAN_TABLE> w\nJOIN   <ILST_SCHEMA>.<ASSUMPTION_TABLE> v\n       ON v.TABLE_NAME = 'ILST_HAIRCUT' AND v.LEAF = w.LEAF AND v.SCENARIO = $scenario\nJOIN   <ILST_SCHEMA>.<ASSUMPTION_TABLE> c\n       ON c.TABLE_NAME = 'ILST_HAIRCUT_CHANNEL' AND c.WALK_ROW = w.WALK_ROW AND c.SCENARIO = $scenario\nWHERE  w.SCENARIO = $scenario\nORDER  BY w.PRIORITY;",
+      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT w.WALK_ROW, w.LEAF,\n       v.VALUE              AS valuation,\n       c.VALUE              AS collateral,\n       v.VALUE + c.VALUE    AS total_haircut\nFROM   APP_ILST_DATA.<WALK_PLAN_TABLE> w\nJOIN   APP_ILST_DATA.<ASSUMPTION_TABLE> v\n       ON v.TABLE_NAME = 'ILST_HAIRCUT' AND v.LEAF = w.LEAF AND v.SCENARIO = $scenario\nJOIN   APP_ILST_DATA.<ASSUMPTION_TABLE> c\n       ON c.TABLE_NAME = 'ILST_HAIRCUT_CHANNEL' AND c.WALK_ROW = w.WALK_ROW AND c.SCENARIO = $scenario\nWHERE  w.SCENARIO = $scenario\nORDER  BY w.PRIORITY;",
       "calc": "securities-haircut"
     },
     {
@@ -66,15 +65,15 @@
       "group": "Securities › Haircut",
       "title": "Haircut by scenario, side by side",
       "purpose": "One row per leaf, one column per scenario, as on the Assumption tables screen.",
-      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT *\nFROM   (SELECT LEAF, SCENARIO, VALUE\n        FROM   <ILST_SCHEMA>.<ASSUMPTION_TABLE>\n        WHERE  TABLE_NAME = 'ILST_HAIRCUT')\nPIVOT  (MAX(VALUE) FOR SCENARIO IN ('Base','Market-wide','Idiosyncratic','Combined'))\nORDER  BY LEAF;",
+      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT *\nFROM   (SELECT LEAF, SCENARIO, VALUE\n        FROM   APP_ILST_DATA.<ASSUMPTION_TABLE>\n        WHERE  TABLE_NAME = 'ILST_HAIRCUT')\nPIVOT  (MAX(VALUE) FOR SCENARIO IN ('Base','Market-wide','Idiosyncratic','Combined'))\nORDER  BY LEAF;",
       "calc": "securities-haircut"
     },
     {
       "id": "setup-tables",
       "group": "Setup",
       "title": "Find the ILST tables in this database",
-      "purpose": "Lists the schemas and tables to put in place of the placeholders in the other queries.",
-      "sql": "USE ROLE <ROLE>;\nUSE WAREHOUSE <WAREHOUSE>;\nSELECT table_schema, table_name, row_count\nFROM   <DATABASE>.INFORMATION_SCHEMA.TABLES\nWHERE  table_name ILIKE ANY ('%INVEST%','%LOAN%','%DEPOSIT%','%BORROW%',\n       '%ASSUMP%','%RESULT%','%MONETIZ%')\nORDER  BY 1, 2;",
+      "purpose": "Lists the ILST app and gold objects in this database, to confirm table and column names before running the other queries.",
+      "sql": "USE ROLE <ROLE>;\nUSE WAREHOUSE <WAREHOUSE>;\nSELECT table_schema, table_name, table_type, row_count\nFROM   <DATABASE>.INFORMATION_SCHEMA.TABLES\nWHERE  table_schema IN ('APP_ILST_DATA', 'APP_ILST_GOLD')\nORDER  BY 1, 2;",
       "calc": null
     },
     {
@@ -82,15 +81,23 @@
       "group": "Setup",
       "title": "As-of dates loaded",
       "purpose": "Which as-of dates have data, so you test against a date that exists.",
-      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT ASOFDATE, COUNT(*) AS rows\nFROM   <ILST_SCHEMA>.INVESTMENTS\nGROUP  BY ASOFDATE\nORDER  BY ASOFDATE DESC;",
+      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT ASOFDATE, COUNT(*) AS rows\nFROM   APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT\nGROUP  BY ASOFDATE\nORDER  BY ASOFDATE DESC;",
+      "calc": null
+    },
+    {
+      "id": "setup-columns",
+      "group": "Setup",
+      "title": "Columns in the investment position view",
+      "purpose": "Confirms the column names the haircut queries use (ASOFDATE, MKTVAL, ILSTACCOUNTNUM and the eligibility flags).",
+      "sql": "USE ROLE <ROLE>;\nUSE WAREHOUSE <WAREHOUSE>;\nSELECT column_name, data_type\nFROM   <DATABASE>.INFORMATION_SCHEMA.COLUMNS\nWHERE  table_schema = 'APP_ILST_GOLD'\n  AND  table_name = 'VW_ILST_INVESTMENT_POSITION_FACT'\nORDER  BY ordinal_position;",
       "calc": null
     },
     {
       "id": "check-counts",
       "group": "Data checks",
-      "title": "Rows per upload table for an as-of date",
-      "purpose": "A quick look that every upload table loaded for the date.",
-      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT 'INVESTMENTS' AS tbl, COUNT(*) FROM <ILST_SCHEMA>.INVESTMENTS WHERE ASOFDATE = $as_of\nUNION ALL SELECT 'LOANS',       COUNT(*) FROM <ILST_SCHEMA>.LOANS       WHERE ASOFDATE = $as_of\nUNION ALL SELECT 'DEPOSITS',    COUNT(*) FROM <ILST_SCHEMA>.DEPOSITS    WHERE ASOFDATE = $as_of\nUNION ALL SELECT 'BORROWINGS',  COUNT(*) FROM <ILST_SCHEMA>.BORROWINGS  WHERE ASOFDATE = $as_of\nUNION ALL SELECT 'DERIVATIVES', COUNT(*) FROM <ILST_SCHEMA>.DERIVATIVES WHERE ASOFDATE = $as_of\nUNION ALL SELECT 'OTHER',       COUNT(*) FROM <ILST_SCHEMA>.OTHER       WHERE ASOFDATE = $as_of;",
+      "title": "Rows per position view for an as-of date",
+      "purpose": "A quick look that every position type loaded for the date.",
+      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT 'INVESTMENT' AS tbl, COUNT(*) FROM APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT WHERE ASOFDATE = $as_of\nUNION ALL SELECT 'LOAN' AS tbl, COUNT(*) FROM APP_ILST_GOLD.VW_ILST_LOAN_POSITION_FACT WHERE ASOFDATE = $as_of\nUNION ALL SELECT 'DEPOSIT' AS tbl, COUNT(*) FROM APP_ILST_GOLD.VW_ILST_DEPOSIT_POSITION_FACT WHERE ASOFDATE = $as_of\nUNION ALL SELECT 'BORROWING' AS tbl, COUNT(*) FROM APP_ILST_GOLD.VW_ILST_BORROWING_POSITION_FACT WHERE ASOFDATE = $as_of\nUNION ALL SELECT 'DERIVATIVE' AS tbl, COUNT(*) FROM APP_ILST_GOLD.VW_ILST_DERIVATIVE_POSITION_FACT WHERE ASOFDATE = $as_of\nUNION ALL SELECT 'OTHER' AS tbl, COUNT(*) FROM APP_ILST_GOLD.VW_ILST_OTHER_POSITION_FACT WHERE ASOFDATE = $as_of;",
       "calc": null
     },
     {
@@ -98,7 +105,7 @@
       "group": "Data checks",
       "title": "Securities with no leaf",
       "purpose": "Positions missing ILSTACCOUNTNUM. ILST flags them in the run checks and no assumption applies to them.",
-      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT SECID, MKTVAL, COLLATERALCLASS\nFROM   <ILST_SCHEMA>.INVESTMENTS\nWHERE  ASOFDATE = $as_of\n  AND  ILSTACCOUNTNUM IS NULL;",
+      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT SECID, MKTVAL, COLLATERALCLASS\nFROM   APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT\nWHERE  ASOFDATE = $as_of\n  AND  ILSTACCOUNTNUM IS NULL;",
       "calc": null
     },
     {
@@ -106,7 +113,7 @@
       "group": "Data checks",
       "title": "Blank eligibility flags",
       "purpose": "Rows where a required flag is blank. ILST rejects a blank settlement or long/short value rather than guessing.",
-      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT SECID, UNENCUMBERED, TREASURYCONTROL,\n       SETTLEMENTINDICATOR, LONGSHORTINDICATOR\nFROM   <ILST_SCHEMA>.INVESTMENTS\nWHERE  ASOFDATE = $as_of\n  AND  (UNENCUMBERED IS NULL OR TREASURYCONTROL IS NULL\n        OR SETTLEMENTINDICATOR IS NULL OR LONGSHORTINDICATOR IS NULL);",
+      "sql": "-- set for the environment you're testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = '<AS_OF_DATE>';   -- e.g. 2026-09-30\nSET scenario = '<SCENARIO>';  -- e.g. Idiosyncratic\n\nSELECT SECID, UNENCUMBERED, TREASURYCONTROL,\n       SETTLEMENTINDICATOR, LONGSHORTINDICATOR\nFROM   APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT\nWHERE  ASOFDATE = $as_of\n  AND  (UNENCUMBERED IS NULL OR TREASURYCONTROL IS NULL\n        OR SETTLEMENTINDICATOR IS NULL OR LONGSHORTINDICATOR IS NULL);",
       "calc": null
     }
   ]

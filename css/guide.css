@@ -126,6 +126,9 @@ a.nav-item:not(.on) .nav-badge { background: var(--tint); color: #2c5a8a; }
 .notice { border-left: 3px solid var(--steel); background: var(--subtle); border-radius: 0 6px 6px 0; padding: 10px 14px; font-size: 12.5px; line-height: 1.5; color: var(--slate); }
 .notice code { font-family: var(--mono); font-size: 11.5px; }
 .callout { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; background: var(--tint); border-radius: var(--radius); padding: 14px 18px; }
+.sources { border-top: 1px solid var(--rule); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.sources ul { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.6; color: var(--muted); }
+.sources code { font-family: var(--mono); font-size: 11.5px; color: var(--slate); }
 .callout p { margin: 0; flex: 1 1 320px; font-size: 13.5px; line-height: 1.55; color: var(--ink); }
 
 /* Test rail */

@@ -57,6 +57,7 @@
   }
   function icon(name) {
     if (name === 'db') return '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg>';
+    if (name === 'xls') return '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:8px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M8 13l4 5M12 13l-4 5"></path></svg>';
     if (name === 'copy') return '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>';
     return '';
   }
@@ -292,7 +293,10 @@
         h2('Which positions count as eligible') +
         rulesTable(['INVESTMENTS field', 'Must be', 'If not'], w.eligibility.map(function (r) { return [r.field, r.mustBe, r.ifNot]; }), ['28%', '22%', '50%']) +
         '<div class="example"><div class="eyebrow">Example · illustration only</div><p>' + esc(w.example) + '</p></div>' +
-        h2('Key terms') + rulesTable(['Term', 'Meaning'], w.terms.map(function (t) { return [t.term, t.meaning]; }), ['28%', '72%']);
+        h2('Key terms') + rulesTable(['Term', 'Meaning'], w.terms.map(function (t) { return [t.term, t.meaning]; }), ['28%', '72%']) +
+        (w.rules ? h2('Rules ILST applies') + '<ul class="check-list">' + w.rules.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+        (w.regulatory ? h2('Regulatory basis (Reg YY)') + rulesTable(['Section', 'What it requires and how the haircut meets it'], w.regulatory, ['24%', '76%']) : '') +
+        sourcesBlock(c);
     },
     'input': function (c) {
       var s = c.steps.ilstInput;
@@ -308,7 +312,7 @@
       var r = c.steps.ilstResult;
       var screens = r.screens.map(function (sc, i) {
         var out = h2(letter(i) + ' · ' + sc.path.join(' › '));
-        out += sc.screenshot ? shot(sc.screenshot, 'ILST ' + sc.path.join(' › '), sc.markers, 'Screenshot from ILST.') : slot(sc.path);
+        out += sc.screenshot ? shot(sc.screenshot, 'ILST ' + sc.path.join(' › '), sc.markers, sc.caption || 'Screenshot from ILST.') + (sc.markers ? markerLegend(sc.markers) : '') : slot(sc.path);
         if (sc.columns) out += rulesTable(['Column', 'What it shows'], sc.columns, ['28%', '72%']);
         if (sc.text) out += '<p class="p">' + esc(sc.text) + '</p>';
         return out;
@@ -324,14 +328,28 @@
         h2('Helpful queries') +
         '<p class="p">Click a query to see its SQL, or use Copy to grab it straight away. Every query starts with the same five values to set for your environment: role, warehouse, database, as-of date and scenario. <a href="#queries">See all Snowflake queries</a>.</p>' +
         queryList({ scope: s.queryGroup, search: false }) +
-        (s.placeholderNote ? '<div class="notice">' + esc(s.placeholderNote) + ' Run <b>Setup › Find the ILST tables in this database</b> first.</div>' : '');
+        (s.placeholderNote ? '<div class="notice">' + esc(s.placeholderNote) + ' Run the <b>Setup</b> queries first to confirm the names.</div>' : '');
     },
     'excel-inputs': function (c) {
-      return '<p class="p">Open <b>ilst-mvp-worked-example.xlsx</b>. Blue text on a yellow cell is an input you can change; everything else recalculates from it.</p>' +
+      return workbookCallout(c, 'Open <b>' + esc((c.excelWorkbook || {}).name || 'the Excel worked example') + '</b>. Blue text on a yellow cell is an input you can change; everything else recalculates from it.') +
         excelBlocks(c.steps.excelInput);
     },
-    'excel-results': function (c) { return excelBlocks(c.steps.excelResult); }
+    'excel-results': function (c) {
+      return workbookCallout(c, 'Open <b>' + esc((c.excelWorkbook || {}).name || 'the Excel worked example') + '</b> and go to the sheet and range named in each section below.') +
+        excelBlocks(c.steps.excelResult);
+    }
   };
+  function sourcesBlock(c) {
+    if (!c.sources) return '';
+    return '<div class="sources"><div class="eyebrow">Sources' + (c.sourcesNote ? ' · ' + esc(c.sourcesNote) : '') + '</div><ul>' +
+      c.sources.map(function (s) { return '<li><code>' + esc(s.doc) + '</code>' + (s.where ? ' · ' + esc(s.where) : '') + '</li>'; }).join('') + '</ul></div>';
+  }
+  function workbookCallout(c, text) {
+    var wb = c.excelWorkbook;
+    if (!wb) return '<p class="p">' + text + '</p>';
+    return '<div class="callout"><p>' + text + '</p>' +
+      '<a class="btn btn-primary" href="' + esc(wb.href) + '" download="' + esc(wb.name) + '">' + icon('xls') + 'OPEN THE EXCEL WORKBOOK</a></div>';
+  }
   function excelBlocks(list) {
     return list.map(function (b, i) {
       var out = h2(letter(i) + ' · ' + b.title + ' · ' + b.sheet + '!' + b.range);
@@ -377,7 +395,7 @@
         '<div class="main-body">' + queryList({ scope: 'all', search: true }) +
           '<div class="notice">Schema and table names are placeholders until confirmed: ' +
             state.queries.placeholders.map(function (p) { return '<code>&lt;' + esc(p) + '&gt;</code>'; }).join(', ') +
-            '. Run <b>Setup › Find the ILST tables in this database</b> first.</div>' +
+            '. Run <b>Setup</b> queries first to confirm the names.</div>' +
         '</div>' +
       '</main>';
   }
