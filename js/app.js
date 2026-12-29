@@ -682,7 +682,24 @@
     if (route.page === 'queries') renderQueries();
     else renderStep(state.calcs[route.calc], route.step);
     window.scrollTo(0, 0);
+    measureChrome();
   }
+  // the frozen header's and tab bar's heights, for the sticky tab bar, the rail and scroll-margin-top in guide.css;
+  // remeasured when the web font lands or the header wraps, then the active tab is brought into the bar's view
+  function measureChrome() {
+    var root = document.documentElement.style;
+    var top = document.querySelector('.top');
+    var tabs = document.querySelector('.tabs');
+    if (top) root.setProperty('--top-h', top.offsetHeight + 'px');
+    root.setProperty('--tabs-h', (tabs ? tabs.offsetHeight : 0) + 'px');
+    var on = tabs && tabs.querySelector('.tab.on');
+    if (on && (on.offsetLeft < tabs.scrollLeft || on.offsetLeft + on.offsetWidth > tabs.scrollLeft + tabs.clientWidth)) {
+      on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  }
+  window.addEventListener('resize', measureChrome);
+  if (window.ResizeObserver) new ResizeObserver(measureChrome).observe(document.querySelector('.top'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureChrome);
 
   /* ---------- boot ---------- */
   Promise.all([getJSON('content/assumption-tables.json'), getJSON('content/queries.json'),

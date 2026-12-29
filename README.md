@@ -32,6 +32,8 @@ Then open http://localhost:8000.
 | `HANDOFF.md` | Current state, environments and next tasks. Read first. |
 | `CLAUDE.md` | The original build brief. |
 
+The step or tab bar stays visible under the frozen header as the page scrolls (`position: sticky`; header and bar heights in the `--top-h` and `--tabs-h` CSS variables, measured by `js/app.js`).
+
 Routes are hash-based: `#<calc-id>--<step>` (steps: `what`, `input`, `result`, `snowflake`, `excel-inputs`, `excel-results`, and `trace` when the content has `steps.trace`), `#<page-id>--<tab>` for a page with `tabs` (`#securities--positions`) and `#queries`.
 
 ## Add a calculation
