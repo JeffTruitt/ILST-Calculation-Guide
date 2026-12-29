@@ -74,7 +74,7 @@
       "Step 1 - Data",
       "By chart"
      ],
-     "text": "The positions come from the bank's position file for the project's as-of date. On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree, with the number of records and their market value ($M) on each account; choose a leaf to see its records, balance and liquidity attributes. Which leaves hold securities is set in Assumption Library › Chart of accounts › Accounts: in the setup version the project uses, the Product Group column says Securities for the four 12xxx leaves and the accounts above them. A product group is set on an account, and the accounts under it inherit it unless it is changed on them.",
+     "text": "The positions come from the bank's position file for the project's as-of date. On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree, with the number of records and their market value ($M) on each account; choose a leaf to see its records, balance and totals, and Export records for a CSV of its positions (SecID, AccountNum and Balance). It doesn't show a position's collateral class or flags, so whether a security is in the buffer isn't visible here: see the Buffer eligibility tab. Which leaves hold securities is set in Assumption Library › Chart of accounts › Accounts: in the setup version the project uses, the Product Group column says Securities for the four 12xxx leaves and the accounts above them. A product group is set on an account, and the accounts under it inherit it unless it is changed on them.",
      "shots": [
       {
        "src": "assets/img/ilst-sec-positions.png",
@@ -94,7 +94,7 @@
      "cells": [
       [
        "Data Input!A74:I101",
-       "The liquidity chart of accounts, one row per leaf (headings in row 75). Product tab (F) says Securities on rows 77 to 80, the same four leaves; In the buffer? (I) says Yes for the three leaves whose positions have an HQLA collateral class and No for the BBB corporate bonds (I80)."
+       "The liquidity chart of accounts, one row per leaf (headings in row 75). Product tab (F) says Securities on rows 77 to 80, the same four leaves. In the buffer? (I) is a label the workbook adds per leaf; ILST has no such field on an account, and the buffer formulas don't read it. Eligibility comes from each position's CollateralClass (Q16:Q22) and flags."
       ],
       [
        "Data Input!A14:X22",
@@ -112,13 +112,13 @@
       },
       {
        "src": "assets/img/xl-chart-of-accounts.png",
-       "alt": "Excel Data Input chart of accounts rows 75 to 80: the four Securities leaves with their product tab and In the buffer? column"
+       "alt": "Excel Data Input chart of accounts rows 75 to 80: the four Securities leaves with their product tab and the workbook's In the buffer? label"
       }
      ]
     },
     {
      "type": "snowflake",
-     "text": "Query S1 lists every position on a Securities leaf at the as-of date in params, from the project's position load: the leaf, account number and title, SEC_ID, CUSIP, market value and the four eligibility flags (treasury control, unencumbered, settlement and long/short). It shows the positions as loaded and works nothing out. Set leaf or sec_id in params to narrow it; NULL shows all.",
+     "text": "Query S1 lists every position on a Securities leaf at the as-of date in params, from the project's position load: the leaf, account number and title, SEC_ID, CUSIP, market value and the four position flags (treasury control, unencumbered, settlement and long/short). It shows the positions as loaded and works nothing out; the collateral class, which with the flags decides buffer eligibility, is in S5 on the Buffer eligibility tab. Set leaf or sec_id in params to narrow it; NULL shows all.",
      "query": "sec-positions",
      "after": "Default rows (Demo Acme, as of 2026-09-30): 7. SEC001, SEC007 and SEC008 are on Treasuries, SEC002 and SEC006 on agency MBS, SEC004 on municipal bonds and SEC005 on the BBB corporate bonds. CUSIP is blank in Demo Acme, and the position view has no description column.",
      "tables": [
@@ -860,34 +860,75 @@
     },
     {
      "type": "ilst",
-     "path": [
-      "Project",
-      "Step 1 - Data",
-      "By chart"
+     "paras": [
+      "ILST doesn't show the collateral class or the eligibility test per instrument. No screen lists a position's CollateralClass, its HQLA level, its four flags, or whether it is in the buffer. Eligibility comes from each position's collateral class, not from the chart of accounts, so choosing an account in the chart doesn't show it either.",
+      "The screens checked in project 401 (ILST answer-key run 17 Dec) on 29 Dec 2026, and what each shows:"
      ],
-     "text": "Choose a leaf for its records and liquidity attributes: agency MBS has 900.0M across two records, of which 800.0M is unencumbered, the inventory the run counts. The HQLA level and In the buffer attributes are where ILST shows the result of steps 1 and 2; in this dev build they show a dash. The collateral class and the four flags come from the bank's position file, and the run checks list positions with a blank flag.",
-     "shots": [
-      {
-       "src": "assets/img/ilst-sec-buffer-eligibility.png",
-       "alt": "ILST project Step 1 - Data, By chart, Agency MBS selected: 2 records, 900.0M balance, and liquidity attributes with 800.0M unencumbered and 0.0M pledged; HQLA level and In the buffer show a dash",
-       "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 1 - Data › By chart, Agency MBS selected. HQLA level and In the buffer show a dash in this dev build."
-      }
-     ]
+     "table": {
+      "columns": [
+       "Screen",
+       "What it shows",
+       "Collateral class or flags per instrument"
+      ],
+      "rows": [
+       [
+        "Project › Step 1 - Data › By chart, a leaf chosen",
+        "Records, balance and maturity buckets for the account, and its totals unencumbered and pledged or posted ($M). Clicking the records count opens no list of positions.",
+        "No"
+       ],
+       [
+        "Step 1 - Data › By chart › Export records",
+        "A CSV of the account's records with three columns: SecID, AccountNum and Balance ($).",
+        "No"
+       ],
+       [
+        "Step 1 - Data › Unmapped",
+        "Records whose AccountNum isn't an account at the bottom of the chart.",
+        "No"
+       ],
+       [
+        "Step 1 - Data › Data Checks",
+        "One row per check. VR-I-018 and VR-I-019 catch a security with TreasuryControl or Unencumbered blank and name the failing record; VR-I-017, the collateral class check, shows Not evaluated.",
+        "Only the ID of a record that fails"
+       ],
+       [
+        "Step 2 - Inputs, Step 3 - Process, Step 4 - Results",
+        "Known flows, capacity and repo lines; the run scope and run history; results by scenario.",
+        "No"
+       ],
+       [
+        "Assumption Library › Chart of accounts",
+        "Accounts with their product group; the Attributes tab says Coming soon.",
+        "No"
+       ]
+      ],
+      "widths": [
+       "28%",
+       "52%",
+       "20%"
+      ]
+     },
+     "after": "To see each position's collateral class, flags and eligibility, use part 4: query S5 in Snowflake gives one row per security with COLLATERAL_CLASS, HQLA_LEVEL, the four flags, IN_BUFFER and ELIGIBILITY_REASON. Or open the bank's own position file, the INVESTMENTS file it loads, where every row carries CollateralClass, TreasuryControl, Unencumbered, SettlementIndicator and LongShortIndicator. The Excel worked example has the same position rows on Data Input, rows 16 to 22, with CollateralClass in Q16:Q22 (part 3).",
+     "link": {
+      "href": "source-data/ilst-mvp-worked-example.xlsx",
+      "text": "Download the Excel worked example"
+     }
     },
     {
      "type": "excel",
+     "text": "The position rows hold everything the test reads. The workbook writes the collateral class as a label, not the Appendix A code, and has no settlement or long/short columns: every position there is settled and long.",
      "cells": [
       [
-       "Data Input!Q16:Q22",
-       "CollateralClass per position, as a label: Level 1 - US Treasury, Level 2A - Agency MBS, Level 2B - Municipal, and Non-HQLA - Corporate for SEC005 (Q20)."
-      ],
-      [
        "Data Input!A14:X22",
-       "The flags per position: Unencumbered (S), PledgedToFundingID (W) and TreasuryControl (X). The workbook has no settlement or long/short columns."
+       "The positions: headings in row 14, cash in row 15, the seven securities in rows 16 to 22 (SEC001 row 16, SEC002 17, SEC004 18, SEC006 19, SEC005 20, SEC007 21, SEC008 22). SecID is column A, MarketValue H."
       ],
       [
-       "Data Input!A74:I101",
-       "In the buffer? (column I): the workbook's summary per leaf, Yes for the three leaves whose positions are HQLA (I77 to I79) and No for SEC_CORP_BBB (I80). ILST decides it per position, from the collateral class."
+       "Data Input!Q16:Q22",
+       "CollateralClass per position: Level 1 - US Treasury (Q16, Q21, Q22), Level 2A - Agency MBS (Q17, Q19), Level 2B - Municipal (Q18) and Non-HQLA - Corporate for SEC005 (Q20), the class that keeps it out."
+      ],
+      [
+       "Data Input!S16:S22, W16:W22, X16:X22",
+       "Unencumbered (S), PledgedToFundingID (W) and TreasuryControl (X). S19 is No with W19 ISDA001: SEC006, posted as margin, is out. S21 and S22 are No with REPO001 and REPO002: SEC007 and SEC008 secure the bank's repos. TreasuryControl is Yes on every row."
       ],
       [
        "Securities!A31:F36",
@@ -896,8 +937,8 @@
      ],
      "images": [
       {
-       "src": "assets/img/xl-chart-of-accounts.png",
-       "alt": "Excel Data Input chart of accounts rows 75 to 80 with the In the buffer? column"
+       "src": "assets/img/xl-positions.png",
+       "alt": "Excel Data Input A14:X22: the cash row and seven securities positions with market value, collateral class, unencumbered, pledged-to and treasury control"
       },
       {
        "src": "assets/img/xl-buffer.png",
@@ -924,7 +965,7 @@
    "notes": [
     {
      "title": "Sources",
-     "text": "ILST data dictionary v1.0 (04-data-architecture/Data Dictionaries/ILST_Data_Dictionary_v1.0.html): the Investments fields CollateralClass ('HQLA tier, see Appendix A'), TreasuryControl, Unencumbered, SettlementIndicator and LongShortIndicator, and Appendix A (the collateral class codes and their HQLA levels). 06-assumptions/mvp-assumption-catalog.md, Buffer rules (eligibility under Reg YY § 252.35(b)(3)(i): HQLA under Reg WW § 249.20 from the position's CollateralClass). 06-assumptions/monetization-walk.md § 3 (inventory = unencumbered market value under treasury control). Workbook: Data Input!Q16:Q22, A14:X22 and A74:I101, Securities!A31:F36. Snowflake, Demo Acme dev: REF_SACCOUNTSETUP, VW_ILST_INVESTMENT_POSITION_FACT and RES_BUFFER for run c7281bd1, queried 29 Dec 2026."
+     "text": "ILST data dictionary v1.0 (04-data-architecture/Data Dictionaries/ILST_Data_Dictionary_v1.0.html): the Investments fields CollateralClass ('HQLA tier, see Appendix A'), TreasuryControl, Unencumbered, SettlementIndicator and LongShortIndicator, and Appendix A (the collateral class codes and their HQLA levels). 06-assumptions/mvp-assumption-catalog.md, Buffer rules (eligibility under Reg YY § 252.35(b)(3)(i): HQLA under Reg WW § 249.20 from the position's CollateralClass). 06-assumptions/monetization-walk.md § 3 (inventory = unencumbered market value under treasury control). Workbook: Data Input!A14:X22, Q16:Q22, S16:S22, W16:W22 and X16:X22, Securities!A31:F36. Snowflake, Demo Acme dev: REF_SACCOUNTSETUP, VW_ILST_INVESTMENT_POSITION_FACT and RES_BUFFER for run c7281bd1, queried 29 Dec 2026. ILST dev, project 401: the screens in part 2, checked 29 Dec 2026."
     }
    ]
   }

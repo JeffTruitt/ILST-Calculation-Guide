@@ -47,7 +47,7 @@ To add a tab to the Securities page, add an entry to `tabs` in `content/securiti
 | `type` | Heading (icon) | Fields |
 |---|---|---|
 | `explain` | What it is and how it affects results | `text` or `paras`, `formula`, `table`, `list`, `after`, `example` (the evidence it changes results) |
-| `ilst` | Where to see it in ILST (Empyrean mark) | `path`, `text`, `shots` (`src`, `alt`, `caption`, `markers`), or `pending` (`path`, `text`) for a "Screenshot pending" placeholder |
+| `ilst` | Where to see it in ILST (Empyrean mark) | `path`, `text`, `shots` (`src`, `alt`, `caption`, `markers`), or `pending` (`path`, `text`) for a "Screenshot pending" placeholder; `paras`, `table`, `after` and `link` when ILST doesn't show the thing at all (Buffer eligibility: a table of the screens checked, then where to look instead) |
 | `excel` | Where to see it in Excel (Excel logo) | `text`, `cells` (`[["Sheet!A1:B2", "what they hold"]]`, confirmed with openpyxl), `images` |
 | `snowflake` | Where to see it in Snowflake (snowflake) | `text`, `query` (one query id), `after` (the default row count), `tables` (names from `tables.json`, each shown with its copyable `LIMIT 100` query) |
 

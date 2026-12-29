@@ -17,7 +17,7 @@
         {
           "label": "Map",
           "title": "Account → leaf",
-          "detail": "Chart of accounts: mnemonic, product group, HQLA level"
+          "detail": "Chart of accounts: mnemonic, product group"
         },
         {
           "label": "Filter",
@@ -77,14 +77,14 @@
           [
             "4 · Collateral class → HQLA level",
             "Each instrument's collateral class gives its HQLA level, as Appendix A of the ILST data dictionary lists it: a code ending in -Q is Level 1, 2A or 2B; any other code is non-HQLA and never counts. Each position must also pass the flags in the next row. The chart of accounts holds no eligibility field: where a leaf sits in the tree doesn't decide it.",
-            "Project › Step 1 - Data › By chart: a leaf's liquidity attributes include HQLA level and In the buffer (a dash in this dev build); the class comes from the INVESTMENTS upload",
+            "Not shown in ILST: no screen lists a position's collateral class or whether it is in the buffer. It comes from the bank's position file (CollateralClass on each INVESTMENTS row); see Securities › Buffer eligibility",
             "COLLATERAL_CLASS in VW_ILST_INVESTMENT_POSITION_FACT; no table maps it to a level, so queries P1 and S5 write out Appendix A. RES_BUFFER rows with KIND = SECURITY are the leaves the run counted (query R1)",
-            "Data Input column Q, CollateralClass: Level 1, 2A and 2B for the HQLA positions, Non-HQLA - Corporate for SEC005; column I, In the buffer?, summarises it per leaf"
+            "Data Input column Q, CollateralClass: Level 1, 2A and 2B for the HQLA positions, Non-HQLA - Corporate for SEC005 (Q16:Q22)"
           ],
           [
             "5 · Position → starting balance",
-            "The market value at the as-of date, before any haircut. Only positions that are unencumbered, under treasury control, settled and long count toward the buffer.",
-            "Project › Data: the INVESTMENTS upload",
+            "The market value at the as-of date, before any haircut. Only positions with an HQLA collateral class that are also unencumbered, under treasury control, settled and long count toward the buffer.",
+            "Project › Step 1 - Data › By chart: each leaf's balance, with Export records for SecID, AccountNum and Balance per position. The four flags per position aren't shown in ILST",
             "MKT_VAL in the gold view (query P1); the run keeps its copy in RUN_POSITION.MARKET_VALUE",
             "Data Input column H (MarketValue), with Unencumbered (S) and TreasuryControl (X)"
           ]
@@ -168,7 +168,7 @@
       ],
       "rules": [
         "Every position's account number must be a leaf's code. A parent's or unknown code is excluded from the run with a warning; the bank fixes its data and resubmits.",
-        "A security whose CollateralClass doesn't match its leaf's HQLA level gets a warning; the position stays on its leaf.",
+        "A security's CollateralClass, not its leaf, decides whether it can count. ILST lists a data check for a class that doesn't fit the account (VR-I-017, shown as Not evaluated in dev); it is a warning only, and the position stays on its leaf.",
         "One value per leaf per scenario at MVP: the haircut doesn't change over the horizon.",
         "Total haircut is capped at 100%; a 100% row raises nothing.",
         "Contingent-capacity rows (FHLB capacity, discount window) use 0%: reported capacity is already after the lender's haircut. Stress on FHLB collateral is a separate table, ILST_FHLB_HAIRCUT.",
@@ -269,7 +269,7 @@
           "text": "Assumption sets are versioned. Check that the run you are testing used this version."
         }
       ],
-      "feeds": "Positions from the INVESTMENTS upload (Project › Data): MKTVAL, ILSTACCOUNTNUM and the four eligibility flags. ILSTACCOUNTNUM places each position on a leaf through Assumption Library › Chart of accounts, and the leaf's product group decides whether the leaf can have a row in this table: Securities and Contingent capacity leaves can (Demo Acme keys CAP_FHLB and CAP_DW at 0%)."
+      "feeds": "Positions from the INVESTMENTS upload (Project › Data): MKTVAL, ILSTACCOUNTNUM, COLLATERALCLASS and the four position flags, which together decide eligibility. ILSTACCOUNTNUM places each position on a leaf through Assumption Library › Chart of accounts, and the leaf's product group decides whether the leaf can have a row in this table: Securities and Contingent capacity leaves can (Demo Acme keys CAP_FHLB and CAP_DW at 0%)."
     },
     "ilstResult": {
       "screens": [
@@ -417,7 +417,7 @@
           ],
           [
             "D, E · L1, L2",
-            "The levels above the leaf. L1 Securities, then L2 HQLA or Non-HQLA, place the four 12xxx accounts"
+            "The levels above the leaf. L1 Securities, then L2 HQLA or Non-HQLA, group the four 12xxx accounts for reporting only; they don't decide eligibility"
           ],
           [
             "F · Product tab",
@@ -425,10 +425,10 @@
           ],
           [
             "I · In the buffer?",
-            "Yes for the three HQLA leaves, No for the BBB corporate bond. A label only: the buffer formulas name the leaves (Securities!A32:C34) and don't read it"
+            "A workbook label per leaf: Yes on rows 77 to 79, No for the BBB corporate bond (I80). ILST has no such field on an account, and the buffer formulas name the leaves (Securities!A32:C34) and don't read it"
           ]
         ],
-        "text": "The image shows the header and the cash and securities rows (75–80); the chart runs to row 101. In ILST the same list is Assumption Library › Chart of accounts, where the product group is a column. How ILST Works, section 5 (rows 89–90), explains the chart and its leaf attributes."
+        "text": "The image shows the header and the cash and securities rows (75–80); the chart runs to row 101. In ILST the same list is Assumption Library › Chart of accounts, where the product group is a column. How ILST Works, section 5 (rows 89–90), explains the workbook's chart. Whether a security counts toward the buffer comes from its own CollateralClass and flags (the next table), not from its account."
       },
       {
         "title": "Positions and their accounts",
@@ -454,7 +454,7 @@
           ],
           [
             "Q · CollateralClass",
-            "The HQLA class the bank reports. It should agree with the leaf's level"
+            "The instrument's collateral class, written as a label (e.g. Level 2A - Agency MBS) rather than the Appendix A code. It decides whether the position can count: SEC005 is Non-HQLA - Corporate (Q20), so it is out"
           ],
           [
             "S · Unencumbered",
@@ -469,7 +469,7 @@
             "Must be Yes to count"
           ]
         ],
-        "text": "Columns the haircut doesn't use are hidden in the image. Securities!A22:I29 repeats the seven rows for display; each cell links to a fixed Data Input row, so it doesn't filter. The buffer (Securities!A31:F36, step 6) adds MarketValue by leaf where Unencumbered and TreasuryControl are Yes: Treasuries $1,000M of $1,306M, agency MBS $800M of $900M, munis $200M. The BBB bond (SEC005, $20M) sits on a non-HQLA leaf, so it is an inflow, not buffer (Securities A3 and A7–A16)."
+        "text": "Columns the haircut doesn't use are hidden in the image. Securities!A22:I29 repeats the seven rows for display; each cell links to a fixed Data Input row, so it doesn't filter. The buffer (Securities!A31:F36, step 6) adds MarketValue by leaf where Unencumbered and TreasuryControl are Yes: Treasuries $1,000M of $1,306M, agency MBS $800M of $900M, munis $200M. The BBB bond (SEC005, $20M) has a non-HQLA collateral class (Q20), so it is an inflow, not buffer (Securities A3 and A7–A16)."
       },
       {
         "title": "Haircut tables",
@@ -548,7 +548,7 @@
           "label": "Starting point",
           "title": "Starting point: the account's instruments",
           "icon": "snowflake",
-          "text": "Run P1 for the account. It lists each instrument on the leaf, one row per SEC_ID, with its counterparty, its starting balance and the four flags that decide whether it counts toward the buffer and the walk; IN_BUFFER says whether it does and EXCLUDED_REASON why not. Demo Acme has two agency MBS instruments, 900,000,000 in all: SEC002, 800,000,000, in the buffer; and SEC006, 100,000,000, posted as variation margin on the swap under ISDA001, so encumbered and out. Only the 800,000,000 in the buffer is inventory for the buffer and the walk, which is why the day-0 buffer (R3) and the daily walk (R2) start from 800,000,000, not 900,000,000.",
+          "text": "Run P1 for the account. It lists each instrument on the leaf, one row per SEC_ID, with its counterparty, its starting balance, and the collateral class and four flags that decide whether it counts toward the buffer and the walk; IN_BUFFER says whether it does and EXCLUDED_REASON why not. Demo Acme has two agency MBS instruments, 900,000,000 in all: SEC002, 800,000,000, in the buffer; and SEC006, 100,000,000, posted as variation margin on the swap under ISDA001, so encumbered and out. Only the 800,000,000 in the buffer is inventory for the buffer and the walk, which is why the day-0 buffer (R3) and the daily walk (R2) start from 800,000,000, not 900,000,000.",
           "set": {
             "where": "The top of P1 with the account filled in, so it is one copy and paste. Every params line is kept so the rest of the query still runs; the highlighted line is the one set for this trace.",
             "paste": "Copy this and paste it over everything above {next} in {label}.",

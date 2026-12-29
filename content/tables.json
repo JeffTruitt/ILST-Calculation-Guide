@@ -234,7 +234,7 @@
           "kind": "Table",
           "row": "One row per leaf, per scenario and run: the day-0 buffer.",
           "columns": "BATCH_ID, PROJECT_ID, SCENARIO, LEAF, KIND (SECURITY or CASH), INVENTORY, HAIRCUT (the valuation haircut rate), BUFFER_VALUE",
-          "use": "R1 Excel Output Compare lays it out like the Excel buffer table (Securities!A31:F36), R3 shows the account's raw row and S5 sets it beside the positions that pass the four flags. It has no date column, so filter by the run.",
+          "use": "R1 Excel Output Compare lays it out like the Excel buffer table (Securities!A31:F36), R3 shows the account's raw row and S5 sets it beside the positions with an HQLA collateral class that pass the four flags. It has no date column, so filter by the run.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_BUFFER LIMIT 100;"
         },
         {
