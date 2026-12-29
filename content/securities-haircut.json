@@ -547,6 +547,7 @@
         {
           "label": "Starting point",
           "title": "Starting point: the account's instruments",
+          "icon": "snowflake",
           "text": "Run P1 for the account. It lists each instrument on the leaf, one row per SEC_ID, with its counterparty, its starting balance and the four flags that decide whether it counts toward the buffer and the walk; IN_BUFFER says whether it does and EXCLUDED_REASON why not. Demo Acme has two agency MBS instruments, 900,000,000 in all: SEC002, 800,000,000, in the buffer; and SEC006, 100,000,000, posted as variation margin on the swap under ISDA001, so encumbered and out. Only the 800,000,000 in the buffer is inventory for the buffer and the walk, which is why the day-0 buffer (R3) and the daily walk (R2) start from 800,000,000, not 900,000,000.",
           "set": {
             "where": "The top of P1 with the account filled in, so it is one copy and paste. Every params line is kept so the rest of the query still runs; the highlighted line is the one set for this trace.",
@@ -650,6 +651,7 @@
         {
           "label": "Assumptions applied",
           "title": "Assumptions applied to this account",
+          "icon": "snowflake",
           "text": "Run A1 for the valuation haircut and A4 for the account's monetization plan rows, each with the scenario and version named. Both show version_name and scenario_name first, so you can see which setup the values come from.",
           "set": {
             "where": "The top of A1 and of A4 with the account, scenario and version filled in, so each is one copy and paste. Every params line is kept so the rest of the query still runs; the highlighted lines are the ones set for this trace.",
@@ -715,6 +717,7 @@
         {
           "label": "Daily walk",
           "title": "Daily walk: the rows the run stored",
+          "icon": "snowflake",
           "text": "Run R2 as stored. It returns RES_WALK_ROW_DAILY exactly as the run wrote it, one row per walk row per day, with every stored column by its real name; nothing is carried forward, added up or worked out. The first columns are labels: the version and scenario names, the account number and title, and the plan row's channel and venue. Two things to know when reading it. The values are cumulative: each row holds the walk row's position to date, so day 7 includes days 1 to 6. And the run writes business days only (250 of the 365 days for this account), so days 3 and 4, 10 to 12, 17 and 18 and so on have no row: a missing day means nothing was written, not zero, and the last stored day still holds. The haircut doesn't change how much is monetized; it acts only on the cash, so the haircut's cost to date is MODE_A_USED − MODE_A_CASH. The day-0 buffer isn't in this table: R3 shows RES_BUFFER's own row for the account.",
           "table": {
             "columns": [
@@ -785,6 +788,7 @@
         {
           "label": "Excel tie-out",
           "title": "Excel tie-out",
+          "icon": "excel",
           "text": "R1 Excel Output Compare ties the day-0 row to the buffer table: Securities!A33:F33, 800.0 × (1 − 5.0%) = 760.0, the same as R3's raw row. The Monetization Walk tab has the account's walk rows; compare them with R2's raw rows.",
           "table": {
             "columns": [

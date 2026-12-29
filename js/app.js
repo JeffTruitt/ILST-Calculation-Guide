@@ -10,17 +10,20 @@
 
   var STEPS = [
     { key: 'what',          label: 'What it is',     title: 'What it is' },
-    { key: 'input',         label: 'Input in ILST',  title: 'Input in ILST' },
-    { key: 'result',        label: 'Result in ILST', title: 'Result in ILST' },
-    { key: 'snowflake',     label: 'Snowflake',      title: 'Snowflake' },
-    { key: 'excel-inputs',  label: 'Excel inputs',   title: 'Excel inputs' },
-    { key: 'excel-results', label: 'Excel results',  title: 'Excel results' },
+    { key: 'input',         label: 'Input in ILST',  title: 'Input in ILST',  icon: 'empyrean' },
+    { key: 'result',        label: 'Result in ILST', title: 'Result in ILST', icon: 'empyrean' },
+    { key: 'snowflake',     label: 'Snowflake',      title: 'Snowflake',      icon: 'snowflake' },
+    { key: 'excel-inputs',  label: 'Excel inputs',   title: 'Excel inputs',   icon: 'excel' },
+    { key: 'excel-results', label: 'Excel results',  title: 'Excel results',  icon: 'excel' },
     { key: 'trace',         label: 'Trace one account', title: 'Trace one account', needs: 'trace' }
   ];
   // a step with `needs` shows only for a calculation whose content has that step;
-  // a page whose content has `tabs` shows those instead, each drawn like steps.trace
+  // a page whose content has `tabs` shows those instead, each drawn by partsBody;
+  // a tab with "kind": "assumption" carries the assumption marker
   function stepsFor(calc) {
-    if (calc.tabs) return calc.tabs.map(function (t) { return { key: t.key, label: t.label, title: t.title || t.label, tab: t }; });
+    if (calc.tabs) return calc.tabs.map(function (t) {
+      return { key: t.key, label: t.label, title: t.title || t.label, tab: t, icon: t.kind === 'assumption' ? 'assumption' : '' };
+    });
     return STEPS.filter(function (s) { return !s.needs || (calc.steps && calc.steps[s.needs]); });
   }
 
@@ -53,7 +56,9 @@
     });
   }
   function letter(i) { return String.fromCharCode(65 + i); }
-  function h2(text) { return '<h2 class="h2">' + esc(text) + '</h2>'; }
+  function h2(text, ic) {
+    return '<h2 class="h2' + (ic ? ' h2-ico' : '') + '">' + (ic ? icon(ic) : '') + '<span>' + esc(text) + '</span></h2>';
+  }
   function rulesTable(cols, rows, widths) {
     var head = cols.map(function (c, i) {
       return '<th scope="col"' + (widths ? ' style="width:' + widths[i] + '"' : '') + '>' + esc(c) + '</th>';
@@ -64,12 +69,19 @@
     }).join('');
     return '<div class="scroll-x"><table class="t"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
   }
-  function icon(name) {
-    if (name === 'db') return '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg>';
-    if (name === 'xls') return '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:8px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M8 13l4 5M12 13l-4 5"></path></svg>';
-    if (name === 'copy') return '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>';
-    return '';
-  }
+  // every icon in the guide; content JSON names them ("empyrean", "excel", "snowflake", "assumption")
+  var ICONS = {
+    db: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg>',
+    xls: '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:8px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M8 13l4 5M12 13l-4 5"></path></svg>',
+    copy: '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>',
+    // Empyrean / ILST: where to see it in the application
+    empyrean: '<svg class="ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="5" fill="#1a2942"></rect><path d="M8 6.5h8.5M8 12h6M8 17.5h8.5M8 6.5v11" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"></path><circle cx="18.2" cy="12" r="1.7" fill="#4682b4"></circle></svg>',
+    excel: '<svg class="ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="4" fill="#107c41"></rect><path d="M7.5 6.8l9 10.4M16.5 6.8l-9 10.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"></path></svg>',
+    snowflake: '<svg class="ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#29b5e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"></path><path d="M9.5 3.6L12 6l2.5-2.4M9.5 20.4L12 18l2.5 2.4M3.7 10.3l3.2-.9-.9-3.2M17.9 17.7l-.8-3.1 3.2-.9M3.7 13.7l3.2.9-.9 3.2M17.9 6.3l-.8 3.1 3.2.9"></path></svg>',
+    // an input assumption, as opposed to the positions it applies to
+    assumption: '<svg class="ico ico-asm" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"></path><circle cx="15" cy="7" r="2.6"></circle><circle cx="9" cy="17" r="2.6"></circle></svg>'
+  };
+  function icon(name) { return ICONS[name] || ''; }
   // "A = b × (1 − haircut[scenario, leaf])" -> bold left side, subscript the bracket
   function formulaLine(s) {
     var i = s.indexOf(' = ');
@@ -229,11 +241,17 @@
     });
     return out;
   }
-  function tableList() {
+  // names: optional list of table names to show (labels T1… still follow the full list)
+  function tableList(names) {
     var items = tableItems();
     var url = workspaceUrl();
+    if (names) names.forEach(function (n) {
+      if (!items.some(function (x) { return x.t.name === n; })) console.warn('tables.json has no ' + n);
+    });
     var groups = (state.tableDoc.groups || []).map(function (g) {
-      var rows = items.filter(function (x) { return x.g === g; }).map(function (x) {
+      var inGroup = items.filter(function (x) { return x.g === g && (!names || names.indexOf(x.t.name) > -1); });
+      if (!inGroup.length) return '';
+      var rows = inGroup.map(function (x) {
         var t = x.t;
         var L = 'T' + (items.indexOf(x) + 1);
         var open = state.open === x.id;
@@ -257,12 +275,12 @@
       return '<div class="ql-cat"><div class="ql-cat-head"><span class="ql-cat-name">' + esc(g.name) + '</span>' +
         '<span class="ql-cat-text">' + esc(g.text) + '</span></div><div class="ql-box">' + rows + '</div></div>';
     }).join('');
-    return '<div class="ql" data-ql-tables="1">' + groups + '</div>';
+    return '<div class="ql" data-ql-tables="1"' + (names ? ' data-ql-tnames="' + esc(names.join(' ')) + '"' : '') + '>' + groups + '</div>';
   }
   function tablesSection() {
     var d = state.tableDoc;
     if (!d || !(d.groups || []).length) return '';
-    return '<section class="tables-used">' + h2(d.title || 'Tables used') +
+    return '<section class="tables-used">' + h2(d.title || 'Tables used', 'snowflake') +
       (d.intro ? '<p class="p">' + esc(d.intro) + '</p>' : '') + tableList() + '</section>';
   }
   function workspaceUrl() {
@@ -275,7 +293,11 @@
   }
   function refreshQueryLists() {
     Array.prototype.forEach.call(document.querySelectorAll('.ql'), function (el) {
-      if (el.getAttribute('data-ql-tables')) { el.outerHTML = tableList(); return; }
+      if (el.getAttribute('data-ql-tables')) {
+        var tn = el.getAttribute('data-ql-tnames');
+        el.outerHTML = tableList(tn ? tn.split(' ') : null);
+        return;
+      }
       var opts = { scope: el.getAttribute('data-ql-scope'), search: el.getAttribute('data-ql-search') === '1' };
       if (el.getAttribute('data-ql-ids')) opts.ids = el.getAttribute('data-ql-ids').split(' ');
       if (opts.search) {
@@ -340,7 +362,9 @@
   function stepTabs(calc, idx) {
     return '<nav class="tabs" aria-label="Steps">' + stepsFor(calc).map(function (s, i) {
       var on = i === idx;
-      return '<a class="tab' + (on ? ' on' : '') + '" href="#' + esc(calc.id) + '--' + s.key + '"' + (on ? ' aria-current="step"' : '') + '><span class="num">' + (i + 1) + '</span>' + esc(s.label) + '</a>';
+      return '<a class="tab' + (on ? ' on' : '') + (s.icon === 'assumption' ? ' tab-asm' : '') + '" href="#' + esc(calc.id) + '--' + s.key + '"' + (on ? ' aria-current="step"' : '') +
+        (s.icon === 'assumption' ? ' title="Input assumption"' : '') + '><span class="num">' + (i + 1) + '</span>' + icon(s.icon) + esc(s.label) +
+        (s.icon === 'assumption' ? '<span class="sr-only"> (input assumption)</span>' : '') + '</a>';
     }).join('') + '</nav>';
   }
   function pager(calc, idx) {
@@ -405,7 +429,7 @@
     'result': function (c) {
       var r = c.steps.ilstResult;
       var screens = r.screens.map(function (sc, i) {
-        var out = h2(letter(i) + ' · ' + sc.path.join(' › '));
+        var out = h2(letter(i) + ' · ' + sc.path.join(' › '), 'empyrean');
         out += sc.screenshot ? shot(sc.screenshot, 'ILST ' + sc.path.join(' › '), sc.markers, sc.caption || 'Screenshot from ILST.') + (sc.markers ? markerLegend(sc.markers) : '') : slot(sc.path);
         if (sc.columns) out += rulesTable(['Column', 'What it shows'], sc.columns, ['28%', '72%']);
         if (sc.text) out += '<p class="p">' + esc(sc.text) + '</p>';
@@ -419,7 +443,7 @@
           '<a class="btn btn-primary" href="' + esc(s.workspaceUrl) + '" target="_blank" rel="noopener">OPEN IN SNOWFLAKE ↗</a></div>' +
         shot(s.screenshot, 'Snowflake worksheet header with the role, warehouse and database pickers', s.markers, 'Screenshot from Snowflake, dev environment.') +
         markerLegend(s.markers) +
-        h2('Helpful queries') +
+        h2('Helpful queries', 'snowflake') +
         '<p class="p">' + esc(s.queriesIntro || QUERIES_INTRO) + ' <a href="#queries">See all Snowflake queries</a>.</p>' +
         queryList({ scope: s.queryGroup, search: false }) +
         (s.placeholderNote ? '<div class="notice">' + esc(s.placeholderNote) + ' Run the <b>Setup</b> queries first to confirm the names.</div>' : '') +
@@ -436,10 +460,65 @@
     // fixed four-part layout: starting point, assumptions applied, daily walk, Excel tie-out
     'trace': function (c) { return partsBody(c.steps.trace); }
   };
-  // numbered parts, each with text, a params box, a table and a query list; used by steps.trace and by tabs
+  // A part with a `type` is one of the four every tab has, in this order:
+  //   explain   { text | paras, formula, table, list, example, after }
+  //   ilst      { path, text, shots: [{ src, alt, caption, markers }], pending: { path, text }, table, after }
+  //   excel     { text, cells: [[ "Sheet!A1:B2", "what it holds" ]], images: [{ src, alt, caption }], after }
+  //   snowflake { text, set, query (one query id), after, tables: [table names from tables.json] }
+  // Any typed part may add `link: { href, text }`. `title` overrides the heading; the ilst, excel and
+  // snowflake headings carry their icon.
+  var PART_TITLES = { explain: 'What it is and how it affects results', ilst: 'Where to see it in ILST', excel: 'Where to see it in Excel', snowflake: 'Where to see it in Snowflake' };
+  var PART_ICONS = { ilst: 'empyrean', excel: 'excel', snowflake: 'snowflake' };
+  function paras(p) {
+    return (p.paras || (p.text ? [p.text] : [])).map(function (x) { return '<p class="p">' + esc(x) + '</p>'; }).join('');
+  }
+  function pending(pd) {
+    return '<div class="slot" role="img" aria-label="Screenshot pending: ' + esc((pd.path || []).join(' › ')) + '"><b>Screenshot pending</b>' +
+      (pd.path ? '<span>' + esc(pd.path.join(' › ')) + '</span>' : '') + (pd.text ? '<span>' + esc(pd.text) + '</span>' : '') + '</div>';
+  }
+  var PART_BODIES = {
+    explain: function (p) {
+      return paras(p) +
+        (p.formula ? '<div class="formula">' + p.formula.map(formulaLine).join('') + '</div>' : '') +
+        (p.table ? rulesTable(p.table.columns, p.table.rows, p.table.widths) : '') +
+        (p.list ? '<ul class="check-list">' + p.list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
+        (p.after ? '<p class="p">' + esc(p.after) + '</p>' : '') +
+        (p.example ? '<div class="example"><div class="eyebrow">' + esc(p.exampleLabel || 'Example · Demo Acme') + '</div><p>' + esc(p.example) + '</p></div>' : '');
+    },
+    ilst: function (p) {
+      var path = (p.path || []).map(function (x, i, a) { return i === a.length - 1 ? '<span class="here">' + esc(x) + '</span>' : esc(x); }).join(' › ');
+      return (path ? '<div class="crumb">' + path + '</div>' : '') + paras(p) +
+        (p.shots || []).map(function (s) {
+          return shot(s.src, s.alt, s.markers, s.caption || 'Screenshot from ILST. The values shown are one bank\'s setup; yours may differ.') +
+            (s.markers ? markerLegend(s.markers) : '');
+        }).join('') +
+        (p.pending ? pending(p.pending) : '') +
+        (p.table ? rulesTable(p.table.columns, p.table.rows, p.table.widths) : '');
+    },
+    excel: function (p) {
+      return paras(p) +
+        (p.cells ? rulesTable(['Cells', 'What they hold'], p.cells, ['30%', '70%']) : '') +
+        (p.images || []).map(function (im) { return shot(im.src, im.alt, null, im.caption || XL_CAPTION); }).join('');
+    },
+    snowflake: function (p) {
+      return paras(p) +
+        (p.set ? paramsBox(p.set, [p.query]) : '') +
+        (p.query ? queryList({ scope: 'all', search: false, ids: [p.query] }) : '') +
+        (p.after ? '<p class="p">' + esc(p.after) + '</p>' : '') +
+        (p.tables ? '<h3 class="h3">Tables this query uses</h3><p class="p">Each one\'s key columns and what the query reads from it, with a query that shows its first 100 rows.</p>' +
+          tableList(p.tables) : '');
+    }
+  };
+  // numbered parts: typed (above) or free-form with text, a params box, a table and a query list; used by steps.trace and by tabs
   function partsBody(t) {
     var parts = t.parts.map(function (p, i) {
-      var out = h2((i + 1) + ' · ' + p.title);
+      if (p.type) {
+        var body = PART_BODIES[p.type](p);
+        if (p.after && p.type !== 'snowflake' && p.type !== 'explain') body += '<p class="p">' + esc(p.after) + '</p>';
+        if (p.link) body += '<p class="p"><a href="' + esc(p.link.href) + '">' + esc(p.link.text) + '</a></p>';
+        return '<section class="part part-' + esc(p.type) + '">' + h2((i + 1) + ' · ' + (p.title || PART_TITLES[p.type]), PART_ICONS[p.type]) + body + '</section>';
+      }
+      var out = h2((i + 1) + ' · ' + p.title, p.icon);
       if (p.text) out += '<p class="p">' + esc(p.text) + '</p>';
       if (p.set) out += paramsBox(p.set, p.queries);
       if (p.table) out += rulesTable(p.table.columns, p.table.rows, p.table.widths);
@@ -523,7 +602,7 @@
   }
   function excelBlocks(list) {
     return list.map(function (b, i) {
-      var out = h2(letter(i) + ' · ' + b.title + ' · ' + b.sheet + '!' + b.range);
+      var out = h2(letter(i) + ' · ' + b.title + ' · ' + b.sheet + '!' + b.range, 'excel');
       out += shot(b.image, 'Excel ' + b.sheet + ' ' + b.range + ': ' + b.title, null, XL_CAPTION);
       if (b.rows) out += rulesTable(['Rows', 'What they hold'], b.rows, ['18%', '82%']);
       if (b.columns) out += rulesTable(['Column', 'How it is worked out'], b.columns, ['30%', '70%']);
@@ -548,7 +627,7 @@
     $body.innerHTML =
       '<main class="main" id="main">' +
         '<div class="main-head"><div class="eyebrow">' + esc(calc.title) + '</div>' +
-          '<h1>' + (idx + 1) + ' · ' + esc(s.title) + '</h1><p>' + esc(subtitle || '') + '</p></div>' +
+          '<h1' + (s.icon ? ' class="h1-ico"' : '') + '>' + icon(s.icon) + '<span>' + (idx + 1) + ' · ' + esc(s.title) + '</span></h1><p>' + esc(subtitle || '') + '</p></div>' +
         stepTabs(calc, idx) +
         '<div class="main-body">' + (s.tab ? partsBody(s.tab) : bodies[s.key](calc)) + pager(calc, idx) + '</div>' +
       '</main>' +
