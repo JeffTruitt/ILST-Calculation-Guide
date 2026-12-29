@@ -54,7 +54,7 @@
           "kind": "Table",
           "row": "One row per account in the chart of accounts, per setup version.",
           "columns": "ACCOUNTNUM, TITLE, MNEMONIC, PRODUCTGROUPID, PARENTACCOUNTNUM, SORTORDER, VERSION_ID",
-          "use": "Maps a position's numeric account (ILST_ACCOUNT_NUM) to its leaf mnemonic, such as SEC_AGY_MBS, and gives the account title the queries show.",
+          "use": "Maps a position's numeric account (ILST_ACCOUNT_NUM) to its leaf mnemonic, such as SEC_AGY_MBS, and gives the account title the queries show. P1 also reads the two accounts above each leaf (PARENTACCOUNTNUM) for BUFFER_BASIS: in Demo Acme a leaf under HQLA is buffer-eligible.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.REF_SACCOUNTSETUP LIMIT 100;"
         },
         {
@@ -108,7 +108,7 @@
           "kind": "Table",
           "row": "One row per row of the monetization plan, per setup version and scenario.",
           "columns": "VERSION_ID, ROWID, SCENARIONUM, ACCOUNTMNEMONIC (the leaf), CHANNEL (Sale, Repo, FHLB advance, Discount window), VENUE (Bilateral, FICC), COUNTERPARTYCODE, PRIORITY",
-          "use": "The walk plan: which leaf is turned into cash through which channel and venue, and in what order. Its ROWID is the walk row in RES_WALK_ROW_DAILY and VW_RUN_WALK_COLLATERAL.",
+          "use": "The walk plan: which leaf is turned into cash through which channel and venue, and in what order. Its ROWID is the walk row in RES_WALK_ROW_DAILY and VW_RUN_WALK_COLLATERAL. COUNTERPARTYCODE is the repo counterparty for a bilateral repo row (BNY_MELLON, JPMORGAN_CHASE_BANK): the counterparty assumptions are entered by. It is not the COUNTERPARTY on a position.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.MON_PLAN_ROW LIMIT 100;"
         }
       ]
@@ -122,8 +122,8 @@
           "schema": "APP_ILST_GOLD",
           "kind": "View",
           "row": "One row per security position, per as-of date and load.",
-          "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, CUSIP, MKT_VAL, CURR_FACE, ILST_ACCOUNT_NUM, UNENCUMBERED, TREASURY_CONTROL, SETTLEMENT_INDICATOR, LONG_SHORT_INDICATOR, ENCUMBRANCE_TYPE, PLEDGED_TO_FUNDING_ID, COLLATERAL_CLASS",
-          "use": "The securities the haircut applies to, with the flags that decide whether each is eligible. Query P1 reads it for the project's LOAD_ID; the data checks look for missing leaves and blank flags.",
+          "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, CUSIP, MKT_VAL, CURR_FACE, ILST_ACCOUNT_NUM, UNENCUMBERED, TREASURY_CONTROL, SETTLEMENT_INDICATOR, LONG_SHORT_INDICATOR, ENCUMBRANCE_TYPE, PLEDGED_TO_FUNDING_ID, COLLATERAL_CLASS, COUNTERPARTY, COUNTERPARTY_TYPE",
+          "use": "The securities the haircut applies to, one row per instrument, with the flags that decide whether each is eligible. Query P1 reads it for the project's LOAD_ID and shows each instrument's CUSIP, collateral class, COUNTERPARTY (the issuer; blank for Treasury, agency and GSE securities), COUNTERPARTY_TYPE and the four flags, with IN_BUFFER and EXCLUDED_REASON worked out from them; the data checks look for missing leaves and blank flags.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT LIMIT 100;"
         },
         {
@@ -131,8 +131,8 @@
           "schema": "APP_ILST_GOLD",
           "kind": "View",
           "row": "One row per loan position, per as-of date and load.",
-          "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, MKT_VAL, CURR_FACE, ILST_ACCOUNT_NUM, UNENCUMBERED, FACILITY_PLEDGED, PLEDGED_TO_FUNDING_ID, COLLATERAL_CLASS",
-          "use": "Query P1 reads it for loans on a leaf the haircut can apply to; 'Rows per position view' counts it.",
+          "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, MKT_VAL, CURR_FACE, ILST_ACCOUNT_NUM, UNENCUMBERED, FACILITY_PLEDGED, PLEDGED_TO_FUNDING_ID, COLLATERAL_CLASS, COUNTERPARTY, COUNTERPARTY_TYPE",
+          "use": "Query P1 reads it for loans on a leaf the haircut can apply to, with each loan's COUNTERPARTY and COUNTERPARTY_TYPE; 'Rows per position view' counts it.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_GOLD.VW_ILST_LOAN_POSITION_FACT LIMIT 100;"
         },
         {
@@ -158,8 +158,8 @@
           "schema": "APP_ILST_GOLD",
           "kind": "View",
           "row": "One row per derivative position, per as-of date and load.",
-          "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, MKT_VAL, CURR_FACE, ILST_ACCOUNT_NUM, DERIVATIVE_PRODUCT_TYPE, COLLATERAL_CLASS, COLLATERAL_VALUE",
-          "use": "Query P1 reads it for derivatives on a leaf the haircut can apply to; 'Rows per position view' counts it.",
+          "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, MKT_VAL, CURR_FACE, ILST_ACCOUNT_NUM, DERIVATIVE_PRODUCT_TYPE, COLLATERAL_CLASS, COLLATERAL_VALUE, COUNTERPARTY, COUNTERPARTY_TYPE",
+          "use": "Query P1 reads it for derivatives on a leaf the haircut can apply to, with each one's COUNTERPARTY and COUNTERPARTY_TYPE; 'Rows per position view' counts it.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_GOLD.VW_ILST_DERIVATIVE_POSITION_FACT LIMIT 100;"
         },
         {
@@ -167,8 +167,8 @@
           "schema": "APP_ILST_GOLD",
           "kind": "View",
           "row": "One row per other-balance position (the OTHER file), per as-of date and load.",
-          "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, MKT_VAL, CURR_FACE, ILST_ACCOUNT_NUM, PRODUCT_TYPE1, COLLATERAL_CLASS",
-          "use": "Query P1 reads it for other balances on a leaf the haircut can apply to; 'Rows per position view' counts it.",
+          "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, MKT_VAL, CURR_FACE, ILST_ACCOUNT_NUM, PRODUCT_TYPE1, CUSIP, COLLATERAL_CLASS, COUNTERPARTY, COUNTERPARTY_TYPE",
+          "use": "Query P1 reads it for other balances on a leaf the haircut can apply to, with each one's CUSIP, COUNTERPARTY and COUNTERPARTY_TYPE; 'Rows per position view' counts it.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_GOLD.VW_ILST_OTHER_POSITION_FACT LIMIT 100;"
         },
         {

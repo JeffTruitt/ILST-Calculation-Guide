@@ -546,8 +546,8 @@
       "parts": [
         {
           "label": "Starting point",
-          "title": "Starting point: the account's positions",
-          "text": "Run P1 for the account. It lists each position on the leaf with its starting balance and the two flags the buffer reads. Demo Acme has two: SEC002, 800,000,000, unencumbered and under treasury control; and SEC006, 100,000,000, pledged under ISDA001, so encumbered. Only the unencumbered 800,000,000 is inventory for the buffer and the walk.",
+          "title": "Starting point: the account's instruments",
+          "text": "Run P1 for the account. It lists each instrument on the leaf, one row per SEC_ID, with its counterparty, its starting balance and the four flags that decide whether it counts toward the buffer and the walk; IN_BUFFER says whether it does and EXCLUDED_REASON why not. Demo Acme has two agency MBS instruments, 900,000,000 in all: SEC002, 800,000,000, in the buffer; and SEC006, 100,000,000, posted as variation margin on the swap under ISDA001, so encumbered and out. Only the 800,000,000 in the buffer is inventory for the buffer and the walk, which is why the day-0 buffer (R3) and the daily walk (R2) start from 800,000,000, not 900,000,000.",
           "set": {
             "where": "The top of P1 with the account filled in, so it is one copy and paste. Every params line is kept so the rest of the query still runs; the highlighted line is the one set for this trace.",
             "paste": "Copy this and paste it over everything above {next} in {label}.",
@@ -560,6 +560,89 @@
               }
             ]
           },
+          "table": {
+            "columns": [
+              "Column",
+              "What it holds",
+              "SEC002",
+              "SEC006"
+            ],
+            "widths": [
+              "22%",
+              "42%",
+              "18%",
+              "18%"
+            ],
+            "rows": [
+              [
+                "ACCOUNT_NUM, ACCOUNT_TITLE, LEAF",
+                "The account and its leaf, from the chart of accounts.",
+                "12200, Agency MBS, SEC_AGY_MBS",
+                "12200, Agency MBS, SEC_AGY_MBS"
+              ],
+              [
+                "PRODUCT_GROUP, BUFFER_BASIS",
+                "The product group, and the two accounts above the leaf. A leaf under HQLA is buffer-eligible.",
+                "Securities, HQLA Level 2A",
+                "Securities, HQLA Level 2A"
+              ],
+              [
+                "SEC_ID",
+                "The instrument. One row each.",
+                "SEC002",
+                "SEC006"
+              ],
+              [
+                "CUSIP, COLLATERAL_CLASS",
+                "The instrument's CUSIP (blank in Demo Acme) and its FR 2052a collateral class.",
+                "blank, G-2-Q",
+                "blank, G-2-Q"
+              ],
+              [
+                "COUNTERPARTY, COUNTERPARTY_TYPE",
+                "The position's own counterparty from the bank's data. On a security, the issuer; blank for Treasury, agency and GSE securities. The type is the FR 2052a counterparty type.",
+                "blank, GSE",
+                "blank, GSE"
+              ],
+              [
+                "MARKET_VALUE",
+                "The starting balance (MKT_VAL in the position view).",
+                "800,000,000",
+                "100,000,000"
+              ],
+              [
+                "TREASURY_CONTROL, UNENCUMBERED",
+                "Both must be true to count.",
+                "true, true",
+                "true, false"
+              ],
+              [
+                "SETTLEMENT_INDICATOR, LONG_SHORT_INDICATOR",
+                "Must be Settled and Long: unsettled purchases and shorts never count.",
+                "Settled, Long",
+                "Settled, Long"
+              ],
+              [
+                "IN_BUFFER",
+                "Y when the leaf is buffer-eligible and all four flags pass.",
+                "Y",
+                "N"
+              ],
+              [
+                "EXCLUDED_REASON",
+                "Every test the instrument fails, with the encumbrance type and what it is pledged to.",
+                "blank",
+                "Encumbered (Derivative VM, pledged to ISDA001)"
+              ],
+              [
+                "SOURCE",
+                "The position view the row comes from.",
+                "Investments",
+                "Investments"
+              ]
+            ]
+          },
+          "after": "Two different counterparties. COUNTERPARTY in P1 is the position's own field: on a security, the issuer (the obligor, not the trade counterparty or broker), which ILST uses to check the buffer for issuer concentration (Reg YY § 252.35(b)(3)(v)). Treasury, agency and GSE securities are exempt, so it can be blank on them, as it is on both agency MBS here; the munis show ISSUER-MUNI-TX. Set counterparty in P1's params to list one counterparty's instruments. The counterparty you enter assumptions by is the repo counterparty on a walk row (part 2): BNY Mellon on row 24 and JPMorgan Chase Bank on row 25, from MON_PLAN_ROW.COUNTERPARTYCODE. The collateral haircut and capacity are set per walk row and the line left per repo counterparty, and every walk row on a leaf draws on the leaf's pooled in-buffer inventory, so an instrument's own counterparty doesn't decide which walk row or haircut it gets. No assumption table is keyed by an instrument's counterparty: ILST_HAIRCUT is set by leaf and scenario, ILST_HAIRCUT_CHANNEL by walk row.",
           "queries": [
             "hc-p-positions"
           ]
@@ -665,7 +748,7 @@
               ],
               [
                 "INVENTORY",
-                "The leaf's unencumbered market value under treasury control (part 1), the same on each of its rows."
+                "The leaf's market value in the buffer: the instruments P1 marks IN_BUFFER = 'Y' (part 1), the same on each of its rows."
               ],
               [
                 "CAPACITY_OPEN",
@@ -788,14 +871,14 @@
   "howToTest": [
     "Note the project number (in the project's URL) and the run's scenario in ILST.",
     "Open the haircut table (step 2) and note each leaf's haircut for that scenario; query A1 shows the same values in Snowflake.",
-    "Run query P1 (step 4) for each position's leaf, account and starting balance. Add up the market value by leaf for the positions that are unencumbered and under treasury control. Set leaf or account_num at the top to look at one leaf.",
+    "Run query P1 (step 4) for each instrument's leaf, account, counterparty and starting balance. Add up MARKET_VALUE by leaf for the rows with IN_BUFFER = 'Y' (buffer-eligible leaf; unencumbered, under treasury control, settled and long). Set leaf, account_num or counterparty at the top to narrow it.",
     "Work out eligible MV × (1 − haircut) per leaf.",
     "Compare with the run's output: query R1, Excel Output Compare, returns the run's day-0 buffer in the same rows, headings and $M units as the Excel buffer table (Securities!A31:F36), with the Excel cell for each row. Then check Results in ILST (step 3).",
     "To prove it for one account, follow step 7, Trace one account: P1, then A1 and A4, then R2's raw daily rows and R3's day-0 row, and R1 against the workbook.",
     "For the reference version, follow the same cells in the Excel worked example (steps 5 and 6)."
   ],
   "ifNoTie": [
-    "A position counted that shouldn't be: check its account number and leaf in P1, its eligibility flags, and that its leaf is buffer-eligible.",
+    "A position counted that shouldn't be: check its account number and leaf in P1, and its IN_BUFFER and EXCLUDED_REASON, which apply the leaf rule and the four flags.",
     "The wrong haircut: check which scenario the run used, and whether that scenario inherits the table from Base.",
     "Buffer higher than expected: securities pledged to repos are encumbered on day 0 and shouldn't be in it.",
     "Walk cash lower than the buffer suggests: the walk adds collateral haircuts and is limited by capacity and lines.",
@@ -826,6 +909,10 @@
     {
       "doc": "04-data-architecture/ilst-field-guide.md",
       "where": "The segment from the account code; LongShortIndicator, SettlementIndicator"
+    },
+    {
+      "doc": "04-data-architecture/Data Dictionaries/ILST_Data_Dictionary_v1.0.html",
+      "where": "Eligibility flags (TreasuryControl, Unencumbered, SettlementIndicator, LongShortIndicator); Counterparty: the issuer on INVESTMENTS"
     },
     {
       "doc": "05-application-architecture/results-and-reporting.md",
