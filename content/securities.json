@@ -421,7 +421,7 @@
      "type": "explain",
      "paras": [
       "The monetization plan is a list of walk rows per scenario. Each row names a leaf, a channel (Sale, Repo, FHLB advance, Discount window), a repo venue (Bilateral or FICC), a repo counterparty for a bilateral repo, and a priority. Two rows can share a leaf: Treasuries are sold first, then repoed at FICC from the same inventory.",
-      "Each day the walk takes the rows in priority order, and each row takes the smallest of its capacity open so far, its repo line left, and the leaf's inventory less what higher rows took. The order decides which haircut each part of the inventory gets, so changing it changes the cash raised by each day and the haircut losses."
+      "Each day the walk takes the rows in priority order, and each row takes the smallest of its capacity open so far, what is left on its counterparty's repo line (Repo Lines Left tab), and the leaf's inventory less what higher rows took. The order decides which haircut each part of the inventory gets, so changing it changes the cash raised by each day and the haircut losses."
      ],
      "table": {
       "columns": [
@@ -694,8 +694,8 @@
   },
   {
    "key": "repo-line",
-   "label": "Repo line left",
-   "title": "Repo line left",
+   "label": "Repo Lines Left",
+   "title": "Repo Lines Left",
    "kind": "assumption",
    "subtitle": "What is still open on each counterparty's repo line at the as-of date: a cap on what the walk can repo with them.",
    "summary": "A repo line is the amount a lender has agreed to lend against the bank's securities; what is left is the part not yet borrowed. Borrowing from that lender stops once the line is used up, and the remaining securities go to the next route in the plan, at its own discount.",
@@ -761,7 +761,7 @@
      "cells": [
       [
        "Data Input!A62:C66",
-       "Repo lines left (this run): headings in row 63, BNY Mellon 500.0 in row 64 (a 600M line with 100M of repo outstanding) and JPMorgan Chase Bank 400.0 in row 65."
+       "Repo Lines Left (this run): headings in row 63, BNY Mellon 500.0 in row 64 (a 600M line with 100M of repo outstanding) and JPMorgan Chase Bank 400.0 in row 65."
       ],
       [
        "Monetization Walk!H10:H16",
@@ -1067,7 +1067,7 @@
        "14%"
       ]
      },
-     "after": "Results found in the run but not documented here, because they hold nothing more about the securities or can't yet be explained in full:",
+     "listTitle": "Results found in the run but not documented here, because they hold nothing more about the securities or can't yet be explained in full",
      "list": [
       "RES_WALK_DAILY: the walk's totals (usable cash, cash raised, resources) for all leaves. It is stored only on days the total changes (12 days in Idiosyncratic, the last on day 19), and its cumulative net outflows column is empty, so R5 and R7 are used instead.",
       "RES_MONTHLY: monthly resources and outflows, stored for months 13 to 36 only, outside the one-year horizon the other results cover.",

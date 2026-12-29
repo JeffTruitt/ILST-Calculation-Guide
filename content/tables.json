@@ -115,7 +115,7 @@
     },
     {
       "name": "Monetization walk inputs",
-      "text": "What the walk can do each day, entered on the project rather than in the setup version: capacity per walk row and the repo line left with each counterparty.",
+      "text": "What the walk can do each day, entered on the project rather than in the setup version: capacity per walk row and each counterparty's Repo Lines Left.",
       "tables": [
         {
           "name": "PROJECT_WALK_CAPACITY",
@@ -141,7 +141,7 @@
           "kind": "Table",
           "row": "One row per repo counterparty, per project.",
           "columns": "PROJECT_ID, COUNTERPARTY_CODE, LINE_LEFT, SOURCE, CONFIRMED, IS_NEW, UPDATED_BY_NAME, UPDATED_AT",
-          "use": "The repo line left with each counterparty at the as-of date: the facility less what is already borrowed (Demo Acme: BNY Mellon 500M, JPMorgan Chase Bank 400M). S4 reads it.",
+          "use": "Repo Lines Left: what is still open on each counterparty's repo line at the as-of date: the facility less what is already borrowed (Demo Acme: BNY Mellon 500M, JPMorgan Chase Bank 400M). S4 reads it.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.PROJECT_REPO_LINE LIMIT 100;"
         },
         {
@@ -306,7 +306,7 @@
           "kind": "View",
           "row": "One row per walk row, per scenario and run: the plan as the run used it.",
           "columns": "BATCH_ID, SCENARIO, ROW_ID, LEAF, CHANNEL, COUNTERPARTY, LINE_LEFT, PRIORITY, PLAN_ORD",
-          "use": "The run's plan rows with the repo line left it used for each row's counterparty (LINE_LEFT, the run's copy of PROJECT_REPO_LINE). S4 reads LINE_LEFT.",
+          "use": "The run's plan rows with the Repo Lines Left value it used for each row's counterparty (LINE_LEFT, the run's copy of PROJECT_REPO_LINE). S4 reads LINE_LEFT.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.VW_RUN_PLAN_ROW LIMIT 100;"
         },
         {

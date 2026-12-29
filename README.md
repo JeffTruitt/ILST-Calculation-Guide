@@ -4,7 +4,7 @@ A static guide that explains each ILST calculation and shows where to find and t
 
 It is a guide, not a comparison tool. It stores no bank's results and needs no backend. The SQL is parameterised, so anyone can see their own results in Snowflake for any environment.
 
-Two pages so far: **Securities**, organised by account (tab Positions, then one tab per input assumption that changes securities results: Haircut: valuation, Collateral haircut, Monetization plan, Capacity, Repo line left, Buffer eligibility, then Results: every result the run produces from the securities), and the assumption guide **Securities › Haircut: valuation**. The navigation lists only pages that exist.
+Two pages so far: **Securities**, organised by account (tab Positions, then one tab per input assumption that changes securities results: Haircut: valuation, Collateral haircut, Monetization plan, Capacity, Repo Lines Left, Buffer eligibility, then Results: every result the run produces from the securities), and the assumption guide **Securities › Haircut: valuation**. The navigation lists only pages that exist.
 
 ## Run it locally
 
