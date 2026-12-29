@@ -477,7 +477,7 @@
   // A part with a `type` is one of the four every tab has, in this order:
   //   explain   { text | paras, formula, table, listTitle, list, example, after }
   //   ilst      { path, text, shots: [{ src, alt, caption, markers }], pending: { path, text }, table, after }
-  //   excel     { text, cells: [[ "Sheet!A1:B2", "what it holds" ]], images: [{ src, alt, caption }], after }
+  //   excel     { text, items: [{ image, alt, caption, cells: [{ cell: "Sheet!A1:B2", holds }] }], notPictured: [{ cell, holds }], after }
   //   snowflake { text, set, query (one query id) | queries: [ids], table, after, tables: [table names from tables.json] }
   // Any typed part may add `link: { href, text }`. `title` overrides the heading; the ilst, excel and
   // snowflake headings carry their icon.
@@ -511,9 +511,7 @@
         (p.table ? rulesTable(p.table.columns, p.table.rows, p.table.widths) : '');
     },
     excel: function (p) {
-      return paras(p) +
-        (p.cells ? rulesTable(['Cells', 'What they hold'], p.cells, ['30%', '70%']) : '') +
-        (p.images || []).map(function (im) { return shot(im.src, im.alt, null, im.caption || XL_CAPTION); }).join('');
+      return paras(p) + excelItems(p.items, p.notPictured);
     },
     snowflake: function (p) {
       var ids = p.queries || (p.query ? [p.query] : []);
@@ -541,6 +539,7 @@
       if (p.text) out += '<p class="p">' + esc(p.text) + '</p>';
       if (p.set) out += paramsBox(p.set, p.queries);
       if (p.table) out += rulesTable(p.table.columns, p.table.rows, p.table.widths);
+      if (p.items) out += excelItems(p.items, p.notPictured);
       if (p.after) out += '<p class="p">' + esc(p.after) + '</p>';
       if (p.queries) out += queryList({ scope: 'all', search: false, ids: p.queries });
       return out;
@@ -619,12 +618,28 @@
     return '<div class="callout"><p>' + text + '</p>' +
       '<a class="btn btn-primary" href="' + esc(wb.href) + '" download="' + esc(wb.name) + '">' + icon('xls') + 'OPEN THE EXCEL WORKBOOK</a></div>';
   }
+  // Excel screenshots, each beside a table of only the cells it shows: { image, alt, caption, cells: [{ cell, holds }] };
+  // cells cited but not in any screenshot go in a final Not pictured table
+  function cellTable(cells) {
+    // a long reference may wrap after the sheet name or a comma, never inside a range
+    var body = cells.map(function (c) {
+      var ref = esc(c.cell).replace(/!/g, '!<wbr>').replace(/, /g, ',<wbr> ');
+      return '<tr><th scope="row" class="xl-ref">' + ref + '</th><td>' + esc(c.holds) + '</td></tr>';
+    }).join('');
+    return '<div class="scroll-x"><table class="t"><thead><tr><th scope="col" style="width:38%">Cell</th>' +
+      '<th scope="col" style="width:62%">What it holds</th></tr></thead><tbody>' + body + '</tbody></table></div>';
+  }
+  function excelItems(items, notPictured) {
+    return (items || []).map(function (it) {
+      return '<div class="xl-item"><div class="xl-item-shot">' + shot(it.image, it.alt || 'Excel worked example', null, it.caption || XL_CAPTION) + '</div>' +
+        '<div class="xl-item-cells">' + cellTable(it.cells || []) + '</div></div>';
+    }).join('') +
+      ((notPictured || []).length ? '<h3 class="h3">Not pictured</h3>' + cellTable(notPictured) : '');
+  }
   function excelBlocks(list) {
     return list.map(function (b, i) {
       var out = h2(letter(i) + ' · ' + b.title + ' · ' + b.sheet + '!' + b.range, 'excel');
-      out += shot(b.image, 'Excel ' + b.sheet + ' ' + b.range + ': ' + b.title, null, XL_CAPTION);
-      if (b.rows) out += rulesTable(['Rows', 'What they hold'], b.rows, ['18%', '82%']);
-      if (b.columns) out += rulesTable(['Column', 'How it is worked out'], b.columns, ['30%', '70%']);
+      out += excelItems([{ image: b.image, alt: 'Excel ' + b.sheet + ' ' + b.range + ': ' + b.title, cells: b.cells }], b.notPictured);
       if (b.text) out += '<p class="p">' + esc(b.text) + '</p>';
       if (b.note) out += '<p class="p">' + esc(b.note) + '</p>';
       return out;

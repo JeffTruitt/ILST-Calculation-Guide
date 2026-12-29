@@ -393,81 +393,93 @@
       {
         "title": "Run scenario",
         "sheet": "Data Input",
-        "range": "C5",
+        "range": "A3:D7",
         "image": "assets/img/xl-run-settings.png",
+        "cells": [
+          {
+            "cell": "Data Input!C5",
+            "holds": "The scenario the workbook runs: Idiosyncratic. The Applied column of every assumption table follows it."
+          }
+        ],
         "text": "The scenario the workbook runs. The Applied column of every assumption table follows it."
       },
       {
         "title": "Chart of accounts",
         "sheet": "Data Input",
-        "range": "A74:I101",
+        "range": "A75:I80",
         "image": "assets/img/xl-chart-of-accounts.png",
-        "columns": [
-          [
-            "A · AccountNum",
-            "The account number positions carry"
-          ],
-          [
-            "B · AccountMnemonic (leaf)",
-            "The leaf. Every assumption table is keyed by it"
-          ],
-          [
-            "C · Name",
-            "Display name"
-          ],
-          [
-            "D, E · L1, L2",
-            "The levels above the leaf. L1 Securities, then L2 HQLA or Non-HQLA, group the four 12xxx accounts for reporting only; they don't decide eligibility"
-          ],
-          [
-            "F · Product tab",
-            "The workbook tab that works the leaf: its product group, Securities"
-          ],
-          [
-            "I · In the buffer?",
-            "A workbook label per leaf: Yes on rows 77 to 79, No for the BBB corporate bond (I80). ILST has no such field on an account, and the buffer formulas name the leaves (Securities!A32:C34) and don't read it"
-          ]
+        "cells": [
+          {
+            "cell": "Data Input!A76:A80",
+            "holds": "AccountNum: the account number positions carry."
+          },
+          {
+            "cell": "Data Input!B76:B80",
+            "holds": "AccountMnemonic (leaf). Every assumption table is keyed by it."
+          },
+          {
+            "cell": "Data Input!C76:C80",
+            "holds": "Display name."
+          },
+          {
+            "cell": "Data Input!D76:E80",
+            "holds": "L1 and L2, the levels above the leaf. L1 Securities, then L2 HQLA or Non-HQLA, group the four 12xxx accounts for reporting only; they don't decide eligibility."
+          },
+          {
+            "cell": "Data Input!F76:F80",
+            "holds": "Product tab: the workbook tab that works the leaf, its product group, Securities on rows 77 to 80."
+          },
+          {
+            "cell": "Data Input!I77:I80",
+            "holds": "In the buffer?: a workbook label per leaf, Yes on rows 77 to 79 and No for the BBB corporate bond (I80). ILST has no such field on an account, and the buffer formulas name the leaves (Securities!A32:C34) and don't read it."
+          }
         ],
-        "text": "The image shows the header and the cash and securities rows (75–80); the chart runs to row 101. In ILST the same list is Assumption Library › Chart of accounts, where the product group is a column. How ILST Works, section 5 (rows 89–90), explains the workbook's chart. Whether a security counts toward the buffer comes from its own CollateralClass and flags (the next table), not from its account."
+        "text": "The chart runs to row 101; the image shows its header and the cash and securities rows. In ILST the same list is Assumption Library › Chart of accounts, where the product group is a column. How ILST Works, section 5 (rows 89–90), explains the workbook's chart. Whether a security counts toward the buffer comes from its own CollateralClass and flags (the next table), not from its account.",
+        "notPictured": [
+          {
+            "cell": "Data Input!A81:I101",
+            "holds": "The rest of the chart of accounts: the leaves of the other product groups."
+          }
+        ]
       },
       {
         "title": "Positions and their accounts",
         "sheet": "Data Input",
         "range": "A14:X22",
         "image": "assets/img/xl-positions.png",
-        "columns": [
-          [
-            "A · SecID",
-            "One row per position. Rows 16–22 are the seven securities"
-          ],
-          [
-            "B · AccountNum",
-            "Set by the bank: the only link to the chart"
-          ],
-          [
-            "C · AccountMnemonic",
-            "Looked up from the chart: =IFERROR(INDEX($B$76:$B$101, MATCH(B15, $A$76:$A$101, 0)), \"UNMAPPED\"). An account not in the chart shows UNMAPPED"
-          ],
-          [
-            "H · MarketValue",
-            "The starting balance, $M"
-          ],
-          [
-            "Q · CollateralClass",
-            "The instrument's collateral class, written as a label (e.g. Level 2A - Agency MBS) rather than the Appendix A code. It decides whether the position can count: SEC005 is Non-HQLA - Corporate (Q20), so it is out"
-          ],
-          [
-            "S · Unencumbered",
-            "No for SEC006 (margin to ISDA001) and for SEC007 and SEC008 (securing REPO001 and REPO002): out of the buffer"
-          ],
-          [
-            "W · PledgedToFundingID",
-            "What an encumbered security secures"
-          ],
-          [
-            "X · TreasuryControl",
-            "Must be Yes to count"
-          ]
+        "cells": [
+          {
+            "cell": "Data Input!A15:A22",
+            "holds": "SecID: one row per position. Row 15 is the cash at the Fed; rows 16 to 22 are the seven securities."
+          },
+          {
+            "cell": "Data Input!B15:B22",
+            "holds": "AccountNum, set by the bank: the only link to the chart."
+          },
+          {
+            "cell": "Data Input!C15:C22",
+            "holds": "AccountMnemonic, looked up from the chart: =IFERROR(INDEX($B$76:$B$101, MATCH(B15, $A$76:$A$101, 0)), \"UNMAPPED\"). An account not in the chart shows UNMAPPED."
+          },
+          {
+            "cell": "Data Input!H15:H22",
+            "holds": "MarketValue: the starting balance, $M."
+          },
+          {
+            "cell": "Data Input!Q16:Q22",
+            "holds": "CollateralClass, written as a label (e.g. Level 2A - Agency MBS) rather than the Appendix A code. It decides whether the position can count: SEC005 is Non-HQLA - Corporate (Q20), so it is out."
+          },
+          {
+            "cell": "Data Input!S16:S22",
+            "holds": "Unencumbered: No for SEC006 (margin to ISDA001, S19) and for SEC007 and SEC008 (securing REPO001 and REPO002, S21 and S22), so they are out of the buffer."
+          },
+          {
+            "cell": "Data Input!W16:W22",
+            "holds": "PledgedToFundingID: what an encumbered security secures."
+          },
+          {
+            "cell": "Data Input!X16:X22",
+            "holds": "TreasuryControl: must be Yes to count."
+          }
         ],
         "text": "Columns the haircut doesn't use are hidden in the image. Securities!A22:I29 repeats the seven rows for display; each cell links to a fixed Data Input row, so it doesn't filter. The buffer (Securities!A31:F36, step 6) adds MarketValue by leaf where Unencumbered and TreasuryControl are Yes: Treasuries $1,000M of $1,306M, agency MBS $800M of $900M, munis $200M. The BBB bond (SEC005, $20M) has a non-HQLA collateral class (Q20), so it is an inflow, not buffer (Securities A3 and A7–A16)."
       },
@@ -476,23 +488,23 @@
         "sheet": "Monetization Walk",
         "range": "A32:E51",
         "image": "assets/img/xl-haircut-tables.png",
-        "rows": [
-          [
-            "32–34",
-            "Valuation haircut (ILST_HAIRCUT): table settings"
-          ],
-          [
-            "35–38",
-            "One row per securities leaf: Base, the scenario's value and Applied (column E)"
-          ],
-          [
-            "39",
-            "Whether Applied comes from the scenario or is inherited from Base"
-          ],
-          [
-            "42–51",
-            "Collateral haircut by walk row (ILST_HAIRCUT_CHANNEL)"
-          ]
+        "cells": [
+          {
+            "cell": "Monetization Walk!A32:E34",
+            "holds": "Valuation haircut (ILST_HAIRCUT): its name and table settings."
+          },
+          {
+            "cell": "Monetization Walk!A35:E38",
+            "holds": "Headings, then one row per securities leaf: Base, the scenario's value and Applied (column E): 2.0%, 5.0% and 20.0%."
+          },
+          {
+            "cell": "Monetization Walk!A39",
+            "holds": "Whether Applied comes from the scenario or is inherited from Base."
+          },
+          {
+            "cell": "Monetization Walk!A42:E51",
+            "holds": "Collateral haircut by walk row (ILST_HAIRCUT_CHANNEL)."
+          }
         ]
       }
     ],
@@ -502,19 +514,19 @@
         "sheet": "Securities",
         "range": "A31:F36",
         "image": "assets/img/xl-buffer.png",
-        "columns": [
-          [
-            "C · Unencumbered MV",
-            "SUMIFS of MarketValue on the leaf, where Unencumbered and TreasuryControl are Yes"
-          ],
-          [
-            "D · Valuation haircut",
-            "Linked to the Applied column (Monetization Walk!E36:E38)"
-          ],
-          [
-            "E · Buffer holdings",
-            "C × (1 − D). E36 adds the leaves and usable cash at the Fed"
-          ]
+        "cells": [
+          {
+            "cell": "Securities!C32:C34",
+            "holds": "Unencumbered MV: SUMIFS of MarketValue on the leaf, where Unencumbered and TreasuryControl are Yes."
+          },
+          {
+            "cell": "Securities!D32:D34",
+            "holds": "Valuation haircut, linked to the Applied column (Monetization Walk!E36:E38)."
+          },
+          {
+            "cell": "Securities!E32:E36",
+            "holds": "Buffer holdings: C × (1 − D), 980.0, 760.0 and 160.0. E35 is usable cash at the Fed (500.0) and E36 the day-0 buffer (2,400.0)."
+          }
         ]
       },
       {
@@ -522,21 +534,21 @@
         "sheet": "Monetization Walk",
         "range": "A9:L16",
         "image": "assets/img/xl-walk-plan.png",
-        "columns": [
-          [
-            "I · Haircut: valuation",
-            "The leaf's Applied valuation haircut"
-          ],
-          [
-            "J · Haircut: collateral",
-            "The row's Applied collateral haircut"
-          ],
-          [
-            "K · Haircut: total",
-            "I + J. The daily walk raises Used × (1 − K)"
-          ]
+        "cells": [
+          {
+            "cell": "Monetization Walk!I10:I16",
+            "holds": "Haircut: valuation, the leaf's Applied valuation haircut."
+          },
+          {
+            "cell": "Monetization Walk!J10:J16",
+            "holds": "Haircut: collateral, the row's Applied collateral haircut."
+          },
+          {
+            "cell": "Monetization Walk!K10:K16",
+            "holds": "Haircut: total, I + J. The daily walk raises Used × (1 − K)."
+          }
         ],
-        "note": "Further down the same tab, row 89 totals the haircut losses (market value used less cash raised) by horizon."
+        "note": "Further down the same tab, row 89 totals the haircut losses (market value used less cash raised) by horizon; the Haircut tab on the Securities page pictures it."
       }
     ],
     "trace": {
@@ -790,70 +802,90 @@
           "title": "Excel tie-out",
           "icon": "excel",
           "text": "R1 Excel Output Compare ties the day-0 row to the buffer table: Securities!A33:F33, 800.0 × (1 − 5.0%) = 760.0, the same as R3's raw row. The Monetization Walk tab has the account's walk rows; compare them with R2's raw rows.",
-          "table": {
-            "columns": [
-              "What",
-              "Excel (Monetization Walk tab)",
-              "Excel",
-              "Snowflake (R2, R3)"
-            ],
-            "widths": [
-              "24%",
-              "22%",
-              "26%",
-              "28%"
-            ],
-            "rows": [
-              [
-                "Plan rows",
-                "A11:L12",
-                "Repo, Bilateral; BNY Mellon priority 3, line 500; JPMorgan Chase Bank priority 4, line 400",
-                "Walk rows 24 and 25 (ROWID; also A4)"
-              ],
-              [
-                "Starting inventory",
-                "A22:D22",
-                "800.0",
-                "INVENTORY 800,000,000 (R2 and R3)"
-              ],
-              [
-                "Valuation haircut",
-                "E37",
-                "5.0%",
-                "R3 HAIRCUT 0.05"
-              ],
-              [
-                "Collateral haircut",
-                "E47, E48",
-                "2.0%, 3.0%",
-                "R2 HAIRCUT 0.07, 0.08, less the valuation 0.05 (A4 collateral)"
-              ],
-              [
-                "Used, day 1",
-                "R110, S110",
-                "100, 100",
-                "MODE_A_USED, day 1: 100,000,000 each"
-              ],
-              [
-                "Cash, overnight",
-                "B82, B83",
-                "93.0, 92.0",
-                "MODE_A_CASH, day 1: 93,000,000, 92,000,000"
-              ],
-              [
-                "Used, day 7",
-                "R116, S116",
-                "500, 300",
-                "MODE_A_USED, day 7: 500,000,000, 300,000,000"
-              ],
-              [
-                "Cash, 7 days to 1 year",
-                "C82:G82, C83:G83",
-                "465.0, 276.0",
-                "MODE_A_CASH, every stored day from 7 to 365: 465,000,000, 276,000,000"
+          "items": [
+            {
+              "image": "assets/img/xl-buffer.png",
+              "alt": "Excel Securities A31:F36: the day-0 buffer by leaf, agency MBS on row 33",
+              "cells": [
+                {
+                  "cell": "Securities!C33:E33",
+                  "holds": "The day-0 row: 800.0 × (1 − 5.0%) = 760.0. Snowflake: R3, the raw RES_BUFFER row."
+                }
               ]
-            ]
-          },
+            },
+            {
+              "image": "assets/img/xl-walk-plan.png",
+              "alt": "Excel Monetization Walk A9:L16: the plan rows, agency MBS repos on rows 11 and 12",
+              "cells": [
+                {
+                  "cell": "Monetization Walk!A11:L12",
+                  "holds": "Plan rows: Repo, Bilateral; BNY Mellon priority 3, line 500; JPMorgan Chase Bank priority 4, line 400. Snowflake: walk rows 24 and 25 (ROWID; also A4)."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/xl-walk-inventory.png",
+              "alt": "Excel Monetization Walk A20:D25: starting inventory by leaf",
+              "cells": [
+                {
+                  "cell": "Monetization Walk!A22:D22",
+                  "holds": "Starting inventory: 800.0. Snowflake: INVENTORY 800,000,000 (R2 and R3)."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/xl-haircut-tables.png",
+              "alt": "Excel Monetization Walk A32:E51: the valuation and collateral haircut tables",
+              "cells": [
+                {
+                  "cell": "Monetization Walk!E37",
+                  "holds": "Valuation haircut: 5.0%. Snowflake: R3 HAIRCUT 0.05."
+                },
+                {
+                  "cell": "Monetization Walk!E47, E48",
+                  "holds": "Collateral haircut: 2.0% and 3.0%. Snowflake: R2 HAIRCUT 0.07 and 0.08, less the valuation 0.05 (A4 collateral)."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/xl-walk-daily-capacity.png",
+              "alt": "Excel Monetization Walk daily detail, days 0 to 7: capacity open per walk row",
+              "cells": [
+                {
+                  "cell": "Monetization Walk!J116, K116",
+                  "holds": "Capacity open by day 7 on the two rows: 700 each, every calendar day. Snowflake: CAPACITY_OPEN 500,000,000 on day 7 (business days only)."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/xl-walk-daily.png",
+              "alt": "Excel Monetization Walk daily detail, days 0 to 30: mode A used by priority and cumulative cash",
+              "cells": [
+                {
+                  "cell": "Monetization Walk!R110, S110",
+                  "holds": "Used, day 1: 100 and 100 (priorities 3 and 4). Snowflake: MODE_A_USED, day 1, 100,000,000 each."
+                },
+                {
+                  "cell": "Monetization Walk!R116, S116",
+                  "holds": "Used, day 7: 500 and 300. Snowflake: MODE_A_USED, day 7, 500,000,000 and 300,000,000."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/xl-walk-horizon.png",
+              "alt": "Excel Monetization Walk A80:G89: cash by horizon per walk row",
+              "cells": [
+                {
+                  "cell": "Monetization Walk!B82, B83",
+                  "holds": "Cash, overnight: 93.0 and 92.0. Snowflake: MODE_A_CASH, day 1, 93,000,000 and 92,000,000."
+                },
+                {
+                  "cell": "Monetization Walk!C82:G82, C83:G83",
+                  "holds": "Cash, 7 days to 1 year: 465.0 and 276.0. Snowflake: MODE_A_CASH, every stored day from 7 to 365, 465,000,000 and 276,000,000."
+                }
+              ]
+            }
+          ],
           "after": "Days 2 to 6 can differ: the workbook opens capacity every calendar day (J116 = 700 on day 7), ILST only on business days (CAPACITY_OPEN 500,000,000 on day 7, and no rows on days 3 and 4). Both reach the same totals by day 7.",
           "queries": [
             "hc-r-excel"

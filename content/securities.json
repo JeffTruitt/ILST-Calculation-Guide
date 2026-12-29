@@ -92,28 +92,66 @@
     {
      "type": "excel",
      "text": "The workbook has the chart of accounts and the positions on the Data Input tab. There are no settlement or long/short columns in the workbook; every position there is settled and long.",
-     "cells": [
-      [
-       "Data Input!A74:I101",
-       "The liquidity chart of accounts, one row per leaf (headings in row 75). Product tab (F) says Securities on rows 77 to 80, the same four leaves. In the buffer? (I) is a label the workbook adds per leaf; ILST has no such field on an account, and the buffer formulas don't read it. Eligibility comes from each position's CollateralClass (Q16:Q22) and flags."
-      ],
-      [
-       "Data Input!A14:X22",
-       "The positions: headings in row 14, cash in row 15, the seven securities in rows 16 to 22. MarketValue is column H, CollateralClass Q, Unencumbered S, PledgedToFundingID W and TreasuryControl X."
-      ],
-      [
-       "Securities!A22:I29",
-       "The Securities tab's copy of the same seven positions, which its buffer table reads."
-      ]
-     ],
-     "images": [
+     "items": [
       {
-       "src": "assets/img/xl-positions.png",
-       "alt": "Excel Data Input A14:X22: the cash row and seven securities positions with market value, collateral class, unencumbered, pledged-to and treasury control"
+       "image": "assets/img/xl-positions.png",
+       "alt": "Excel Data Input A14:X22 (unused columns hidden): the cash row and seven securities positions with account, leaf, market value, collateral class, unencumbered, pledged-to and treasury control",
+       "cells": [
+        {
+         "cell": "Data Input!A16:A22",
+         "holds": "SecID: the seven securities (row 15 is the cash at the Fed)."
+        },
+        {
+         "cell": "Data Input!B16:C22",
+         "holds": "AccountNum and the leaf it maps to (AccountMnemonic): 12100 SEC_UST_AFS, 12200 SEC_AGY_MBS, 12300 SEC_MUNI_IG, 12400 SEC_CORP_BBB."
+        },
+        {
+         "cell": "Data Input!H16:H22",
+         "holds": "MarketValue, $M: 1,000.0, 800.0, 200.0, 100.0, 20.0, 204.0 and 102.0."
+        },
+        {
+         "cell": "Data Input!Q16:Q22",
+         "holds": "CollateralClass, which with the flags decides buffer eligibility (Buffer eligibility tab)."
+        },
+        {
+         "cell": "Data Input!S16:S22, W16:X22",
+         "holds": "Unencumbered, PledgedToFundingID and TreasuryControl."
+        }
+       ]
       },
       {
-       "src": "assets/img/xl-chart-of-accounts.png",
-       "alt": "Excel Data Input chart of accounts rows 75 to 80: the four Securities leaves with their product tab and the workbook's In the buffer? label"
+       "image": "assets/img/xl-chart-of-accounts.png",
+       "alt": "Excel Data Input A75:I80: the chart of accounts' cash row and four Securities leaves, with product tab and the workbook's In the buffer? label",
+       "cells": [
+        {
+         "cell": "Data Input!A77:C80",
+         "holds": "The four Securities leaves: account number, leaf and name."
+        },
+        {
+         "cell": "Data Input!F77:F80",
+         "holds": "Product tab: Securities, the same product group ILST sets on these accounts."
+        },
+        {
+         "cell": "Data Input!I77:I80",
+         "holds": "In the buffer?: a label the workbook adds per leaf. ILST has no such field on an account, and the buffer formulas don't read it; eligibility comes from each position's CollateralClass and flags."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/xl-sec-positions-copy.png",
+       "alt": "Excel Securities A22:I29: the Securities tab's copy of the seven positions",
+       "cells": [
+        {
+         "cell": "Securities!A23:I29",
+         "holds": "The Securities tab's copy of the same seven positions, which its buffer table reads: SecID, account, leaf, market value, collateral class, accounting designation, unencumbered, treasury control and maturity date."
+        }
+       ]
+      }
+     ],
+     "notPictured": [
+      {
+       "cell": "Data Input!A81:I101",
+       "holds": "The rest of the chart of accounts: the leaves of the other product groups (loans, deposits, funding and so on)."
       }
      ]
     },
@@ -227,28 +265,44 @@
     },
     {
      "type": "excel",
-     "cells": [
-      [
-       "Monetization Walk!A32:E39",
-       "The valuation haircut table, ILST_HAIRCUT: one row per leaf (rows 36 to 38), with Base, the run scenario and the value that applies (Applied, column E)."
-      ],
-      [
-       "Securities!A31:F36",
-       "The day-0 buffer: unencumbered market value, the haircut and buffer holdings after it, per leaf, plus usable cash and the total."
-      ],
-      [
-       "Monetization Walk!A89:G89",
-       "Haircut losses by horizon (121.0 by day 30 in the workbook; the Demo Acme run shows 119M because it has no collateral coming back from repos)."
-      ]
-     ],
-     "images": [
+     "items": [
       {
-       "src": "assets/img/xl-haircut-tables.png",
-       "alt": "Excel Monetization Walk A32:E51: the valuation haircut table by leaf and the collateral haircut table by walk row"
+       "image": "assets/img/xl-haircut-tables.png",
+       "alt": "Excel Monetization Walk A32:E51: the valuation haircut table by leaf and the collateral haircut table by walk row",
+       "cells": [
+        {
+         "cell": "Monetization Walk!A32:E34",
+         "holds": "The valuation haircut table, ILST_HAIRCUT: its name and settings."
+        },
+        {
+         "cell": "Monetization Walk!A36:E38",
+         "holds": "One row per leaf: Base (C), the run scenario, Idiosyncratic (D), and the value that applies (Applied, E): 2.0%, 5.0% and 20.0%."
+        }
+       ]
       },
       {
-       "src": "assets/img/xl-buffer.png",
-       "alt": "Excel Securities A31:F36: the day-0 buffer by leaf after the valuation haircut"
+       "image": "assets/img/xl-buffer.png",
+       "alt": "Excel Securities A31:F36: the day-0 buffer by leaf after the valuation haircut, plus usable cash and the total",
+       "cells": [
+        {
+         "cell": "Securities!C32:E34",
+         "holds": "Per leaf: unencumbered market value, the valuation haircut and buffer holdings after it (980.0, 760.0, 160.0)."
+        },
+        {
+         "cell": "Securities!E35:E36",
+         "holds": "Usable cash at the Fed (500.0) and the day-0 buffer (2,400.0)."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/xl-walk-horizon.png",
+       "alt": "Excel Monetization Walk A80:G89: cash by horizon for each walk row, the total and haircut losses",
+       "cells": [
+        {
+         "cell": "Monetization Walk!A89:G89",
+         "holds": "Haircut losses by horizon (121.0 by day 30 in the workbook; the Demo Acme run shows 119M because it has no collateral coming back from repos)."
+        }
+       ]
       }
      ]
     },
@@ -364,24 +418,30 @@
     },
     {
      "type": "excel",
-     "cells": [
-      [
-       "Monetization Walk!A42:E51",
-       "The collateral haircut table, ILST_HAIRCUT_CHANNEL: one row per walk row (rows 46 to 50). In Idiosyncratic E47 is 0.02 (BNY Mellon), E48 0.03 (JPMorgan Chase) and E49 0.01 (FICC)."
-      ],
-      [
-       "Monetization Walk!A9:L16",
-       "The plan: columns I to K show each row's valuation haircut, collateral haircut and total (row 11: 0.05 + 0.02 = 0.07)."
-      ]
-     ],
-     "images": [
+     "items": [
       {
-       "src": "assets/img/xl-haircut-tables.png",
-       "alt": "Excel Monetization Walk A32:E51: the valuation haircut table and, below it, the collateral haircut table by walk row"
+       "image": "assets/img/xl-haircut-tables.png",
+       "alt": "Excel Monetization Walk A32:E51: the valuation haircut table by leaf and the collateral haircut table by walk row",
+       "cells": [
+        {
+         "cell": "Monetization Walk!A42:E44",
+         "holds": "The collateral haircut table, ILST_HAIRCUT_CHANNEL: its name and settings."
+        },
+        {
+         "cell": "Monetization Walk!A46:E50",
+         "holds": "One row per walk row. In Idiosyncratic E47 is 2.0% (BNY Mellon), E48 3.0% (JPMorgan Chase), E49 1.0% (FICC), and the two sales 0.0%."
+        }
+       ]
       },
       {
-       "src": "assets/img/xl-walk-plan.png",
-       "alt": "Excel Monetization Walk A9:L16: the plan rows with priority, line left and the three haircut columns"
+       "image": "assets/img/xl-walk-plan.png",
+       "alt": "Excel Monetization Walk A9:L16: the monetization plan rows with leaf, channel, venue, counterparty, priority, line left and the three haircuts",
+       "cells": [
+        {
+         "cell": "Monetization Walk!I10:K16",
+         "holds": "Each walk row's valuation haircut, collateral haircut and total (row 11, BNY Mellon: 5.0% + 2.0% = 7.0%)."
+        }
+       ]
       }
      ]
     },
@@ -511,32 +571,62 @@
     },
     {
      "type": "excel",
-     "cells": [
-      [
-       "Monetization Walk!A9:L16",
-       "The plan, one row per walk row (headings in row 9): leaf, type, channel, repo venue, counterparty, priority (G), line left (H), the three haircuts (I to K) and the priority check (L)."
-      ],
-      [
-       "Monetization Walk!N9:T16",
-       "The plan sorted by priority: the lookup the daily walk reads."
-      ],
-      [
-       "Monetization Walk!A20:D25",
-       "Inventory by leaf and how many rows share it."
-      ],
-      [
-       "Monetization Walk!A80:G89",
-       "Cash by horizon per walk row (mode A), with haircut losses in row 89."
-      ]
-     ],
-     "images": [
+     "items": [
       {
-       "src": "assets/img/xl-walk-plan.png",
-       "alt": "Excel Monetization Walk A9:L16: the monetization plan rows with priority, line left and haircuts"
+       "image": "assets/img/xl-walk-plan.png",
+       "alt": "Excel Monetization Walk A9:L16: the monetization plan rows with leaf, channel, venue, counterparty, priority, line left and the three haircuts",
+       "cells": [
+        {
+         "cell": "Monetization Walk!A10:F16",
+         "holds": "One row per walk row: row number, leaf, type, channel, repo venue and counterparty."
+        },
+        {
+         "cell": "Monetization Walk!G10:G16",
+         "holds": "Priority: 1 Treasury sale, 2 Treasury FICC repo, 3 BNY Mellon, 4 JPMorgan Chase, 5 municipal sale, then FHLB and discount window."
+        },
+        {
+         "cell": "Monetization Walk!H10:H16",
+         "holds": "Line left, $M, for the two bilateral repo rows (500.0 and 400.0)."
+        },
+        {
+         "cell": "Monetization Walk!I10:L16",
+         "holds": "The three haircuts and the priority check."
+        }
+       ]
       },
       {
-       "src": "assets/img/xl-walk-horizon.png",
-       "alt": "Excel Monetization Walk A80:G89: cash by horizon for each walk row, the total monetizable and haircut losses"
+       "image": "assets/img/xl-walk-plan-sorted.png",
+       "alt": "Excel Monetization Walk N9:T16: the plan sorted by priority, with each row's total haircut, line and inventory number",
+       "cells": [
+        {
+         "cell": "Monetization Walk!N10:T16",
+         "holds": "The plan sorted by priority: the lookup the daily walk reads, with each row's total haircut, line and which leaf's inventory it draws on."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/xl-walk-inventory.png",
+       "alt": "Excel Monetization Walk A20:D25: starting inventory by leaf and how many walk rows share it",
+       "cells": [
+        {
+         "cell": "Monetization Walk!A21:D25",
+         "holds": "Starting inventory by leaf, $M, and how many walk rows share it: two rows each draw on the Treasuries and the agency MBS."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/xl-walk-horizon.png",
+       "alt": "Excel Monetization Walk A80:G89: cash by horizon for each walk row, the total and haircut losses",
+       "cells": [
+        {
+         "cell": "Monetization Walk!A81:G87",
+         "holds": "Cash by horizon per walk row (mode A): the BNY Mellon row raises 465.0 by day 7, JPMorgan Chase 276.0."
+        },
+        {
+         "cell": "Monetization Walk!A88:G89",
+         "holds": "The total by horizon (1,979.9 by day 30) and haircut losses (121.0)."
+        }
+       ]
       }
      ]
     },
@@ -650,20 +740,40 @@
     },
     {
      "type": "excel",
-     "cells": [
-      [
-       "Monetization Walk!A54:E74",
-       "Capacity by walk row (ILST_MON_CAPACITY in the workbook): table settings, then headings in row 57 (day key B, Base C, the run scenario D, Applied E) and one block per walk row from row 58, one line per day key."
-      ],
-      [
-       "Monetization Walk!I108:O108",
-       "The daily detail: capacity open per walk row, from row 109 down (headings in row 108)."
-      ]
-     ],
-     "images": [
+     "items": [
       {
-       "src": "assets/img/xl-capacity.png",
-       "alt": "Excel Monetization Walk A54:E72: capacity per walk row by day key, Base and Idiosyncratic, in millions per day"
+       "image": "assets/img/xl-capacity.png",
+       "alt": "Excel Monetization Walk A54:E72: capacity per walk row by day key, Base and Idiosyncratic, in millions per day",
+       "cells": [
+        {
+         "cell": "Monetization Walk!A54:E56",
+         "holds": "Capacity by walk row (ILST_MON_CAPACITY in the workbook): its name and settings (daily keys, per period, $)."
+        },
+        {
+         "cell": "Monetization Walk!A57:E57",
+         "holds": "Headings: walk row, day key (B), Base (C), the run scenario (D) and Applied (E)."
+        },
+        {
+         "cell": "Monetization Walk!A58:E72",
+         "holds": "One block per walk row, one line per day key: municipal sales 20.0 a day from day 3, FHLB 50.0 and discount window 300.0 from day 31."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/xl-walk-daily-capacity.png",
+       "alt": "Excel Monetization Walk daily detail, days 0 to 7: capacity open per walk row, cumulative",
+       "cells": [
+        {
+         "cell": "Monetization Walk!I109:O116",
+         "holds": "Capacity open per walk row, cumulative, days 0 to 7 (headings in row 108): 700.0 on each 100-a-day row by day 7, 1,050.0 on the FICC row, 100.0 on the municipal sale."
+        }
+       ]
+      }
+     ],
+     "notPictured": [
+      {
+       "cell": "Monetization Walk!I117:O474",
+       "holds": "Capacity open per walk row from day 8 to day 365."
       }
      ]
     },
@@ -758,20 +868,30 @@
     },
     {
      "type": "excel",
-     "cells": [
-      [
-       "Data Input!A62:C66",
-       "Repo Lines Left (this run): headings in row 63, BNY Mellon 500.0 in row 64 (a 600M line with 100M of repo outstanding) and JPMorgan Chase Bank 400.0 in row 65."
-      ],
-      [
-       "Monetization Walk!H10:H16",
-       "The plan's Line left column, read from Data Input by counterparty: 500 on row 11 (BNY Mellon) and 400 on row 12 (JPMorgan Chase)."
-      ]
-     ],
-     "images": [
+     "items": [
       {
-       "src": "assets/img/xl-repo-lines.png",
-       "alt": "Excel Data Input A62:G66: repo lines left by counterparty, BNY Mellon 500.0 and JPMorgan Chase Bank 400.0, with a note"
+       "image": "assets/img/xl-repo-lines.png",
+       "alt": "Excel Data Input A62:G66: Repo Lines Left by counterparty, BNY Mellon 500.0 and JPMorgan Chase Bank 400.0, with a note",
+       "cells": [
+        {
+         "cell": "Data Input!A63:C63",
+         "holds": "Headings: counterparty, line left ($M) and note."
+        },
+        {
+         "cell": "Data Input!A64:C65",
+         "holds": "BNY Mellon 500.0 (a 600M line with 100M of repo outstanding) and JPMorgan Chase Bank 400.0."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/xl-walk-plan.png",
+       "alt": "Excel Monetization Walk A9:L16: the monetization plan rows with leaf, channel, venue, counterparty, priority, line left and the three haircuts",
+       "cells": [
+        {
+         "cell": "Monetization Walk!H11:H12",
+         "holds": "The plan's Line left column, read from Data Input by counterparty: 500.0 on row 11 (BNY Mellon) and 400.0 on row 12 (JPMorgan Chase)."
+        }
+       ]
       }
      ]
     },
@@ -924,32 +1044,42 @@
     {
      "type": "excel",
      "text": "The position rows hold everything the test reads. The workbook writes the collateral class as a label, not the Appendix A code, and has no settlement or long/short columns: every position there is settled and long.",
-     "cells": [
-      [
-       "Data Input!A14:X22",
-       "The positions: headings in row 14, cash in row 15, the seven securities in rows 16 to 22 (SEC001 row 16, SEC002 17, SEC004 18, SEC006 19, SEC005 20, SEC007 21, SEC008 22). SecID is column A, MarketValue H."
-      ],
-      [
-       "Data Input!Q16:Q22",
-       "CollateralClass per position: Level 1 - US Treasury (Q16, Q21, Q22), Level 2A - Agency MBS (Q17, Q19), Level 2B - Municipal (Q18) and Non-HQLA - Corporate for SEC005 (Q20), the class that keeps it out."
-      ],
-      [
-       "Data Input!S16:S22, W16:W22, X16:X22",
-       "Unencumbered (S), PledgedToFundingID (W) and TreasuryControl (X). S19 is No with W19 ISDA001: SEC006, posted as margin, is out. S21 and S22 are No with REPO001 and REPO002: SEC007 and SEC008 secure the bank's repos. TreasuryControl is Yes on every row."
-      ],
-      [
-       "Securities!A31:F36",
-       "The buffer: unencumbered market value under treasury control per leaf, the haircut and buffer holdings."
-      ]
-     ],
-     "images": [
+     "items": [
       {
-       "src": "assets/img/xl-positions.png",
-       "alt": "Excel Data Input A14:X22: the cash row and seven securities positions with market value, collateral class, unencumbered, pledged-to and treasury control"
+       "image": "assets/img/xl-positions.png",
+       "alt": "Excel Data Input A14:X22 (unused columns hidden): the cash row and seven securities positions with account, leaf, market value, collateral class, unencumbered, pledged-to and treasury control",
+       "cells": [
+        {
+         "cell": "Data Input!A16:A22",
+         "holds": "SecID: SEC001 row 16, SEC002 17, SEC004 18, SEC006 19, SEC005 20, SEC007 21, SEC008 22."
+        },
+        {
+         "cell": "Data Input!H16:H22",
+         "holds": "MarketValue, $M."
+        },
+        {
+         "cell": "Data Input!Q16:Q22",
+         "holds": "CollateralClass per position: Level 1 - US Treasury (Q16, Q21, Q22), Level 2A - Agency MBS (Q17, Q19), Level 2B - Municipal (Q18) and Non-HQLA - Corporate for SEC005 (Q20), the class that keeps it out."
+        },
+        {
+         "cell": "Data Input!S16:S22, W16:X22",
+         "holds": "Unencumbered (S), PledgedToFundingID (W) and TreasuryControl (X). S19 is No with W19 ISDA001: SEC006, posted as margin, is out. S21 and S22 are No with REPO001 and REPO002: SEC007 and SEC008 secure the bank's repos. TreasuryControl is Yes on every row."
+        }
+       ]
       },
       {
-       "src": "assets/img/xl-buffer.png",
-       "alt": "Excel Securities A31:F36: the buffer by leaf, from unencumbered market value under treasury control"
+       "image": "assets/img/xl-buffer.png",
+       "alt": "Excel Securities A31:F36: the day-0 buffer by leaf after the valuation haircut, plus usable cash and the total",
+       "cells": [
+        {
+         "cell": "Securities!C32:C34",
+         "holds": "Unencumbered market value under treasury control per leaf: 1,000.0, 800.0 and 200.0, the positions that pass."
+        },
+        {
+         "cell": "Securities!D32:E34",
+         "holds": "The valuation haircut and buffer holdings after it."
+        }
+       ]
       }
      ]
     },
@@ -1171,48 +1301,136 @@
     {
      "type": "excel",
      "text": "The workbook works Idiosyncratic only, on purpose a little differently from the Demo Acme run: it rolls one repo and gets 101M of Treasuries back, and has its own outflows. The day-0 buffer ties (2,400.0); securities cash (1,979.9 against 1,881.0), haircut losses (121.0 against 119.0), net outflows, survival day and the buffer check differ for those reasons.",
-     "cells": [
-      [
-       "Results!A59:B66",
-       "Headline results: 30-day ratio (B60 109.96%), 30-day surplus (B61 224.6), binding horizon (B62 1-year) and its ratio (B63 94.73%), survival horizon (B64 248 days), Reg YY buffer excess or shortfall (B65 144.6) and 30-day net outflows (B66 2,255.4)."
-      ],
-      [
-       "Results!A71:H80",
-       "Liquidity resources by horizon: usable cash (row 73), securities turned into cash (row 74, E74 1,979.9 at 30 days), the liquidity buffer (row 75) and liquidity resources (row 80, E80 2,479.9). Columns C to H are overnight, 7, 30, 90, 180 days and 1 year."
-      ],
-      [
-       "Results!A129:D137",
-       "The walk rows at day 30: what each row could raise (column C, mode A) and what the bank draws in priority order (D, mode B), totals in row 137."
-      ],
-      [
-       "Securities!A31:F36",
-       "The day-0 buffer by leaf: unencumbered market value, haircut and buffer holdings (E32 980.0, E33 760.0, E34 160.0, cash E35 500.0, total E36 2,400.0). Results!A116:E124 repeats it."
-      ],
-      [
-       "Monetization Walk!A80:G89",
-       "Cash by horizon per walk row (row 88 total, D88 1,979.9 at 30 days) and haircut losses (row 89, D89 121.0)."
-      ],
-      [
-       "Monetization Walk!A108:AQ474",
-       "The daily walk, day 0 in row 109 to day 365: need (C), inventory added (D to H), capacity open (I to O), mode A used by priority (P to V), cash and haircut loss today (W to Y), cumulative cash (Z; Z139 1,979.9 on day 30) and mode B (AA to AO)."
-      ]
+     "items": [
+      {
+       "image": "assets/img/xl-results-kpis.png",
+       "alt": "Excel Results A59:B66: the headline results, 30-day ratio 109.96%, surplus 224.6, binding horizon 1-year at 94.73%, survival 248 days, Reg YY buffer excess 144.6 and 30-day net outflows 2,255.4",
+       "cells": [
+        {
+         "cell": "Results!B60:B61",
+         "holds": "30-day ratio (109.96%) and 30-day surplus (224.6)."
+        },
+        {
+         "cell": "Results!B62:B63",
+         "holds": "Binding horizon (1-year) and its ratio (94.73%)."
+        },
+        {
+         "cell": "Results!B64",
+         "holds": "Survival horizon: 248 days."
+        },
+        {
+         "cell": "Results!B65",
+         "holds": "Reg YY buffer excess or shortfall: the buffer less 30-day net outflows, 144.6."
+        },
+        {
+         "cell": "Results!B66",
+         "holds": "30-day net outflows: 2,255.4."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/xl-results-resources.png",
+       "alt": "Excel Results A71:H80: usable cash, securities turned into cash, the liquidity buffer, contingent capacity and liquidity resources at each horizon",
+       "cells": [
+        {
+         "cell": "Results!B71:H71",
+         "holds": "Starting balance, then overnight, 7, 30, 90, 180 days and 1 year."
+        },
+        {
+         "cell": "Results!C73:H74",
+         "holds": "Usable cash at the Fed (500.0) and securities turned into cash (428.5 overnight, 1,895.9 at 7 days, 1,979.9 at 30 days, E74)."
+        },
+        {
+         "cell": "Results!C77:H79",
+         "holds": "Contingent capacity, FHLB and discount window, from day 31. The Demo Acme run has none, so its resources stay at 2,381.0M after day 30."
+        },
+        {
+         "cell": "Results!C80:H80",
+         "holds": "Liquidity resources (E80 2,479.9 at 30 days)."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/xl-results-monetization.png",
+       "alt": "Excel Results A129:D137: each walk row, its priority, what it could raise by day 30 and what the bank draws",
+       "cells": [
+        {
+         "cell": "Results!A130:B136",
+         "holds": "The walk rows in priority order."
+        },
+        {
+         "cell": "Results!C130:C137",
+         "holds": "What each row could raise by day 30 (mode A): Treasury sale 1,078.9, Treasury FICC repo nothing (the sale has used the Treasuries), BNY Mellon 465.0, JPMorgan Chase 276.0, municipal sale 160.0, total 1,979.9."
+        },
+        {
+         "cell": "Results!D130:D137",
+         "holds": "What the bank draws in priority order to cover its need (mode B): 1,755.4 in total, less than it could raise."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/xl-buffer.png",
+       "alt": "Excel Securities A31:F36: the day-0 buffer by leaf after the valuation haircut, plus usable cash and the total",
+       "cells": [
+        {
+         "cell": "Securities!E32:E36",
+         "holds": "The day-0 buffer: 980.0, 760.0, 160.0, cash 500.0, total 2,400.0, the figure that ties to the run."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/xl-walk-horizon.png",
+       "alt": "Excel Monetization Walk A80:G89: cash by horizon for each walk row, the total and haircut losses",
+       "cells": [
+        {
+         "cell": "Monetization Walk!D88",
+         "holds": "Securities and capacity turned into cash by day 30: 1,979.9."
+        },
+        {
+         "cell": "Monetization Walk!D89",
+         "holds": "Haircut losses to day 30: 121.0."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/xl-walk-daily.png",
+       "alt": "Excel Monetization Walk daily detail, days 0 to 30: need, mode A used by priority, cash and haircut loss today, cumulative cash",
+       "cells": [
+        {
+         "cell": "Monetization Walk!C109:C139",
+         "holds": "Need: cumulative net outflows less usable cash, by day."
+        },
+        {
+         "cell": "Monetization Walk!P109:V139",
+         "holds": "Mode A: what each priority has used, cumulative."
+        },
+        {
+         "cell": "Monetization Walk!W109:Y139",
+         "holds": "Cash raised today (securities, then contingent capacity) and the haircut loss today."
+        },
+        {
+         "cell": "Monetization Walk!Z109:Z139",
+         "holds": "Cumulative cash: 428.5 on day 1, 1,979.9 from day 12 (Z139 on day 30)."
+        }
+       ]
+      }
      ],
-     "images": [
+     "notPictured": [
       {
-       "src": "assets/img/xl-results-kpis.png",
-       "alt": "Excel Results A59:B66: the headline results, 30-day ratio 109.96%, surplus 224.6, binding horizon 1-year at 94.73%, survival 248 days, Reg YY buffer excess 144.6 and 30-day net outflows 2,255.4"
+       "cell": "Results!A116:E124",
+       "holds": "The buffer composition by leaf, the same figures as Securities!E32:E36, with each share of the buffer and the concentration check."
       },
       {
-       "src": "assets/img/xl-results-resources.png",
-       "alt": "Excel Results A71:H80: usable cash, securities turned into cash, the liquidity buffer, contingent capacity and liquidity resources at each horizon"
+       "cell": "Monetization Walk!A140:Z474",
+       "holds": "The daily walk from day 31 to day 365."
       },
       {
-       "src": "assets/img/xl-results-monetization.png",
-       "alt": "Excel Results A129:D137: each walk row, its priority, what it could raise by day 30 and what the bank draws"
+       "cell": "Monetization Walk!D109:O474",
+       "holds": "Inventory added (D to H) and capacity open (I to O) by day; the Capacity tab pictures I109:O116."
       },
       {
-       "src": "assets/img/xl-buffer.png",
-       "alt": "Excel Securities A31:F36: the day-0 buffer by leaf after the valuation haircut, plus usable cash and the total"
+       "cell": "Monetization Walk!AA108:AQ474",
+       "holds": "Mode B by day (AA to AO) and the two checks (AP, AQ)."
       }
      ]
     },

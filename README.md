@@ -50,7 +50,7 @@ To add a tab to the Securities page, add an entry to `tabs` in `content/securiti
 |---|---|---|
 | `explain` | What it is and how it affects results | `text` or `paras`, `formula`, `table`, `listTitle`, `list`, `after`, `example` (the evidence it changes results) |
 | `ilst` | Where to see it in ILST (Empyrean mark) | `path`, `text`, `shots` (`src`, `alt`, `caption`, `markers`), or `pending` (`path`, `text`) for a "Screenshot pending" placeholder; `paras`, `table`, `after` and `link` when ILST doesn't show the thing at all (Buffer eligibility: a table of the screens checked, then where to look instead) |
-| `excel` | Where to see it in Excel (Excel logo) | `text`, `cells` (`[["Sheet!A1:B2", "what they hold"]]`, confirmed with openpyxl), `images` |
+| `excel` | Where to see it in Excel (Excel logo) | `text`, `items` (`[{ "image", "alt", "caption", "cells": [{ "cell": "Sheet!A1:B2", "holds": "…" }] }]`: one screenshot each, beside a table of only the cells it shows, confirmed with openpyxl and `verify_xlpairs.py`), `notPictured` (cells no screenshot shows, in a final table) |
 | `snowflake` | Where to see it in Snowflake (snowflake) | `text`, `query` (one query id) or `queries` (a list, as on Results), `table`, `after` (the default row count), `tables` (names from `tables.json`, each shown with its copyable `LIMIT 100` query) |
 
 Any part may set `title` to override the heading and `link` (`href`, `text`). A part without `type` is the older free-form part (`text`, `set`, `table`, `after`, `queries`, optional `icon`), still used by the Haircut page's Trace one account step.
