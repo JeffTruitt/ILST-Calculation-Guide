@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build spec for Cursor</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/empyrean-explorer/styles.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+.code{margin:0;background:#132a43;color:#e8edf2;font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;padding:12px 14px;border-radius:6px;white-space:pre;overflow:hidden}
+.h{margin:0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#1a2942}
+.p{margin:0;font-size:13px;line-height:1.55;color:#424242}
+</style>
+</helmet>
+<div style="width:1200px;box-sizing:border-box;padding:40px 48px;background:#f0f2f5;font-family:'Source Sans 3',sans-serif;color:#1a1a2e;display:flex;flex-direction:column;gap:24px">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <div style="font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#8b9dad">Hand-off to Cursor</div>
+    <h1 style="margin:0;font-size:28px;font-weight:700;color:#1a2942">Build spec: ILST Calculation Guide</h1>
+    <p class="p" style="max-width:900px">A static site in a new GitHub repo (JeffTruitt/ilst-calc-guide), served by GitHub Pages like ILST-Wireframe. Each calculation is one content file in the same six-step shape, It is a guide, not a comparison tool: it holds no bank's results. It explains each calculation, points to where it lives in ILST, Snowflake and Excel, and gives SQL the user runs to see their own results, so it works for every environment and every bank's data.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+    <div style="background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+      <h2 class="h">1 · Repo layout</h2>
+<pre class="code">ilst-calc-guide/
+  index.html        app shell
+  app.js  app.css   Console tokens
+  calcs/
+    securities-haircut.json
+  img/              ILST screenshots
+  README.md</pre>
+    </div>
+    <div style="background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+      <h2 class="h">2 · What each screen holds</h2>
+      <p class="p">Top bar: the calculation's name. No scenario or bank selection; nothing is loaded.</p>
+      <p class="p">Left: the calculation catalog, grouped like ILST's product groups. One live entry at MVP.</p>
+      <p class="p">Centre: the six steps as tabs, with Previous and Next.</p>
+      <p class="p">Right: How to test it, a numbered checklist, and what to look at when something doesn't tie.</p>
+    </div>
+    <div style="background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+      <h2 class="h">3 · What step 1 explains</h2>
+      <p class="p">Eligible = INVESTMENTS rows on an HQLA leaf with UNENCUMBERED, TREASURYCONTROL, Settled and Long.</p>
+      <p class="p">Buffer holdings = eligible MKTVAL × (1 − haircut[scenario][leaf]), plus cash at the Fed (OTHER, Reserve Balance).</p>
+      <p class="p">A scenario with no values inherits the whole table from Base.</p>
+      <p class="p">Walk row haircut = valuation + collateral. Numbers appear only as labelled examples.</p>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+    <div style="background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+      <h2 class="h">4 · Content model (calcs/*.json)</h2>
+<pre class="code">{
+  "id": "securities-haircut",
+  "group": "Securities", "name": "Haircut",
+  "formula": "buffer = eligibleMV × (1 − haircut)",
+  "steps": {
+    "what":     { "body": "…", "engine": "haircut" },
+    "ilstInput":{ "path": ["Assumption Library",
+                  "Assumption tables","Behaviour by Product",
+                  "Securities","Haircut"], "screenshot": "…" },
+    "ilstResult":[{ "path": [...,"Results","Monetization"],
+                   "field": "Haircut" }],
+    "snowflake":[{ "title": "Eligible inventory",
+                  "sql": "…", "expect": {...},
+                  "params": ["ROLE","WAREHOUSE","DATABASE",
+                    "AS_OF_DATE","SCENARIO"] }],
+    "excelInput": [{ "sheet": "Monetization Walk",
+                    "range": "A32:E39" }],
+    "excelResult":[{ "sheet": "Securities",
+                    "range": "E32:E36", "how": "…" }]
+  },
+  "example": "A $1,000M leaf at 2% counts $980M",
+  "testSteps": [ "…" ], "ifNoTie": [ "…" ]
+}</pre>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+        <h2 class="h">5 · First Snowflake step: find the tables</h2>
+<pre class="code">USE ROLE EDP_ILST_ROLE;
+USE WAREHOUSE EDP_APP_ILST_WH;
+SELECT table_schema, table_name, row_count
+FROM   EDP__DEMOACME__DEV.INFORMATION_SCHEMA.TABLES
+WHERE  table_name ILIKE ANY ('%INVEST%','%HAIRCUT%',
+       '%ASSUMP%','%BUFFER%','%MONETIZ%','%RESULT%')
+ORDER  BY 1, 2;</pre>
+        <p class="p">Replace &lt;ILST_SCHEMA&gt;, &lt;ASSUMPTION_TABLE&gt; and &lt;RESULT_TABLE&gt; in the content file with what this returns. Table links follow app.snowflake.com/east-us-2.azure/eha18763/#/data/databases/EDP__DEMOACME__DEV/schemas/&lt;S&gt;/table/&lt;T&gt; (pattern to confirm).</p>
+      </div>
+      <div style="background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+        <h2 class="h">6 · SQL is parameterised</h2>
+        <p class="p">Every query starts with ROLE, WAREHOUSE, DATABASE, AS_OF_DATE and SCENARIO, with dev values shown as comments. The user sets them and sees their own results in Snowflake; the guide stores none.</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px 18px;display:flex;flex-direction:column;gap:8px">
+    <h2 class="h">7 · Open items before building</h2>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px">
+      <p class="p">• ILST schema and result table names in EDP__DEMOACME__DEV.</p>
+      <p class="p">• Whether the guide should have its own Open in Snowflake link per environment, or one link for dev.</p>
+      <p class="p">• Where ILST shows day-0 buffer holdings by leaf (the wireframe shows Buffer at 30 days and the Monetization actions table).</p>
+      <p class="p">• Column names in the assumption and result tables, for queries B and C.</p>
+      <p class="p">• Whether the GitHub Pages site is public or private to Empyrean.</p>
+      <p class="p">• Screenshots of the dev build for steps 2 and 3.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

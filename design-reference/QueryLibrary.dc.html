@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/empyrean-explorer/styles.css">
+<title>Snowflake query list</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+body{margin:0}
+.sql{margin:0;background:#132a43;color:#e8edf2;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;padding:14px 16px;border-radius:6px;white-space:pre;overflow-x:auto}
+</style>
+</helmet>
+<div style="width:100%;box-sizing:border-box;font-family:'Source Sans 3',sans-serif;color:#1a1a2e;display:flex;flex-direction:column;gap:14px">
+  <sc-if value="{{showSearch}}" hint-placeholder-val="{{true}}">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label for="qsearch" style="font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#8b9dad">Search queries</label>
+      <input id="qsearch" type="search" placeholder="Search by name, table or field, e.g. haircut, INVESTMENTS, encumbered" value="{{search}}" onChange="{{setSearch}}" style="height:40px;box-sizing:border-box;border:1px solid #c8d0dc;border-radius:4px;padding:0 12px;font:400 13.5px 'Source Sans 3',sans-serif;color:#1a2942">
+      <span style="font-size:11.5px;color:#6b7280">{{countText}}</span>
+    </div>
+  </sc-if>
+  <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#8b9dad">{{g.name}}</div>
+      <div style="border:1px solid #e2e5ea;border-radius:6px;overflow:hidden;display:flex;flex-direction:column">
+        <sc-for list="{{g.items}}" as="q" hint-placeholder-count="4">
+          <div style="{{q.rowStyle}}">
+            <div style="display:flex;align-items:stretch;background:{{q.bg}}">
+              <button type="button" aria-expanded="{{q.open}}" onClick="{{q.toggle}}" style="flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border:0;background:transparent;cursor:pointer;text-align:left;font-family:'Source Sans 3',sans-serif">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2f6690" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg>
+                <span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:13.5px;font-weight:600;color:#1a2942">{{q.title}}</span><span style="font-size:12px;color:#6b7280;line-height:1.4">{{q.purpose}}</span></span>
+                <span style="font-size:11px;font-weight:600;letter-spacing:.3px;color:#2f6690;white-space:nowrap">{{q.action}}</span>
+              </button>
+              <div style="display:flex;align-items:center;padding:0 14px 0 4px">
+                <button type="button" onClick="{{q.copy}}" aria-label="{{q.copyAria}}" style="{{q.quickStyle}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>{{q.quickLabel}}</button>
+              </div>
+            </div>
+            <sc-if value="{{q.open}}" hint-placeholder-val="{{false}}">
+              <div style="padding:0 14px 14px;display:flex;flex-direction:column;gap:10px;background:#f7f8fa">
+                <pre class="sql">{{q.sql}}</pre>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <button type="button" onClick="{{q.copy}}" style="min-height:36px;padding:0 14px;border:0;background:#1a2942;color:#fff;border-radius:4px;font:600 12px 'Source Sans 3',sans-serif;cursor:pointer">{{q.copyLabel}}</button>
+                  <a href="https://app.snowflake.com/east-us-2.azure/eha18763/#/workspaces/ws/USER%24/PUBLIC/DEFAULT%24/ILST%20-%20Demo%20Acme.sql" style="display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid #c8d0dc;background:#fff;border-radius:4px;font:600 12px 'Source Sans 3',sans-serif;color:#1a2942;text-decoration:none">OPEN SNOWFLAKE ↗</a>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+  <sc-if value="{{none}}" hint-placeholder-val="{{false}}">
+    <div style="border:1px dashed #c8d0dc;border-radius:6px;padding:16px;font-size:13px;color:#6b7280">No query matches that search.</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scope":{"editor":"enum","options":["all","Securities › Haircut"],"default":"all"},"showSearch":{"editor":"boolean","default":true},"$preview":{"width":900,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { open: '', search: '', copied: '' }; }
+  renderVals() {
+    const Q = [{"id": "hc-eligible", "group": "Securities › Haircut", "title": "Eligible inventory by leaf", "purpose": "Market value of the positions that pass the eligibility rules, by leaf. The input to the haircut.", "sql": "-- set for the environment you\u0027re testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = \u0027<AS_OF_DATE>\u0027;   -- e.g. 2026-09-30\nSET scenario = \u0027<SCENARIO>\u0027;  -- e.g. Idiosyncratic\n\nSELECT ILSTACCOUNTNUM   AS leaf,\n       COUNT(*)         AS positions,\n       SUM(MKTVAL)      AS eligible_mv\nFROM   <ILST_SCHEMA>.INVESTMENTS\nWHERE  ASOFDATE = $as_of\n  AND  UNENCUMBERED = TRUE\n  AND  TREASURYCONTROL = TRUE\n  AND  SETTLEMENTINDICATOR = \u0027Settled\u0027\n  AND  LONGSHORTINDICATOR = \u0027Long\u0027\nGROUP  BY ILSTACCOUNTNUM\nORDER  BY ILSTACCOUNTNUM;"}, {"id": "hc-table", "group": "Securities › Haircut", "title": "Haircut table as entered", "purpose": "The valuation haircut for the run\u0027s scenario, with Base beside it for inheritance.", "sql": "-- set for the environment you\u0027re testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = \u0027<AS_OF_DATE>\u0027;   -- e.g. 2026-09-30\nSET scenario = \u0027<SCENARIO>\u0027;  -- e.g. Idiosyncratic\n\nSELECT SCENARIO, LEAF, VALUE AS haircut\nFROM   <ILST_SCHEMA>.<ASSUMPTION_TABLE>\nWHERE  TABLE_NAME = \u0027ILST_HAIRCUT\u0027\n  AND  SCENARIO IN ($scenario, \u0027Base\u0027)   -- blank scenario inherits Base\nORDER  BY LEAF, SCENARIO;"}, {"id": "hc-buffer", "group": "Securities › Haircut", "title": "Buffer holdings the run wrote, recalculated", "purpose": "The output, with eligible MV × (1 − haircut) recalculated next to it. Difference should be zero.", "sql": "-- set for the environment you\u0027re testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = \u0027<AS_OF_DATE>\u0027;   -- e.g. 2026-09-30\nSET scenario = \u0027<SCENARIO>\u0027;  -- e.g. Idiosyncratic\n\nSELECT r.LEAF, r.ELIGIBLE_MV, r.HAIRCUT, r.BUFFER_HOLDINGS,\n       r.ELIGIBLE_MV * (1 - r.HAIRCUT)   AS recalculated,\n       r.BUFFER_HOLDINGS - recalculated  AS difference\nFROM   <ILST_SCHEMA>.<RESULT_TABLE> r\nWHERE  r.ASOFDATE = $as_of\n  AND  r.SCENARIO = $scenario\n  AND  r.DAY = 0\nORDER  BY r.LEAF;"}, {"id": "hc-excluded", "group": "Securities › Haircut", "title": "Securities left out of the buffer, and why", "purpose": "Every position that fails an eligibility rule, with the rule it fails. Start here when a leaf is lower than expected.", "sql": "-- set for the environment you\u0027re testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = \u0027<AS_OF_DATE>\u0027;   -- e.g. 2026-09-30\nSET scenario = \u0027<SCENARIO>\u0027;  -- e.g. Idiosyncratic\n\nSELECT SECID, ILSTACCOUNTNUM AS leaf, MKTVAL,\n       CASE WHEN NOT UNENCUMBERED          THEN \u0027Encumbered\u0027\n            WHEN NOT TREASURYCONTROL       THEN \u0027No treasury control\u0027\n            WHEN SETTLEMENTINDICATOR <> \u0027Settled\u0027 THEN \u0027Not settled\u0027\n            WHEN LONGSHORTINDICATOR <> \u0027Long\u0027     THEN \u0027Short\u0027\n       END AS reason, PLEDGEDTOFUNDINGID, ENCUMBRANCETYPE\nFROM   <ILST_SCHEMA>.INVESTMENTS\nWHERE  ASOFDATE = $as_of\n  AND  (NOT UNENCUMBERED OR NOT TREASURYCONTROL\n        OR SETTLEMENTINDICATOR <> \u0027Settled\u0027 OR LONGSHORTINDICATOR <> \u0027Long\u0027)\nORDER  BY leaf, SECID;"}, {"id": "hc-pledged", "group": "Securities › Haircut", "title": "Encumbered securities and what they secure", "purpose": "Pledged positions grouped by the funding they back. These return to the inventory when that funding runs off.", "sql": "-- set for the environment you\u0027re testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = \u0027<AS_OF_DATE>\u0027;   -- e.g. 2026-09-30\nSET scenario = \u0027<SCENARIO>\u0027;  -- e.g. Idiosyncratic\n\nSELECT PLEDGEDTOFUNDINGID, ENCUMBRANCETYPE,\n       ILSTACCOUNTNUM AS leaf, COUNT(*) AS positions, SUM(MKTVAL) AS mkt_val\nFROM   <ILST_SCHEMA>.INVESTMENTS\nWHERE  ASOFDATE = $as_of AND UNENCUMBERED = FALSE\nGROUP  BY 1, 2, 3\nORDER  BY 1, 3;"}, {"id": "hc-total", "group": "Securities › Haircut", "title": "Total haircut per walk row", "purpose": "Valuation haircut by leaf plus collateral haircut by walk row: the Haircut column on Results › Monetization.", "sql": "-- set for the environment you\u0027re testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = \u0027<AS_OF_DATE>\u0027;   -- e.g. 2026-09-30\nSET scenario = \u0027<SCENARIO>\u0027;  -- e.g. Idiosyncratic\n\nSELECT w.WALK_ROW, w.LEAF,\n       v.VALUE              AS valuation,\n       c.VALUE              AS collateral,\n       v.VALUE + c.VALUE    AS total_haircut\nFROM   <ILST_SCHEMA>.<WALK_PLAN_TABLE> w\nJOIN   <ILST_SCHEMA>.<ASSUMPTION_TABLE> v\n       ON v.TABLE_NAME = \u0027ILST_HAIRCUT\u0027 AND v.LEAF = w.LEAF AND v.SCENARIO = $scenario\nJOIN   <ILST_SCHEMA>.<ASSUMPTION_TABLE> c\n       ON c.TABLE_NAME = \u0027ILST_HAIRCUT_CHANNEL\u0027 AND c.WALK_ROW = w.WALK_ROW AND c.SCENARIO = $scenario\nWHERE  w.SCENARIO = $scenario\nORDER  BY w.PRIORITY;"}, {"id": "hc-pivot", "group": "Securities › Haircut", "title": "Haircut by scenario, side by side", "purpose": "One row per leaf, one column per scenario, as on the Assumption tables screen.", "sql": "-- set for the environment you\u0027re testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = \u0027<AS_OF_DATE>\u0027;   -- e.g. 2026-09-30\nSET scenario = \u0027<SCENARIO>\u0027;  -- e.g. Idiosyncratic\n\nSELECT *\nFROM   (SELECT LEAF, SCENARIO, VALUE\n        FROM   <ILST_SCHEMA>.<ASSUMPTION_TABLE>\n        WHERE  TABLE_NAME = \u0027ILST_HAIRCUT\u0027)\nPIVOT  (MAX(VALUE) FOR SCENARIO IN (\u0027Base\u0027,\u0027Market-wide\u0027,\u0027Idiosyncratic\u0027,\u0027Combined\u0027))\nORDER  BY LEAF;"}, {"id": "setup-tables", "group": "Setup", "title": "Find the ILST tables in this database", "purpose": "Lists the schemas and tables to put in place of the placeholders in the other queries.", "sql": "USE ROLE <ROLE>;\nUSE WAREHOUSE <WAREHOUSE>;\nSELECT table_schema, table_name, row_count\nFROM   <DATABASE>.INFORMATION_SCHEMA.TABLES\nWHERE  table_name ILIKE ANY (\u0027%INVEST%\u0027,\u0027%LOAN%\u0027,\u0027%DEPOSIT%\u0027,\u0027%BORROW%\u0027,\n       \u0027%ASSUMP%\u0027,\u0027%RESULT%\u0027,\u0027%MONETIZ%\u0027)\nORDER  BY 1, 2;"}, {"id": "setup-dates", "group": "Setup", "title": "As-of dates loaded", "purpose": "Which as-of dates have data, so you test against a date that exists.", "sql": "-- set for the environment you\u0027re testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = \u0027<AS_OF_DATE>\u0027;   -- e.g. 2026-09-30\nSET scenario = \u0027<SCENARIO>\u0027;  -- e.g. Idiosyncratic\n\nSELECT ASOFDATE, COUNT(*) AS rows\nFROM   <ILST_SCHEMA>.INVESTMENTS\nGROUP  BY ASOFDATE\nORDER  BY ASOFDATE DESC;"}, {"id": "check-counts", "group": "Data checks", "title": "Rows per upload table for an as-of date", "purpose": "A quick look that every upload table loaded for the date.", "sql": "-- set for the environment you\u0027re testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = \u0027<AS_OF_DATE>\u0027;   -- e.g. 2026-09-30\nSET scenario = \u0027<SCENARIO>\u0027;  -- e.g. Idiosyncratic\n\nSELECT \u0027INVESTMENTS\u0027 AS tbl, COUNT(*) FROM <ILST_SCHEMA>.INVESTMENTS WHERE ASOFDATE = $as_of\nUNION ALL SELECT \u0027LOANS\u0027,       COUNT(*) FROM <ILST_SCHEMA>.LOANS       WHERE ASOFDATE = $as_of\nUNION ALL SELECT \u0027DEPOSITS\u0027,    COUNT(*) FROM <ILST_SCHEMA>.DEPOSITS    WHERE ASOFDATE = $as_of\nUNION ALL SELECT \u0027BORROWINGS\u0027,  COUNT(*) FROM <ILST_SCHEMA>.BORROWINGS  WHERE ASOFDATE = $as_of\nUNION ALL SELECT \u0027DERIVATIVES\u0027, COUNT(*) FROM <ILST_SCHEMA>.DERIVATIVES WHERE ASOFDATE = $as_of\nUNION ALL SELECT \u0027OTHER\u0027,       COUNT(*) FROM <ILST_SCHEMA>.OTHER       WHERE ASOFDATE = $as_of;"}, {"id": "check-noleaf", "group": "Data checks", "title": "Securities with no leaf", "purpose": "Positions missing ILSTACCOUNTNUM. ILST flags them in the run checks and no assumption applies to them.", "sql": "-- set for the environment you\u0027re testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = \u0027<AS_OF_DATE>\u0027;   -- e.g. 2026-09-30\nSET scenario = \u0027<SCENARIO>\u0027;  -- e.g. Idiosyncratic\n\nSELECT SECID, MKTVAL, COLLATERALCLASS\nFROM   <ILST_SCHEMA>.INVESTMENTS\nWHERE  ASOFDATE = $as_of\n  AND  ILSTACCOUNTNUM IS NULL;"}, {"id": "check-flags", "group": "Data checks", "title": "Blank eligibility flags", "purpose": "Rows where a required flag is blank. ILST rejects a blank settlement or long/short value rather than guessing.", "sql": "-- set for the environment you\u0027re testing\nUSE ROLE <ROLE>;              -- e.g. EDP_ILST_ROLE\nUSE WAREHOUSE <WAREHOUSE>;    -- e.g. EDP_APP_ILST_WH\nUSE DATABASE <DATABASE>;      -- e.g. EDP__DEMOACME__DEV\nSET as_of = \u0027<AS_OF_DATE>\u0027;   -- e.g. 2026-09-30\nSET scenario = \u0027<SCENARIO>\u0027;  -- e.g. Idiosyncratic\n\nSELECT SECID, UNENCUMBERED, TREASURYCONTROL,\n       SETTLEMENTINDICATOR, LONGSHORTINDICATOR\nFROM   <ILST_SCHEMA>.INVESTMENTS\nWHERE  ASOFDATE = $as_of\n  AND  (UNENCUMBERED IS NULL OR TREASURYCONTROL IS NULL\n        OR SETTLEMENTINDICATOR IS NULL OR LONGSHORTINDICATOR IS NULL);"}];
+    const st = this.state;
+    const scope = this.props.scope ?? 'all';
+    const showSearch = this.props.showSearch ?? true;
+    const s = (st.search || '').toLowerCase().trim();
+    const pool = Q.filter((q) => scope === 'all' || q.group === scope);
+    const hits = pool.filter((q) => !s || (q.title + ' ' + q.purpose + ' ' + q.group + ' ' + q.sql).toLowerCase().includes(s));
+    const names = [];
+    hits.forEach((q) => { if (!names.includes(q.group)) names.push(q.group); });
+    const groups = names.map((name) => ({ name, items: hits.filter((q) => q.group === name).map((q) => {
+      const open = st.open === q.id;
+      return { title: q.title, purpose: q.purpose, sql: q.sql, open, action: open ? 'CLOSE ▲' : 'OPEN ▼', bg: open ? '#f7f8fa' : '#fff',
+        rowStyle: 'border-top:1px solid #eaeced',
+        toggle: () => this.setState({ open: open ? '' : q.id }),
+        copy: () => { try { navigator.clipboard.writeText(q.sql); } catch (e) {} this.setState({ copied: q.id }); },
+        copyLabel: st.copied === q.id ? 'COPIED' : 'COPY SQL',
+        quickLabel: st.copied === q.id ? 'Copied' : 'Copy',
+        copyAria: 'Copy SQL: ' + q.title,
+        quickStyle: 'display:inline-flex;align-items:center;gap:6px;min-height:36px;min-width:84px;justify-content:center;padding:0 12px;border-radius:4px;cursor:pointer;font:600 12px Source Sans\ 3,sans-serif;' + (st.copied === q.id ? 'background:rgba(46,125,82,.10);color:#1f6b4a;border:1px solid #2e7d52' : 'background:#fff;color:#1a2942;border:1px solid #c8d0dc') };
+    }) }));
+    return { groups, showSearch, search: st.search, none: hits.length === 0,
+      countText: hits.length + ' of ' + pool.length + ' queries',
+      setSearch: (e) => this.setState({ search: e.target.value }) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+{
+  "scenarios": [
+    "Base",
+    "Market-wide",
+    "Idiosyncratic",
+    "Combined"
+  ],
+  "instrumentTypes": [
+    {
+      "id": "cash",
+      "name": "Cash and reserves",
+      "section": "Behaviour by product",
+      "note": null,
+      "tables": [
+        {
+          "name": "Reserve floor and start day",
+          "code": "ILST_CASH_FLOOR",
+          "settings": {
+            "interval": "Daily keys",
+            "interpolation": "LOW",
+            "accumulation": "Per period",
+            "unit": "%"
+          },
+          "guide": null
+        },
+        {
+          "name": "Other inflow",
+          "code": null,
+          "settings": null,
+          "guide": null
+        }
+      ]
+    },
+    {
+      "id": "sec",
+      "name": "Securities",
+      "section": "Behaviour by product",
+      "note": null,
+      "tables": [
+        {
+          "name": "Haircut: valuation",
+          "code": "ILST_HAIRCUT",
+          "settings": {
+            "interval": "None (one value)",
+            "interpolation": "LOW",
+            "accumulation": "Per period",
+            "unit": "%"
+          },
+          "guide": "securities-haircut"
+        },
+        {
+          "name": "FHLB collateral haircut",
+          "code": null,
+          "settings": null,
+          "guide": null
+        },
+        {
+          "name": "Other inflow / inflow haircut",
+          "code": "ILST_OTHER_INFLOW",
+          "settings": {
+            "interval": "None (one value)",
+            "interpolation": "LOW",
+            "accumulation": "Per period",
+            "unit": "%"
+          },
+          "guide": null
+        },
+        {
+          "name": "Prepayment speed",
+          "code": null,
+          "settings": null,
+          "guide": null
+        }
+      ]
+    },
+    {
+      "id": "seclend",
+      "name": "Secured lending",
+      "section": "Behaviour by product",
+      "note": null,
+      "tables": [
+        {
+          "name": "Roll % at maturity",
+          "code": "ILST_SECURED_ROLL",
+          "settings": {
+            "interval": "Daily keys",
+            "interpolation": "LOW",
+            "accumulation": "Per period",
+            "unit": "%"
+          },
+          "guide": null
+        }
+      ]
+    },
+    {
+      "id": "loans",
+      "name": "Loans",
+      "section": "Behaviour by product",
+      "note": "% of known flows paid is in the workbook for LN_PIPELINE_MTG but not offered for Loans in the app (LIQ-839).",
+      "tables": [
+        {
+          "name": "FHLB collateral haircut",
+          "code": "ILST_FHLB_HAIRCUT",
+          "settings": {
+            "interval": "None (one value)",
+            "interpolation": "LOW",
+            "accumulation": "Per period",
+            "unit": "%"
+          },
+          "guide": null
+        },
+        {
+          "name": "Inflow haircut",
+          "code": "ILST_INFLOW_HC",
+          "settings": {
+            "interval": "None (one value)",
+            "interpolation": "LOW",
+            "accumulation": "Per period",
+            "unit": "%"
+          },
+          "guide": null
+        },
+        {
+          "name": "Loan growth",
+          "code": "ILST_LOAN_GROWTH",
+          "settings": {
+            "interval": "Daily keys",
+            "interpolation": "LINEAR",
+            "accumulation": "Cumulative",
+            "unit": "$"
+          },
+          "guide": null
+        },
+        {
+          "name": "Rollover: % re-lent",
+          "code": "ILST_LOAN_ROLLOVER",
+          "settings": {
+            "interval": "None (one value)",
+            "interpolation": "LOW",
+            "accumulation": "Per period",
+            "unit": "%"
+          },
+          "guide": null
+        },
+        {
+          "name": "Prepayment speed",
+          "code": "ILST_PREPAY",
+          "settings": {
+            "interval": "None (one value)",
+            "interpolation": "LINEAR",
+            "accumulation": "Per period",
+            "unit": "CPR"
+          },
+          "guide": null
+        }
+      ]
+    },
+    {
+      "id": "nmd",
+      "name": "Non-maturity deposits",
+      "section": "Behaviour by product",
+      "note": null,
+      "tables": [
+        {
+          "name": "Deposit growth",
+          "code": "ILST_DEP_GROWTH",
+          "settings": {
+            "interval": "Daily keys",
+            "interpolation": "LINEAR",
+            "accumulation": "Cumulative",
+            "unit": "%"
+          },
+          "guide": null
+        },
+        {
+          "name": "Deposit runoff",
+          "code": "ILST_NMD_RUNOFF",
+          "settings": {
+            "interval": "Daily keys",
+            "interpolation": "LINEAR",
+            "accumulation": "Cumulative",
+            "unit": "%"
+          },
+          "guide": null
+        }
+      ]
+    },
+    {
+      "id": "td",
+      "name": "Time deposits",
+      "section": "Behaviour by product",
+      "note": null,
+      "tables": [
+        {
+          "name": "Early withdrawal",
+          "code": "ILST_CD_EARLY_WD",
+          "settings": {
+            "interval": "Daily keys",
+            "interpolation": "LINEAR",
+            "accumulation": "Cumulative",
+            "unit": "%"
+          },
+          "guide": null
+        },
+        {
+          "name": "Renewal: % renewed at maturity",
+          "code": "ILST_RENEW",
+          "settings": {
+            "interval": "None (one value)",
+            "interpolation": "LOW",
+            "accumulation": "Per period",
+            "unit": "%"
+          },
+          "guide": null
+        }
+      ]
+    },
+    {
+      "id": "secfund",
+      "name": "Secured funding",
+      "section": "Behaviour by product",
+      "note": null,
+      "tables": [
+        {
+          "name": "Roll % at maturity",
+          "code": "ILST_SECURED_ROLL",
+          "settings": {
+            "interval": "Daily keys",
+            "interpolation": "LOW",
+            "accumulation": "Per period",
+            "unit": "%"
+          },
+          "guide": null
+        }
+      ]
+    },
+    {
+      "id": "unsec",
+      "name": "Unsecured funding",
+      "section": "Behaviour by product",
+      "note": null,
+      "tables": [
+        {
+          "name": "Debt buyback",
+          "code": "ILST_BUYBACK",
+          "settings": {
+            "interval": "Daily keys",
+            "interpolation": "LINEAR",
+            "accumulation": "Cumulative",
+            "unit": "%"
+          },
+          "guide": null
+        },
+        {
+          "name": "Renewal: % renewed at maturity",
+          "code": "ILST_RENEW",
+          "settings": {
+            "interval": "None (one value)",
+            "interpolation": "LOW",
+            "accumulation": "Per period",
+            "unit": "%"
+          },
+          "guide": null
+        }
+      ]
+    },
+    {
+      "id": "cmt",
+      "name": "Unfunded commitments",
+      "section": "Behaviour by product",
+      "note": null,
+      "tables": [
+        {
+          "name": "Draws",
+          "code": "ILST_DRAW",
+          "settings": {
+            "interval": "Daily keys",
+            "interpolation": "LINEAR",
+            "accumulation": "Cumulative",
+            "unit": "%"
+          },
+          "guide": null
+        }
+      ]
+    },
+    {
+      "id": "deriv",
+      "name": "Derivatives",
+      "section": "Behaviour by product",
+      "note": "From the workbook, not yet confirmed in the app.",
+      "tables": [
+        {
+          "name": "Market move: collateral call",
+          "code": "ILST_DERIV_MARKET_MOVE",
+          "settings": {
+            "interval": "Daily keys",
+            "interpolation": "LOW",
+            "accumulation": "Cumulative",
+            "unit": "$"
+          },
+          "guide": null
+        },
+        {
+          "name": "Downgrade: notch and day",
+          "code": "ILST_DERIV_DOWNGRADE",
+          "settings": {
+            "interval": "None (one value)",
+            "interpolation": "LOW",
+            "accumulation": "Per period",
+            "unit": "%"
+          },
+          "guide": null
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "name": "Other: known future flows",
+      "section": "Behaviour by product",
+      "note": null,
+      "tables": [
+        {
+          "name": "% of known flows paid",
+          "code": "ILST_KNOWN_FLOW_PCT",
+          "settings": {
+            "interval": "None (one value)",
+            "interpolation": "LOW",
+            "accumulation": "Per period",
+            "unit": "%"
+          },
+          "guide": null
+        }
+      ]
+    },
+    {
+      "id": "mon",
+      "name": "Monetization plan",
+      "section": "Monetization plan",
+      "note": "Per scenario, with a walk mode (e.g. A, as capacity opens).",
+      "tables": [
+        {
+          "name": "Walk rows: leaf, priority, channel, venue, counterparty",
+          "code": null,
+          "settings": null,
+          "guide": null
+        },
+        {
+          "name": "Haircut: valuation, by security leaf",
+          "code": "ILST_HAIRCUT",
+          "settings": null,
+          "guide": null
+        },
+        {
+          "name": "Haircut: collateral, by walk row",
+          "code": "ILST_HAIRCUT_CHANNEL",
+          "settings": null,
+          "guide": null
+        },
+        {
+          "name": "FHLB collateral haircut, by pledged leaf",
+          "code": "ILST_FHLB_HAIRCUT",
+          "settings": null,
+          "guide": null
+        }
+      ]
+    }
+  ]
+}

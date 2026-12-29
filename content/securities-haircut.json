@@ -1,0 +1,335 @@
+{
+  "id": "securities-haircut",
+  "instrumentType": "sec",
+  "name": "Haircut: valuation",
+  "title": "Securities valuation haircut",
+  "assumptionTable": "ILST_HAIRCUT",
+  "mechanic": "M3 monetization walk",
+  "steps": {
+    "what": {
+      "plainLanguage": "When a bank is under stress it may need to turn its securities into cash quickly, by selling them or by borrowing against them (a repo). It rarely gets their full market value: prices fall, buyers ask for a discount and lenders lend less than the collateral is worth. The haircut is that discount, set as a percentage for each type of security in each stress scenario. ILST uses it in two places. First, to decide how much of the bank's securities really count toward its liquidity buffer on day 0. Second, in the monetization walk, to work out how much cash each sale or repo actually raises. Safer securities such as US Treasuries get small haircuts, riskier ones such as municipal bonds get larger ones, and harsher scenarios use larger haircuts than Base.",
+      "flow": [
+        {
+          "label": "Start",
+          "title": "Securities positions",
+          "detail": "INVESTMENTS upload"
+        },
+        {
+          "label": "Filter",
+          "title": "Keep eligible positions",
+          "detail": "HQLA leaf, unencumbered, treasury control, settled, long"
+        },
+        {
+          "label": "Apply",
+          "title": "× (1 − haircut)",
+          "detail": "The scenario's % for that leaf"
+        },
+        {
+          "label": "Result",
+          "title": "Buffer holdings and cash raised",
+          "detail": "Day-0 buffer; monetization walk"
+        }
+      ],
+      "formula": [
+        "Buffer holdings (leaf) = eligible market value × (1 − haircut[scenario, leaf])",
+        "Buffer holdings, day 0 = Σ HQLA securities leaves + usable cash at the Fed",
+        "Walk row haircut = valuation haircut (leaf) + collateral haircut (channel or counterparty)"
+      ],
+      "eligibility": [
+        {
+          "field": "ILSTACCOUNTNUM",
+          "mustBe": "An HQLA leaf",
+          "ifNot": "Non-HQLA securities are an inflow (principal and interest), not buffer"
+        },
+        {
+          "field": "UNENCUMBERED",
+          "mustBe": "TRUE",
+          "ifNot": "Pledged to a repo or FHLB advance, or posted as margin: stays out until the funding runs off"
+        },
+        {
+          "field": "TREASURYCONTROL",
+          "mustBe": "TRUE",
+          "ifNot": "Left out of the inventory and listed in the run's data checks"
+        },
+        {
+          "field": "SETTLEMENTINDICATOR",
+          "mustBe": "Settled",
+          "ifNot": "Unsettled purchases never count"
+        },
+        {
+          "field": "LONGSHORTINDICATOR",
+          "mustBe": "Long",
+          "ifNot": "Shorts never count"
+        }
+      ],
+      "example": "A Treasury leaf with $1,000M of eligible market value and a 2% haircut counts $1,000M × (1 − 0.02) = $980M toward the buffer. If the walk sells $100M of it in a day through a channel with no collateral haircut, it raises $98M. Repo'd at a venue that adds a further 1%, the same $100M raises $97M.",
+      "terms": [
+        {
+          "term": "Leaf",
+          "meaning": "One line of the bank's liquidity chart of accounts, e.g. SEC_UST_AFS. Every position sits on one leaf and every assumption is keyed by leaf."
+        },
+        {
+          "term": "Valuation haircut",
+          "meaning": "The security's own market haircut, the same whichever way it is monetized."
+        },
+        {
+          "term": "Collateral haircut",
+          "meaning": "An extra haircut charged by a repo venue or counterparty, set per walk row on the Monetization Plan."
+        },
+        {
+          "term": "Inheritance",
+          "meaning": "A scenario that leaves the table blank takes the whole table from Base."
+        }
+      ]
+    },
+    "ilstInput": {
+      "path": [
+        "Assumption Library",
+        "Assumption tables",
+        "Behaviour by Product",
+        "Product group: Securities",
+        "Haircut"
+      ],
+      "screenshot": "assets/img/ilst-assumption-haircut.png",
+      "markers": [
+        {
+          "n": 1,
+          "x": 18.6,
+          "y": 3.9,
+          "label": "Assumption Library › Assumption tables",
+          "text": "Open from the library icon in the left menu."
+        },
+        {
+          "n": 2,
+          "x": 18.7,
+          "y": 21.4,
+          "label": "Behaviour by Product",
+          "text": "The tab for product behaviour. Monetization Plan, next to it, holds the collateral haircut by walk row."
+        },
+        {
+          "n": 3,
+          "x": 9.6,
+          "y": 29.6,
+          "label": "Product group",
+          "text": "Choose Securities."
+        },
+        {
+          "n": 4,
+          "x": 20.2,
+          "y": 29.6,
+          "label": "Scenarios",
+          "text": "Pick which scenario columns to show. All four is easiest for review."
+        },
+        {
+          "n": 5,
+          "x": 12.7,
+          "y": 44.6,
+          "label": "Haircut tab",
+          "text": "The valuation haircut. FHLB collateral haircut, Other inflow and Prepayment speed are the other Securities tables."
+        },
+        {
+          "n": 6,
+          "x": 59.6,
+          "y": 46.6,
+          "label": "Table settings",
+          "text": "Interval, Interpolation, Accumulation, Unit. For the haircut: None (one value), LOW, Per period, %."
+        },
+        {
+          "n": 7,
+          "x": 44,
+          "y": 61.5,
+          "label": "Scenario columns",
+          "text": "The haircut % for each scenario. A blank column inherits the whole table from Base."
+        },
+        {
+          "n": 8,
+          "x": 2.9,
+          "y": 73.5,
+          "label": "Leaf rows",
+          "text": "One row per securities leaf in the bank's chart of accounts."
+        },
+        {
+          "n": 9,
+          "x": 92.4,
+          "y": 10.5,
+          "label": "Version",
+          "text": "Assumption sets are versioned. Check that the run you are testing used this version."
+        }
+      ],
+      "feeds": "Positions from the INVESTMENTS upload (Project › Data): MKTVAL, ILSTACCOUNTNUM and the four eligibility flags."
+    },
+    "ilstResult": {
+      "screens": [
+        {
+          "path": [
+            "Project",
+            "Results",
+            "Monetization"
+          ],
+          "screenshot": null,
+          "columns": [
+            [
+              "Action",
+              "The walk row: leaf × channel, in priority order"
+            ],
+            [
+              "Haircut",
+              "Total haircut for the action: valuation + collateral"
+            ],
+            [
+              "Used",
+              "Market value of securities used"
+            ],
+            [
+              "Cash raised",
+              "Used × (1 − Haircut)"
+            ],
+            [
+              "Status",
+              "Whether the action was needed"
+            ]
+          ]
+        },
+        {
+          "path": [
+            "Project",
+            "Results",
+            "Liquidity walk"
+          ],
+          "screenshot": null,
+          "text": "The Buffer KPI and the first bar of the walk start from buffer holdings after the haircut."
+        }
+      ],
+      "checks": [
+        "Each action's Haircut equals the leaf's haircut for the run's scenario plus that row's collateral haircut.",
+        "Cash raised ÷ Used = 1 − Haircut on every row.",
+        "Change one leaf's haircut in the assumption table, rerun, and only the actions on that leaf move."
+      ]
+    },
+    "snowflake": {
+      "screenshot": "assets/img/snowflake-role-warehouse.png",
+      "markers": [
+        {
+          "n": 1,
+          "x": 29.6,
+          "y": 12.6,
+          "label": "Role",
+          "text": "Pick the ILST role for the environment. Dev: EDP_ILST_ROLE."
+        },
+        {
+          "n": 2,
+          "x": 48.6,
+          "y": 21,
+          "label": "Warehouse",
+          "text": "Choose warehouse. Dev: EDP_APP_ILST_WH."
+        },
+        {
+          "n": 3,
+          "x": 68.4,
+          "y": 12.6,
+          "label": "Database",
+          "text": "The bank's database. Dev (Demo Acme): EDP__DEMOACME__DEV."
+        }
+      ],
+      "workspaceUrl": "https://app.snowflake.com/east-us-2.azure/eha18763/#/workspaces/ws/USER%24/PUBLIC/DEFAULT%24/ILST%20-%20Demo%20Acme.sql",
+      "queryGroup": "Securities › Haircut",
+      "placeholderNote": "Schema and table names are placeholders until confirmed: <ILST_SCHEMA>, <ASSUMPTION_TABLE>, <RESULT_TABLE>, <WALK_PLAN_TABLE>."
+    },
+    "excelInput": [
+      {
+        "title": "Run scenario",
+        "sheet": "Data Input",
+        "range": "C5",
+        "image": "assets/img/xl-run-settings.png",
+        "text": "The scenario the workbook runs. The Applied column of every assumption table follows it."
+      },
+      {
+        "title": "Haircut tables",
+        "sheet": "Monetization Walk",
+        "range": "A32:E51",
+        "image": "assets/img/xl-haircut-tables.png",
+        "rows": [
+          [
+            "32–34",
+            "Valuation haircut (ILST_HAIRCUT): table settings"
+          ],
+          [
+            "35–38",
+            "One row per securities leaf: Base, the scenario's value and Applied (column E)"
+          ],
+          [
+            "39",
+            "Whether Applied comes from the scenario or is inherited from Base"
+          ],
+          [
+            "42–51",
+            "Collateral haircut by walk row (ILST_HAIRCUT_CHANNEL)"
+          ]
+        ]
+      },
+      {
+        "title": "Positions",
+        "sheet": "Data Input",
+        "range": "A14:X23",
+        "image": "assets/img/xl-positions.png",
+        "text": "The haircut reads AccountMnemonic (the leaf), MarketValue, Unencumbered and TreasuryControl. Columns not used by the haircut are hidden in the image."
+      }
+    ],
+    "excelResult": [
+      {
+        "title": "Day-0 buffer",
+        "sheet": "Securities",
+        "range": "A31:F36",
+        "image": "assets/img/xl-buffer.png",
+        "columns": [
+          [
+            "C · Unencumbered MV",
+            "SUMIFS of MarketValue on the leaf, where Unencumbered and TreasuryControl are Yes"
+          ],
+          [
+            "D · Valuation haircut",
+            "Linked to the Applied column (Monetization Walk!E36:E38)"
+          ],
+          [
+            "E · Buffer holdings",
+            "C × (1 − D). E36 adds the leaves and usable cash at the Fed"
+          ]
+        ]
+      },
+      {
+        "title": "Haircut per walk row",
+        "sheet": "Monetization Walk",
+        "range": "A9:L16",
+        "image": "assets/img/xl-walk-plan.png",
+        "columns": [
+          [
+            "I · Haircut: valuation",
+            "The leaf's Applied valuation haircut"
+          ],
+          [
+            "J · Haircut: collateral",
+            "The row's Applied collateral haircut"
+          ],
+          [
+            "K · Haircut: total",
+            "I + J. The daily walk raises Used × (1 − K)"
+          ]
+        ],
+        "note": "Further down the same tab, row 89 totals the haircut losses (market value used less cash raised) by horizon."
+      }
+    ]
+  },
+  "howToTest": [
+    "Note the run's scenario and as-of date in ILST.",
+    "Open the haircut table (step 2) and note each leaf's haircut for that scenario.",
+    "Run query A for eligible market value by leaf (step 4).",
+    "Work out eligible MV × (1 − haircut) per leaf.",
+    "Compare with the run's output: query C, and Results in ILST (step 3).",
+    "For the reference version, follow the same cells in the Excel worked example (steps 5 and 6)."
+  ],
+  "ifNoTie": [
+    "A position counted that shouldn't be: check the four eligibility flags.",
+    "The wrong haircut: check which scenario the run used, and whether that scenario inherits from Base.",
+    "Off by a factor: Excel is in $M, Snowflake in dollars."
+  ]
+}

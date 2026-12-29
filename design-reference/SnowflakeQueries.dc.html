@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/empyrean-explorer/styles.css">
+<title>Snowflake queries</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Inter:wght@500;600&display=swap">
+<style>
+body{margin:0;background:#f0f2f5}
+a{color:#2f6690}a:hover{color:#1a2942}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:12.5px}
+.t th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#4d6377;text-align:left;padding:8px 10px;border-bottom:1px solid #96999f;font-weight:700}
+.t td{padding:8px 10px;border-bottom:1px solid #eaeced;color:#424242;vertical-align:top}
+.sql{margin:0;background:#132a43;color:#e8edf2;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;padding:14px 16px;border-radius:6px;white-space:pre;overflow-x:auto}
+</style>
+</helmet>
+<div style="font-family:'Source Sans 3',sans-serif;color:#1a1a2e;min-height:100vh;background:#f0f2f5">
+<header style="background:#fff;border-bottom:1px solid #e2e5ea;padding:14px 32px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+  <div style="display:flex;flex-direction:column;gap:2px">
+    <div style="font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#8b9dad">ILST Calculation Guide</div>
+    <div style="font-size:18px;font-weight:600;color:#1a2942">Snowflake queries</div>
+  </div>
+  <span style="font-size:12px;color:#4d6377;background:#f7f8fa;border:1px solid #e2e5ea;border-radius:10px;padding:4px 10px">All calculations</span>
+</header>
+<div style="display:flex;flex-wrap:wrap;gap:24px;padding:24px 32px;max-width:1440px;box-sizing:border-box;margin:0 auto">
+  <div style="flex:1 1 240px;max-width:272px;min-width:0">
+    <dc-import name="GuideNav" current="queries" hint-size="100%,1300px"></dc-import>
+  </div>
+  <div style="flex:999 1 640px;min-width:0;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+    <main style="flex:999 1 640px;min-width:0;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);display:flex;flex-direction:column;overflow:hidden">
+      <div style="padding:20px 24px 16px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #e2e5ea">
+        <div style="display:flex;flex-direction:column;gap:6px;max-width:760px">
+          <div style="font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#8b9dad">Snowflake</div>
+          <h1 style="margin:0;font-size:22px;font-weight:700;color:#1a2942">Snowflake queries</h1>
+          <p style="margin:0;font-size:13.5px;line-height:1.5;color:#4d6377">Every query in the guide, for any environment and any bank's data. Search, click a query to open it, then copy it into a Snowflake worksheet. Set the five values at the top of each query first: role, warehouse, database, as-of date and scenario.</p>
+        </div>
+        <a href="https://app.snowflake.com/east-us-2.azure/eha18763/#/workspaces/ws/USER%24/PUBLIC/DEFAULT%24/ILST%20-%20Demo%20Acme.sql" style="display:inline-flex;align-items:center;min-height:40px;padding:0 16px;background:#1a2942;color:#fff;border-radius:4px;text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.3px">OPEN IN SNOWFLAKE ↗</a>
+      </div>
+      <div style="padding:20px 24px 24px;display:flex;flex-direction:column;gap:16px">
+        <dc-import name="QueryLibrary" scope="all" show-search="{{true}}" hint-size="100%,1200px"></dc-import>
+        <div style="background:#fef3c7;color:#92400e;border-radius:6px;padding:10px 12px;font-size:12.5px;line-height:1.5">Schema and table names are placeholders until confirmed: &lt;ILST_SCHEMA&gt;, &lt;ASSUMPTION_TABLE&gt;, &lt;RESULT_TABLE&gt;, &lt;WALK_PLAN_TABLE&gt;. Run Setup › Find the ILST tables first.</div>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { copied: '' }; }
+  renderVals() {
+
+    return {};
+  }
+}
+</script>
+</body>
+</html>

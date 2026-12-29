@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/empyrean-explorer/styles.css">
+<title>Step tabs</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Inter:wght@500;600&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:100%;font-family:'Source Sans 3',sans-serif">
+  <nav aria-label="Steps" style="display:flex;flex-wrap:wrap;gap:20px;padding:0 24px;border-bottom:1px solid #e2e5ea;background:#f7f8fa">
+    <sc-for list="{{steps}}" as="st" hint-placeholder-count="6">
+      <a href="{{st.href}}" style="{{st.style}}"><span style="{{st.num}}">{{st.n}}</span>{{st.label}}</a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"int","default":1,"min":1,"max":6},"$preview":{"width":1000,"height":48}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = Number(this.props.active ?? 1);
+    const P = [['What it is','Main.dc.html'],['Input in ILST','Step2Input.dc.html'],['Result in ILST','Step3Result.dc.html'],['Snowflake','Step4Snowflake.dc.html'],['Excel inputs','Step5ExcelInputs.dc.html'],['Excel results','Step6ExcelResults.dc.html']];
+    return { steps: P.map((p, i) => ({ n: i + 1, label: p[0], href: p[1],
+      style: 'display:flex;align-items:center;gap:8px;min-height:46px;text-decoration:none;font:600 12.5px Inter,sans-serif;margin-bottom:-1px;' + (a === i + 1 ? 'color:#1a2942;border-bottom:2px solid #1a2942' : 'color:#6b7280;border-bottom:2px solid transparent'),
+      num: 'display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:10px;font-size:11px;' + (a === i + 1 ? 'background:#1a2942;color:#fff' : 'background:#e2e5ea;color:#4d6377') })) };
+  }
+}
+</script>
+</body>
+</html>
