@@ -548,7 +548,16 @@
           "label": "Starting point",
           "title": "Starting point: the account's positions",
           "text": "Run P1 for the account. It lists each position on the leaf with its starting balance and the two flags the buffer reads. Demo Acme has two: SEC002, 800,000,000, unencumbered and under treasury control; and SEC006, 100,000,000, pledged under ISDA001, so encumbered. Only the unencumbered 800,000,000 is inventory for the buffer and the walk.",
-          "set": "leaf = 'SEC_AGY_MBS' in P1",
+          "set": {
+            "where": "At the top of P1, replace the value on the matching line.",
+            "values": [
+              {
+                "name": "leaf",
+                "value": "'SEC_AGY_MBS'",
+                "note": "The agency MBS account (account 12200). Keep the quotes; NULL = every leaf."
+              }
+            ]
+          },
           "queries": [
             "hc-p-positions"
           ]
@@ -557,7 +566,26 @@
           "label": "Assumptions applied",
           "title": "Assumptions applied to this account",
           "text": "Run A1 for the valuation haircut and A4 for the account's monetization plan rows, each with the scenario and version named. Both show version_name and scenario_name first, so you can see which setup the values come from.",
-          "set": "leaf = 'SEC_AGY_MBS', scenario_name = 'Idiosyncratic', version_name = 'Version 3' in A1 and A4",
+          "set": {
+            "where": "At the top of A1 and of A4, replace the value on each matching line.",
+            "values": [
+              {
+                "name": "leaf",
+                "value": "'SEC_AGY_MBS'",
+                "note": "The agency MBS account (account 12200). NULL = every leaf."
+              },
+              {
+                "name": "scenario_name",
+                "value": "'Idiosyncratic'",
+                "note": "The run's scenario, as ILST names it: Base, Market-wide, Idiosyncratic or Combined. NULL = all."
+              },
+              {
+                "name": "version_name",
+                "value": "'Version 3'",
+                "note": "The setup version, as ILST's version picker names it. NULL = all."
+              }
+            ]
+          },
           "table": {
             "columns": [
               "Assumption",

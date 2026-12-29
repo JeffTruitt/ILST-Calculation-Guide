@@ -295,6 +295,24 @@
     });
   }
   $body.addEventListener('click', function (e) {
+    var v = e.target.closest('[data-copy-value]');
+    if (v) {
+      copyText(v.getAttribute('data-copy-value')).then(function () {
+        v.classList.add('done');
+        v.lastChild.textContent = 'Copied';
+        clearTimeout(v._t);
+        v._t = setTimeout(function () { v.classList.remove('done'); v.lastChild.textContent = v.getAttribute('data-label'); }, 2500);
+      }).catch(function () { alertless('Copy failed. Select the value and copy it instead.'); });
+      return;
+    }
+    var pv = e.target.closest('.param-value');
+    if (pv && window.getSelection) {
+      var r = document.createRange();
+      r.selectNodeContents(pv);
+      var sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(r);
+      return;
+    }
     var c = e.target.closest('[data-copy]');
     if (c) {
       var q = state.queries.queries.concat(tableItems()).filter(function (x) { return x.id === c.getAttribute('data-copy'); })[0];
@@ -423,7 +441,7 @@
       var parts = t.parts.map(function (p, i) {
         var out = h2((i + 1) + ' · ' + p.title);
         if (p.text) out += '<p class="p">' + esc(p.text) + '</p>';
-        if (p.set) out += '<div class="formula"><div><b>Set in params</b> = ' + esc(p.set) + '</div></div>';
+        if (p.set) out += paramsBox(p.set);
         if (p.table) out += rulesTable(p.table.columns, p.table.rows, p.table.widths);
         if (p.after) out += '<p class="p">' + esc(p.after) + '</p>';
         if (p.queries) out += queryList({ scope: 'all', search: false, ids: p.queries });
@@ -434,6 +452,28 @@
         parts + notes;
     }
   };
+  // set: { where, values: [{ name, value (the SQL literal, quotes included), note }] }
+  function paramsBox(set) {
+    var vals = set.values || [];
+    // the same layout as the params CTE: value padded to 16, then "AS name,"
+    var all = vals.map(function (v) {
+      var lit = String(v.value);
+      return lit + (lit.length < 16 ? new Array(17 - lit.length).join(' ') : '') + ' AS ' + v.name + ',';
+    }).join('\n');
+    var copyBtn = function (text, label, aria) {
+      return '<button type="button" class="copy-btn" data-copy-value="' + esc(text) + '" data-label="' + esc(label) + '" aria-label="' + esc(aria) + '">' + icon('copy') + esc(label) + '</button>';
+    };
+    var rows = vals.map(function (v) {
+      return '<li class="param"><span class="param-name">' + esc(v.name) + '</span>' +
+        '<code class="param-value" title="Click to select">' + esc(v.value) + '</code>' +
+        copyBtn(v.value, 'Copy', 'Copy ' + v.name + ' value ' + v.value) +
+        (v.note ? '<span class="param-note">' + esc(v.note) + '</span>' : '') + '</li>';
+    }).join('');
+    return '<div class="params"><div class="params-head"><div class="params-title"><b>' + esc(set.title || 'Set in params') + '</b>' +
+      (set.where ? '<span class="params-where">' + esc(set.where) + '</span>' : '') + '</div>' +
+      (vals.length > 1 ? copyBtn(all, 'Copy all', 'Copy all values as params lines') : '') + '</div>' +
+      '<ul class="params-list">' + rows + '</ul></div>';
+  }
   function sourcesBlock(c) {
     if (!c.sources) return '';
     return '<div class="sources"><div class="eyebrow">Sources' + (c.sourcesNote ? ' · ' + esc(c.sourcesNote) : '') + '</div><ul>' +
