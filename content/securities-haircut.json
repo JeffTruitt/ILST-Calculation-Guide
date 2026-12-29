@@ -12,7 +12,12 @@
         {
           "label": "Start",
           "title": "Securities positions",
-          "detail": "INVESTMENTS upload"
+          "detail": "INVESTMENTS upload: account number and market value"
+        },
+        {
+          "label": "Map",
+          "title": "Account → leaf",
+          "detail": "Chart of accounts: mnemonic, product group, HQLA level"
         },
         {
           "label": "Filter",
@@ -30,6 +35,61 @@
           "detail": "Day-0 buffer; monetization walk"
         }
       ],
+      "trace": {
+        "title": "From position to haircut: where each link is set",
+        "text": "A security reaches the haircut through its account number. Follow the links in order: each row says what decides it and where to see it in ILST, in Snowflake and in the Excel worked example.",
+        "columns": [
+          "Link",
+          "What decides it",
+          "ILST",
+          "Snowflake",
+          "Excel"
+        ],
+        "widths": [
+          "14%",
+          "28%",
+          "19%",
+          "22%",
+          "17%"
+        ],
+        "rows": [
+          [
+            "1 · Position → account number",
+            "The bank puts one leaf's account number (AccountNum) on every position before it shares the data; ILST doesn't assign it. A parent's or unknown code is excluded from the run with a warning: there is no catch-all leaf.",
+            "Project › Data: the INVESTMENTS upload",
+            "ILST_ACCOUNT_NUM on each row of the investment position view (query P1)",
+            "Data Input column B, in the positions table (A14:AC45)"
+          ],
+          [
+            "2 · Account number → leaf",
+            "ILST's chart of accounts maps each account number to its AccountMnemonic: the leaf. A leaf is an account with no accounts below it, and every assumption table is keyed by it.",
+            "Assumption Library › Chart of accounts › Accounts: the Acc # and Mnemonic columns. Pick the setup version the project uses",
+            "REF_SACCOUNTSETUP (ACCOUNTNUM, MNEMONIC, TITLE, PARENTACCOUNTNUM) for the project's SETUP_VERSION_ID; VW_SETUP_LEAF lists the leaves",
+            "Data Input A74:I101. Column C of the positions looks each account up there"
+          ],
+          [
+            "3 · Leaf → product group",
+            "Set on an account and inherited by every account below it unless overridden. It decides which assumption tables a leaf can be in: the valuation haircut is allowed for Securities and Contingent capacity leaves.",
+            "Chart of accounts › Product Group column: Securities for the four 12xxx leaves",
+            "PRODUCTGROUPID: 2 = Securities, 9 = Contingent capacity (only ILST shows the names). VW_SETUP_LEAF.PRODUCT_GROUP is after inheritance; REF_ASSUMPTION_PRODUCT_GROUP lists the tables each group allows",
+            "Data Input columns D (L1) and F (Product tab): Securities"
+          ],
+          [
+            "4 · Leaf → buffer eligibility",
+            "HQLA level and buffer eligibility belong to the leaf; each position must also pass the flags in the next row. In Demo Acme the HQLA level is the leaf's parent account: Level 1, Level 2A and Level 2B under HQLA, Corporate under Non-HQLA.",
+            "The parent accounts in the Chart of accounts tree. Its Attributes tab, where leaf attributes will go, says Coming soon",
+            "No column holds a buffer flag. Read the parent in REF_SACCOUNTSETUP; RES_BUFFER rows with KIND = SECURITY are the leaves the run counted (query R1)",
+            "Data Input column I, In the buffer?: Yes for the three HQLA leaves, No for SEC_CORP_BBB"
+          ],
+          [
+            "5 · Position → starting balance",
+            "The market value at the as-of date, before any haircut. Only positions that are unencumbered, under treasury control, settled and long count toward the buffer.",
+            "Project › Data: the INVESTMENTS upload",
+            "MKT_VAL in the gold view (query P1); the run keeps its copy in RUN_POSITION.MARKET_VALUE",
+            "Data Input column H (MarketValue), with Unencumbered (S) and TreasuryControl (X)"
+          ]
+        ]
+      },
       "formula": [
         "Buffer holdings (leaf) = eligible market value × (1 − valuation haircut[scenario, leaf])",
         "Buffer holdings, day 0 = Σ securities leaves + usable cash at the Fed",
@@ -39,7 +99,7 @@
       "eligibility": [
         {
           "field": "ILSTACCOUNTNUM / COLLATERALCLASS",
-          "mustBe": "A buffer-eligible leaf",
+          "mustBe": "The account number of a buffer-eligible leaf",
           "ifNot": "Eligibility is HQLA under Reg WW § 249.20, from the position's collateral class (IG munis are Level 2B), or an asset the bank has demonstrated to the Board. Non-HQLA securities give principal and interest inflows instead, after an inflow haircut"
         },
         {
@@ -70,6 +130,22 @@
           "meaning": "One line of the bank's liquidity chart of accounts, keyed by its AccountMnemonic, e.g. SEC_UST_AFS. Every position sits on one leaf and every assumption is keyed by leaf. Split a leaf only when its positions need different assumptions (e.g. Treasuries AFS vs HTM)."
         },
         {
+          "term": "Account number (AccountNum)",
+          "meaning": "The liquidity account code on each position, e.g. 12100. The bank assigns it before sharing the data, and at MVP it is the only thing that puts a position on a leaf. ILST_ACCOUNT_NUM in Snowflake."
+        },
+        {
+          "term": "Chart of accounts",
+          "meaning": "ILST's tree of accounts (Assumption Library › Chart of accounts). Every account has a number; leaves also key the assumption tables, and parents roll results up. It is versioned, and each project uses one setup version."
+        },
+        {
+          "term": "Product group",
+          "meaning": "A fixed attribute on every account (12 groups, e.g. Securities, Contingent capacity), inherited down the tree. It decides which assumption tables a leaf can be in and the order every screen sorts by."
+        },
+        {
+          "term": "Starting balance",
+          "meaning": "A position's market value at the as-of date (MarketValue; MKT_VAL in Snowflake), before any haircut. The day-0 buffer starts from the eligible part of it."
+        },
+        {
           "term": "Valuation haircut",
           "meaning": "The security's own market haircut (table ILST_HAIRCUT, by leaf), the same whichever way it is monetized. The only haircut the day-0 buffer uses."
         },
@@ -91,6 +167,8 @@
         }
       ],
       "rules": [
+        "Every position's account number must be a leaf's code. A parent's or unknown code is excluded from the run with a warning; the bank fixes its data and resubmits.",
+        "A security whose CollateralClass doesn't match its leaf's HQLA level gets a warning; the position stays on its leaf.",
         "One value per leaf per scenario at MVP: the haircut doesn't change over the horizon.",
         "Total haircut is capped at 100%; a 100% row raises nothing.",
         "Contingent-capacity rows (FHLB capacity, discount window) use 0%: reported capacity is already after the lender's haircut. Stress on FHLB collateral is a separate table, ILST_FHLB_HAIRCUT.",
@@ -191,7 +269,7 @@
           "text": "Assumption sets are versioned. Check that the run you are testing used this version."
         }
       ],
-      "feeds": "Positions from the INVESTMENTS upload (Project › Data): MKTVAL, ILSTACCOUNTNUM and the four eligibility flags."
+      "feeds": "Positions from the INVESTMENTS upload (Project › Data): MKTVAL, ILSTACCOUNTNUM and the four eligibility flags. ILSTACCOUNTNUM places each position on a leaf through Assumption Library › Chart of accounts, and the leaf's product group decides whether the leaf can have a row in this table: Securities and Contingent capacity leaves can (Demo Acme keys CAP_FHLB and CAP_DW at 0%)."
     },
     "ilstResult": {
       "screens": [
@@ -308,7 +386,8 @@
         }
       ],
       "workspaceUrl": "https://app.snowflake.com/east-us-2.azure/eha18763/#/workspaces/ws/USER%24/PUBLIC/DEFAULT%24/ILST%20-%20Demo%20Acme.sql",
-      "queryGroup": "Securities › Haircut"
+      "queryGroup": "Securities › Haircut",
+      "queriesIntro": "Click a query to see its SQL, or use Copy to grab it straight away. Every query runs as copied against Demo Acme dev (project 401, Idiosyncratic). The params block at the top holds what you can change: the project number and scenario, and four filters, product_group (e.g. 'Securities'), leaf (e.g. 'SEC_AGY_MBS'), account_num (e.g. 12200) and sec_id (e.g. 'SEC002'). A filter left NULL means all; a query lists only the filters that fit its rows. For another environment, also change the role, warehouse and database."
     },
     "excelInput": [
       {
@@ -317,6 +396,80 @@
         "range": "C5",
         "image": "assets/img/xl-run-settings.png",
         "text": "The scenario the workbook runs. The Applied column of every assumption table follows it."
+      },
+      {
+        "title": "Chart of accounts",
+        "sheet": "Data Input",
+        "range": "A74:I101",
+        "image": "assets/img/xl-chart-of-accounts.png",
+        "columns": [
+          [
+            "A · AccountNum",
+            "The account number positions carry"
+          ],
+          [
+            "B · AccountMnemonic (leaf)",
+            "The leaf. Every assumption table is keyed by it"
+          ],
+          [
+            "C · Name",
+            "Display name"
+          ],
+          [
+            "D, E · L1, L2",
+            "The levels above the leaf. L1 Securities, then L2 HQLA or Non-HQLA, place the four 12xxx accounts"
+          ],
+          [
+            "F · Product tab",
+            "The workbook tab that works the leaf: its product group, Securities"
+          ],
+          [
+            "I · In the buffer?",
+            "Yes for the three HQLA leaves, No for the BBB corporate bond. A label only: the buffer formulas name the leaves (Securities!A32:C34) and don't read it"
+          ]
+        ],
+        "text": "The image shows the header and the cash and securities rows (75–80); the chart runs to row 101. In ILST the same list is Assumption Library › Chart of accounts, where the product group is a column. How ILST Works, section 5 (rows 89–90), explains the chart and its leaf attributes."
+      },
+      {
+        "title": "Positions and their accounts",
+        "sheet": "Data Input",
+        "range": "A14:X22",
+        "image": "assets/img/xl-positions.png",
+        "columns": [
+          [
+            "A · SecID",
+            "One row per position. Rows 16–22 are the seven securities"
+          ],
+          [
+            "B · AccountNum",
+            "Set by the bank: the only link to the chart"
+          ],
+          [
+            "C · AccountMnemonic",
+            "Looked up from the chart: =IFERROR(INDEX($B$76:$B$101, MATCH(B15, $A$76:$A$101, 0)), \"UNMAPPED\"). An account not in the chart shows UNMAPPED"
+          ],
+          [
+            "H · MarketValue",
+            "The starting balance, $M"
+          ],
+          [
+            "Q · CollateralClass",
+            "The HQLA class the bank reports. It should agree with the leaf's level"
+          ],
+          [
+            "S · Unencumbered",
+            "No for SEC006 (margin to ISDA001) and for SEC007 and SEC008 (securing REPO001 and REPO002): out of the buffer"
+          ],
+          [
+            "W · PledgedToFundingID",
+            "What an encumbered security secures"
+          ],
+          [
+            "X · TreasuryControl",
+            "Must be Yes to count"
+          ]
+        ],
+        "text": "Columns the haircut doesn't use are hidden in the image. Securities!A22:I29 repeats the seven rows for display; each cell links to a fixed Data Input row, so it doesn't filter. The buffer (Securities!A31:F36, step 6) adds MarketValue by leaf where Unencumbered and TreasuryControl are Yes: Treasuries $1,000M of $1,306M, agency MBS $800M of $900M, munis $200M. The BBB bond (SEC005, $20M) sits on a non-HQLA leaf, so it is an inflow, not buffer (Securities A3 and A7–A16)."
       },
       {
         "title": "Haircut tables",
@@ -341,13 +494,6 @@
             "Collateral haircut by walk row (ILST_HAIRCUT_CHANNEL)"
           ]
         ]
-      },
-      {
-        "title": "Positions",
-        "sheet": "Data Input",
-        "range": "A14:X23",
-        "image": "assets/img/xl-positions.png",
-        "text": "The haircut reads AccountMnemonic (the leaf), MarketValue, Unencumbered and TreasuryControl. Columns not used by the haircut are hidden in the image."
       }
     ],
     "excelResult": [
@@ -397,13 +543,13 @@
   "howToTest": [
     "Note the project number (in the project's URL) and the run's scenario in ILST.",
     "Open the haircut table (step 2) and note each leaf's haircut for that scenario; query A1 shows the same values in Snowflake.",
-    "Run query P3 for eligible market value by leaf (step 4).",
+    "Run query P1 (step 4) for each position's leaf, account and starting balance. Add up the market value by leaf for the positions that are unencumbered and under treasury control. Set leaf or account_num at the top to look at one leaf.",
     "Work out eligible MV × (1 − haircut) per leaf.",
     "Compare with the run's output: query R1, and Results in ILST (step 3).",
     "For the reference version, follow the same cells in the Excel worked example (steps 5 and 6)."
   ],
   "ifNoTie": [
-    "A position counted that shouldn't be: check the eligibility flags and that its leaf is buffer-eligible.",
+    "A position counted that shouldn't be: check its account number and leaf in P1, its eligibility flags, and that its leaf is buffer-eligible.",
     "The wrong haircut: check which scenario the run used, and whether that scenario inherits the table from Base.",
     "Buffer higher than expected: securities pledged to repos are encumbered on day 0 and shouldn't be in it.",
     "Walk cash lower than the buffer suggests: the walk adds collateral haircuts and is limited by capacity and lines.",
@@ -416,15 +562,31 @@
     },
     {
       "doc": "06-assumptions/mvp-assumption-catalog.md",
-      "where": "§ 2.1 tables and inheritance, M3, § 4.2 Securities"
+      "where": "§ 2.1 tables and inheritance, § 2.2 chart of accounts and leaf attributes, M3, M5 account-code checks, § 4.2 Securities"
+    },
+    {
+      "doc": "06-assumptions/segments-and-liquidity-chart-of-accounts.md",
+      "where": "§ 2 the bank maps a liquidity account code; ILST holds the chart"
+    },
+    {
+      "doc": "04-data-architecture/ilst-product-groupings.md",
+      "where": "Product group on the chart of accounts; the fixed list of 12"
+    },
+    {
+      "doc": "04-data-architecture/ilst-field-contract.md",
+      "where": "AccountNum, MarketValue, Unencumbered, TreasuryControl"
+    },
+    {
+      "doc": "04-data-architecture/ilst-field-guide.md",
+      "where": "The segment from the account code; LongShortIndicator, SettlementIndicator"
     },
     {
       "doc": "05-application-architecture/results-and-reporting.md",
       "where": "Result set: RES_SUMMARY, RES_BUFFER, RES_WALK_DAILY"
     },
     {
-      "doc": "04-data-architecture/ilst-field-guide.md",
-      "where": "LongShortIndicator, SettlementIndicator"
+      "doc": "06-assumptions/examples/ilst-mvp-worked-example.xlsx",
+      "where": "Data Input chart of accounts and positions; How ILST Works § 5"
     },
     {
       "doc": "ILST-Snowflake-Databases.md",

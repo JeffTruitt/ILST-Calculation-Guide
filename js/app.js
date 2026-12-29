@@ -295,6 +295,7 @@
   };
 
   /* ---------- step bodies ---------- */
+  var QUERIES_INTRO = 'Every query runs as copied against Demo Acme dev (project 401, Idiosyncratic). For another environment or project, change the role, warehouse, database and the values in the params block at the top.';
   var XL_CAPTION = 'Screenshot from the Excel worked example (Demo Acme, Idiosyncratic). Your own values will differ.';
 
   var bodies = {
@@ -307,6 +308,8 @@
       }).join('');
       return '<section class="plain">' + h2('In plain language') + '<p>' + esc(w.plainLanguage) + '</p></section>' +
         h2('How it flows') + '<div class="flow">' + flow + '</div>' +
+        (w.trace ? h2(w.trace.title) + (w.trace.text ? '<p class="p">' + esc(w.trace.text) + '</p>' : '') +
+          rulesTable(w.trace.columns, w.trace.rows, w.trace.widths) : '') +
         h2('The formula') + '<div class="formula">' + w.formula.map(formulaLine).join('') + '</div>' +
         h2('Which positions count as eligible') +
         rulesTable(['INVESTMENTS field', 'Must be', 'If not'], w.eligibility.map(function (r) { return [r.field, r.mustBe, r.ifNot]; }), ['28%', '22%', '50%']) +
@@ -344,7 +347,7 @@
         shot(s.screenshot, 'Snowflake worksheet header with the role, warehouse and database pickers', s.markers, 'Screenshot from Snowflake, dev environment.') +
         markerLegend(s.markers) +
         h2('Helpful queries') +
-        '<p class="p">Click a query to see its SQL, or use Copy to grab it straight away. Every query runs as copied against Demo Acme dev (project 401, Idiosyncratic). For another environment or project, change the role, warehouse, database, project number and scenario at the top. <a href="#queries">See all Snowflake queries</a>.</p>' +
+        '<p class="p">' + esc(s.queriesIntro || QUERIES_INTRO) + ' <a href="#queries">See all Snowflake queries</a>.</p>' +
         queryList({ scope: s.queryGroup, search: false }) +
         (s.placeholderNote ? '<div class="notice">' + esc(s.placeholderNote) + ' Run the <b>Setup</b> queries first to confirm the names.</div>' : '');
     },
@@ -408,7 +411,7 @@
       '<main class="main" id="main">' +
         '<div class="main-head"><div class="page-head-row"><div style="display:flex;flex-direction:column;gap:6px;flex:1 1 360px">' +
           '<div class="eyebrow">Snowflake</div><h1>Snowflake queries</h1>' +
-          '<p>All ' + n + ' queries in the guide, for any environment and any bank\'s data. Search, open a query to see its SQL, then copy it into a Snowflake worksheet. Each runs as copied against Demo Acme dev (project 401, Idiosyncratic); for another environment or project, change the role, warehouse, database, project number and scenario at the top.</p></div>' +
+          '<p>All ' + n + ' queries in the guide, for any environment and any bank\'s data. Search, open a query to see its SQL, then copy it into a Snowflake worksheet. ' + esc(state.queries.intro || QUERIES_INTRO) + '</p></div>' +
           '<a class="btn btn-primary" href="' + esc(workspaceUrl()) + '" target="_blank" rel="noopener">OPEN IN SNOWFLAKE ↗</a></div></div>' +
         '<div class="main-body">' + queryList({ scope: 'all', search: true }) +
           ((state.queries.placeholders || []).length ? '<div class="notice">Schema and table names are placeholders until confirmed: ' +
