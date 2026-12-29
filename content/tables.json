@@ -234,7 +234,7 @@
           "kind": "Table",
           "row": "One row per leaf, per scenario and run: the day-0 buffer.",
           "columns": "BATCH_ID, PROJECT_ID, SCENARIO, LEAF, KIND (SECURITY or CASH), INVENTORY, HAIRCUT (the valuation haircut rate), BUFFER_VALUE",
-          "use": "R1 Excel Output Compare lays it out like the Excel buffer table (Securities!A31:F36), R3 shows the account's raw row, S5 sets it beside the positions that pass the four flags and S6 totals the securities rows per scenario. It has no date column, so filter by the run.",
+          "use": "R1 Excel Output Compare lays it out like the Excel buffer table (Securities!A31:F36), R3 shows the account's raw row and S5 sets it beside the positions that pass the four flags. It has no date column, so filter by the run.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_BUFFER LIMIT 100;"
         },
         {
@@ -261,7 +261,7 @@
           "kind": "Table",
           "row": "One row per scenario and run: the headline metrics.",
           "columns": "BATCH_ID, PROJECT_ID, SCENARIO, RESOURCES_30, NET_OUTFLOWS_30, RATIO_30, SURPLUS_30, SURVIVAL_DAY, RATIO_365, BUFFER, BUFFER_SURPLUS, BUFFER_PASSED, HAIRCUT_LOSSES_30",
-          "use": "The check figure for the account trace: with leaf NULL and day_to 30, MODE_A_USED − MODE_A_CASH on R2's securities rows at day 30 adds up to HAIRCUT_LOSSES_30. BUFFER_SURPLUS is the buffer less the 30-day net outflows. S6 shows one row per scenario.",
+          "use": "The check figure for the account trace: with leaf NULL and day_to 30, MODE_A_USED − MODE_A_CASH on R2's securities rows at day 30 adds up to HAIRCUT_LOSSES_30. BUFFER_SURPLUS is the buffer less the 30-day net outflows.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_SUMMARY LIMIT 100;"
         },
         {
@@ -270,7 +270,7 @@
           "kind": "Table",
           "row": "One row per buffer leaf, per day (all 365), scenario and run: the walk's running totals for the leaf.",
           "columns": "BATCH_ID, JOB_ID, PROJECT_ID, SCENARIO, LEAF, KIND (SECURITY or CASH), DAY, INVENTORY, MODE_A_USED, MODE_A_CASH, MODE_B_USED, MODE_B_CASH, INVENTORY_LEFT",
-          "use": "The leaf-level view of the walk: how much of the leaf's inventory its walk rows have used to date and the cash raised (both cumulative), and what is left. S6 adds up the securities leaves on day 30.",
+          "use": "The leaf-level view of the walk: how much of the leaf's inventory its walk rows have used to date and the cash raised (both cumulative), and what is left. No query in the guide reads it; the Securities page's Capacity tab cites it as evidence.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_SOURCE LIMIT 100;"
         },
         {

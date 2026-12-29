@@ -4,7 +4,7 @@ A static guide that explains each ILST calculation and shows where to find and t
 
 It is a guide, not a comparison tool. It stores no bank's results and needs no backend. The SQL is parameterised, so anyone can see their own results in Snowflake for any environment.
 
-Two pages so far: **Securities**, organised by account (tab Positions, then one tab per input assumption that changes securities results: Haircut: valuation, Collateral haircut, Monetization plan, Capacity, Repo line left, Buffer eligibility, Scenario), and the assumption guide **Securities › Haircut: valuation**. The navigation lists only pages that exist.
+Two pages so far: **Securities**, organised by account (tab Positions, then one tab per input assumption that changes securities results: Haircut: valuation, Collateral haircut, Monetization plan, Capacity, Repo line left, Buffer eligibility), and the assumption guide **Securities › Haircut: valuation**. The navigation lists only pages that exist.
 
 ## Run it locally
 
@@ -22,7 +22,7 @@ Then open http://localhost:8000.
 |---|---|
 | `index.html`, `css/guide.css`, `js/app.js` | The whole app. Plain HTML, CSS and JS, no build step. |
 | `content/assumption-tables.json` | The left navigation: `pages` (pages organised by account, under `pagesLabel`) and the assumption tables that have a guide, by instrument type, with the filter. |
-| `content/queries.json` | The Snowflake query library (21 queries). Queries are lettered A, B, C… within their group; a group whose queries set `category` shows them under P · Positions, A · Assumptions and R · Results (from `categories`), labelled P1, A1, R1…; a query with its own `label` (S1 to S6) uses that. |
+| `content/queries.json` | The Snowflake query library (20 queries). Queries are lettered A, B, C… within their group; a group whose queries set `category` shows them under P · Positions, A · Assumptions and R · Results (from `categories`), labelled P1, A1, R1…; a query with its own `label` (S1 to S5) uses that. |
 | `content/securities.json` | The Securities page: a list of `tabs`, every tab with the same four typed `parts` (see below). Adding a tab is a JSON edit only. |
 | `content/tables.json` | The **Tables used** section at the bottom of the Snowflake queries page and each Snowflake step: every table and view the queries read, grouped, with what one row is, its key columns, how the guide uses it, and a copyable `SELECT * … LIMIT 100` query. |
 | `content/securities-haircut.json` | The six steps for Securities › Haircut: valuation, plus step 7, Trace one account (`steps.trace`). |
@@ -60,5 +60,4 @@ Screenshot markers use `x` and `y` as percentages of the image's width and heigh
 ## Open items
 
 - **Step 3 screenshots:** Results › Monetization and Results › Liquidity walk are not in the ILST dev build yet (checked 29 Dec 2026).
-- **Securities tab screenshots:** Positions, Collateral haircut, Monetization plan, Capacity, Repo line left and Buffer eligibility show "Screenshot pending" (the browser connection for capturing ILST wasn't available on 29 Dec 2026). Save each to `assets/img/` and replace the tab's `pending` with `shots`.
 - **Missing table codes:** Cash › Other inflow, Securities › FHLB collateral haircut, Securities › Prepayment speed.

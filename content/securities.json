@@ -63,19 +63,23 @@
     {
      "type": "ilst",
      "path": [
-      "Assumption Library",
-      "Chart of accounts",
-      "Accounts"
+      "Project",
+      "Step 1 - Data",
+      "By chart"
      ],
-     "text": "In the setup version the project uses, the Product Group column says Securities for the four 12xxx leaves. A product group is set on an account, and the accounts under it inherit it unless it is changed on them. The positions themselves come from the bank's position file for the project's as-of date (Project › Step 2).",
-     "pending": {
-      "path": [
-       "Assumption Library",
-       "Chart of accounts",
-       "Accounts"
-      ],
-      "text": "Not captured from ILST dev yet. The path above is where it is."
-     }
+     "text": "The positions come from the bank's position file for the project's as-of date. On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree, with the number of records and their market value ($M) on each account; choose a leaf to see its records, balance and liquidity attributes. Which leaves hold securities is set in Assumption Library › Chart of accounts › Accounts: in the setup version the project uses, the Product Group column says Securities for the four 12xxx leaves and the accounts above them. A product group is set on an account, and the accounts under it inherit it unless it is changed on them.",
+     "shots": [
+      {
+       "src": "assets/img/ilst-sec-positions.png",
+       "alt": "ILST project Step 1 - Data, By chart: the segment tree with Securities expanded to its four leaves, records and market value per account, and the Treasuries, AFS leaf selected with 3 records and a 1,306.0M balance",
+       "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 1 - Data › By chart, Treasuries, AFS selected. The values shown are one project; yours will differ."
+      },
+      {
+       "src": "assets/img/ilst-sec-positions-accounts.png",
+       "alt": "ILST Chart of accounts, Accounts tab, filtered to the Securities accounts: title, account number, mnemonic, Product Group (Securities on every row) and parent account",
+       "caption": "Screenshot from ILST: Assumption Library › Chart of accounts › Accounts, Version 3, showing only the Securities rows."
+      }
+     ]
     },
     {
      "type": "excel",
@@ -203,7 +207,7 @@
       "Product group: Securities",
       "Haircut"
      ],
-     "text": "One row per Securities leaf and one column per scenario. Check the version picker at the top right: assumption sets are versioned, and a run uses the version the project points to. The run's results show the buffer per scenario on the results Overview (see the Scenario tab).",
+     "text": "One row per Securities leaf and one column per scenario. Check the version picker at the top right: assumption sets are versioned, and a run uses the version the project points to. The run's results show the buffer per scenario on the results Overview.",
      "shots": [
       {
        "src": "assets/img/ilst-assumption-haircut.png",
@@ -336,17 +340,17 @@
      "path": [
       "Assumption Library",
       "Assumption tables",
-      "Monetization Plan"
+      "Monetization Plan",
+      "Haircut: collateral"
      ],
-     "text": "The Monetization Plan tab sits next to Behaviour by Product. Each plan row shows its collateral haircut beside the leaf's valuation haircut and their total, per scenario.",
-     "pending": {
-      "path": [
-       "Assumption Library",
-       "Assumption tables",
-       "Monetization Plan"
-      ],
-      "text": "Not captured from ILST dev yet. The path above is where it is."
-     }
+     "text": "The Monetization Plan tab sits next to Behaviour by Product. Pick the scenario, then the Haircut: collateral tab: one value per security walk row. The Walk rows tab shows each row's total haircut as valuation + collateral, such as 5% + 2% = 7% for the BNY Mellon repo in Idiosyncratic.",
+     "shots": [
+      {
+       "src": "assets/img/ilst-sec-collateral-haircut.png",
+       "alt": "ILST Monetization Plan, Haircut: collateral tab, Idiosyncratic: one collateral haircut per walk row, 0% on the two sales, 1% FICC, 2% BNY Mellon and 3% JPMorgan Chase Bank",
+       "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Monetization Plan › Haircut: collateral, Version 3, Idiosyncratic."
+      }
+     ]
     },
     {
      "type": "excel",
@@ -482,17 +486,17 @@
      "path": [
       "Assumption Library",
       "Assumption tables",
-      "Monetization Plan"
+      "Monetization Plan",
+      "Walk rows"
      ],
-     "text": "Edit rows, reorder them by priority and see the plan checks (priorities 1 to n, a venue on every repo row, a capacity row for every walk row). The plan is versioned with the other assumption tables.",
-     "pending": {
-      "path": [
-       "Assumption Library",
-       "Assumption tables",
-       "Monetization Plan"
-      ],
-      "text": "Not captured from ILST dev yet. The path above is where it is."
-     }
+     "text": "Pick the scenario: the Walk rows tab lists the plan in priority order, with each row's leaf, type, channel, repo venue, counterparty and total haircut. Edit rows, reorder them by priority and see the plan checks (priorities 1 to n, a venue on every repo row, a capacity row for every walk row). The plan is versioned with the other assumption tables.",
+     "shots": [
+      {
+       "src": "assets/img/ilst-sec-monetization-plan.png",
+       "alt": "ILST Monetization Plan, Walk rows tab, Idiosyncratic: seven walk rows in priority order with leaf, type, channel, repo venue, counterparty and haircut as valuation plus collateral",
+       "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Monetization Plan › Walk rows, Version 3, Idiosyncratic."
+      }
+     ]
     },
     {
      "type": "excel",
@@ -620,18 +624,17 @@
      "type": "ilst",
      "path": [
       "Project",
-      "Step 2 - Project inputs",
-      "Walk-row capacity"
+      "Step 2 - Inputs",
+      "Walk-row Capacity"
      ],
-     "text": "Per scenario and walk row: the amount per day and the day it starts. Each value shows whether it was entered or carried from an earlier project, and whether it was confirmed. The run takes a copy when it starts.",
-     "pending": {
-      "path": [
-       "Project",
-       "Step 2 - Project inputs",
-       "Walk-row capacity"
-      ],
-      "text": "Not captured from ILST dev yet. The path above is where it is."
-     }
+     "text": "Pick the scenario: one line per walk row and step, with the day it starts (From Day) and the amount per day in $M, market value. A row can have more than one step, such as municipal sales at 0 from day 1 and 20M a day from day 3. The Review column shows whether a value was entered or carried from an earlier project, and whether it was confirmed. The run takes a copy when it starts.",
+     "shots": [
+      {
+       "src": "assets/img/ilst-sec-capacity.png",
+       "alt": "ILST project Step 2 - Inputs, Walk-row Capacity, Idiosyncratic: each walk row with its from-day and $M a day, including the municipal sale opening on day 3 and FHLB and discount window opening on day 31",
+       "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 2 - Inputs › Walk-row Capacity, Idiosyncratic."
+      }
+     ]
     },
     {
      "type": "excel",
@@ -728,18 +731,17 @@
      "type": "ilst",
      "path": [
       "Project",
-      "Step 2 - Project inputs",
-      "Repo lines left"
+      "Step 2 - Inputs",
+      "Repo Lines Left"
      ],
-     "text": "One row per counterparty: the line left and whether it was entered or carried from an earlier project, and confirmed. The monetization plan reads each repo row's line from here by counterparty.",
-     "pending": {
-      "path": [
-       "Project",
-       "Step 2 - Project inputs",
-       "Repo lines left"
-      ],
-      "text": "Not captured from ILST dev yet. The path above is where it is."
-     }
+     "text": "One row per counterparty: the line left in $M, market value, and in the Review column whether it was entered or carried from an earlier project, and confirmed. Leave it blank for no limit. The monetization plan reads each repo row's line from here by counterparty.",
+     "shots": [
+      {
+       "src": "assets/img/ilst-sec-repo-line.png",
+       "alt": "ILST project Step 2 - Inputs, Repo Lines Left: BNY Mellon 500.0 and JPMorgan Chase Bank 400.0",
+       "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 2 - Inputs › Repo Lines Left."
+      }
+     ]
     },
     {
      "type": "excel",
@@ -850,19 +852,18 @@
     {
      "type": "ilst",
      "path": [
-      "Assumption Library",
-      "Chart of accounts",
-      "Accounts"
+      "Project",
+      "Step 1 - Data",
+      "By chart"
      ],
-     "text": "The account tree shows each leaf under its parents (HQLA › Level 1, Non-HQLA › Corporate). The position flags come from the bank's position file, and the run checks list positions with a blank flag.",
-     "pending": {
-      "path": [
-       "Assumption Library",
-       "Chart of accounts",
-       "Accounts"
-      ],
-      "text": "Not captured from ILST dev yet. The path above is where it is."
-     }
+     "text": "The segment tree shows each leaf under its parents (HQLA › Level 1, 2A and 2B; Non-HQLA › Corporate); the same tree is in Assumption Library › Chart of accounts › Accounts. Choose a leaf for its liquidity attributes: agency MBS has 900.0M across two records, of which 800.0M is unencumbered, the inventory the run counts. The position flags come from the bank's position file, and the run checks list positions with a blank flag.",
+     "shots": [
+      {
+       "src": "assets/img/ilst-sec-buffer-eligibility.png",
+       "alt": "ILST project Step 1 - Data, By chart, Agency MBS selected under HQLA, Level 2A: 2 records, 900.0M balance, and liquidity attributes with 800.0M unencumbered and 0.0M pledged",
+       "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 1 - Data › By chart, Agency MBS selected. HQLA level and In the buffer show a dash in this dev build."
+      }
+     ]
     },
     {
      "type": "excel",
@@ -911,130 +912,6 @@
     {
      "title": "Sources",
      "text": "06-assumptions/monetization-walk.md § 3 (inventory = unencumbered market value under treasury control) and § 11 (Reg YY § 252.35(b)(3): buffer of unencumbered highly liquid assets under the liquidity function's control). Workbook: Data Input!A74:I101 and A14:X22, Securities!A31:F36. Snowflake, Demo Acme dev: REF_SACCOUNTSETUP, VW_ILST_INVESTMENT_POSITION_FACT and RES_BUFFER for run c7281bd1, queried 29 Dec 2026."
-    }
-   ]
-  },
-  {
-   "key": "scenario",
-   "label": "Scenario",
-   "title": "Scenario",
-   "kind": "assumption",
-   "subtitle": "The stress scenario picks which column of every assumption table applies, so the same positions give different results.",
-   "parts": [
-    {
-     "type": "explain",
-     "paras": [
-      "A project runs each of its scenarios: Base, Market-wide, Idiosyncratic and Combined in Demo Acme. Every assumption table above has a value per scenario (a blank scenario inherits Base), and capacity is entered per scenario, so the scenario decides which haircut, collateral haircut, plan and capacity apply.",
-      "Nothing about the positions changes. The scenario changes the buffer, the cash the walk raises, the haircut losses and whether the buffer covers the 30-day net outflows."
-     ],
-     "table": {
-      "columns": [
-       "Scenario",
-       "Securities buffer, day 0",
-       "Securities cash by day 30",
-       "Haircut losses, 30 days",
-       "Buffer check",
-       "Survival day"
-      ],
-      "rows": [
-       [
-        "Base",
-        "1,936M",
-        "1,925M",
-        "75M",
-        "Not tested",
-        "Beyond the year"
-       ],
-       [
-        "Market-wide",
-        "1,846M",
-        "1,804M",
-        "186M",
-        "Passed (+895.2M)",
-        "236"
-       ],
-       [
-        "Idiosyncratic",
-        "1,900M",
-        "1,881M",
-        "119M",
-        "Passed (+223.9M)",
-        "47"
-       ],
-       [
-        "Combined",
-        "1,810M",
-        "1,760.5M",
-        "229.5M",
-        "Failed (−262.4M)",
-        "5"
-       ]
-      ],
-      "widths": [
-       "16%",
-       "18%",
-       "18%",
-       "16%",
-       "18%",
-       "14%"
-      ]
-     },
-     "example": "The evidence it changes results: the table is the latest Demo Acme run (Version 3), from RES_BUFFER, RES_SOURCE and RES_SUMMARY. The same 2,000M of securities inventory gives a 1,936M buffer in Base and 1,810M in Combined."
-    },
-    {
-     "type": "ilst",
-     "path": [
-      "Project",
-      "Step 4 - Results",
-      "Overview (one scenario selected)"
-     ],
-     "text": "The scenario picker on the results Overview switches every figure to that scenario. The project's scenarios are set when the project is created.",
-     "shots": [
-      {
-       "src": "assets/img/ilst-results-scenario-overview.jpg",
-       "alt": "ILST project results Overview with one scenario selected: the buffer, the 30-day ratio and the survival day for that scenario",
-       "caption": "Screenshot from ILST. The values shown are one run; yours will differ."
-      }
-     ]
-    },
-    {
-     "type": "excel",
-     "cells": [
-      [
-       "Data Input!C5",
-       "The run scenario: Idiosyncratic (its parent is Base). Change it and every table in the workbook switches to that scenario's column."
-      ],
-      [
-       "Monetization Walk!A32:E51",
-       "Each assumption table shows Base, the run scenario and the value that applies."
-      ]
-     ],
-     "images": [
-      {
-       "src": "assets/img/xl-run-settings.png",
-       "alt": "Excel Data Input run settings: the run scenario in C5, Idiosyncratic"
-      }
-     ]
-    },
-    {
-     "type": "snowflake",
-     "text": "Query S6 shows one row per scenario in the latest run: the securities' day-0 inventory and buffer, what the walk used from them and the cash it raised by day 30, haircut losses, 30-day resources and net outflows, the buffer, its surplus and whether it passed, and the survival day. version_name (NULL = the latest run) and scenario_name (NULL = all) come first.",
-     "query": "sec-a-scenario",
-     "after": "Default rows: 4, one per scenario.",
-     "tables": [
-      "SETUP_VERSION",
-      "PROJECT_SCENARIO",
-      "PROJECT_RUN",
-      "RES_BUFFER",
-      "RES_SOURCE",
-      "RES_SUMMARY"
-     ]
-    }
-   ],
-   "notes": [
-    {
-     "title": "Sources",
-     "text": "06-assumptions/monetization-walk.md § 9 and § 11 (scenarios and horizons; buffer covers the 30-day net need per scenario). Workbook: Data Input!C5. Snowflake, Demo Acme dev: PROJECT_SCENARIO, RES_BUFFER, RES_SOURCE and RES_SUMMARY for run c7281bd1, queried 29 Dec 2026."
     }
    ]
   }
