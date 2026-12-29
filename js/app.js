@@ -13,8 +13,13 @@
     { key: 'result',        label: 'Result in ILST', title: 'Result in ILST' },
     { key: 'snowflake',     label: 'Snowflake',      title: 'Snowflake' },
     { key: 'excel-inputs',  label: 'Excel inputs',   title: 'Excel inputs' },
-    { key: 'excel-results', label: 'Excel results',  title: 'Excel results' }
+    { key: 'excel-results', label: 'Excel results',  title: 'Excel results' },
+    { key: 'trace',         label: 'Trace one account', title: 'Trace one account', needs: 'trace' }
   ];
+  // a step with `needs` shows only for a calculation whose content has that step
+  function stepsFor(calc) {
+    return STEPS.filter(function (s) { return !s.needs || (calc.steps && calc.steps[s.needs]); });
+  }
 
   var state = {
     tables: null,      // assumption-tables.json
@@ -129,7 +134,7 @@
           '<span class="nav-count">' + n + (n === 1 ? ' assumption table' : ' assumption tables') + (live ? ' · ' + live + ' with a guide' : '') + '</span></div>' +
         '<details class="nav-tables" id="nav-tables"' + (navOpen() ? ' open' : '') + '><summary>Assumption tables</summary>' +
         '<ul class="nav-list">' + list + '</ul>' + note + '</details>' +
-        '<p class="nav-foot">Every table is entered per scenario (' + esc(state.tables.scenarios.join(', ')) + '). Each guide follows the same six steps.</p>' +
+        '<p class="nav-foot">Every table is entered per scenario (' + esc(state.tables.scenarios.join(', ')) + '). Each guide follows the same steps.</p>' +
       '</nav>';
     document.getElementById('inst').addEventListener('change', function (e) {
       state.inst = e.target.value;
@@ -148,9 +153,11 @@
 
   /* ---------- query list ---------- */
   function queryList(opts) {
-    // opts: { scope: group name | 'all', search: bool }
+    // opts: { scope: group name | 'all', search: bool, ids: optional list of query ids to show }
     var all = state.queries.queries;
-    var pool = all.filter(function (q) { return opts.scope === 'all' || q.group === opts.scope; });
+    var pool = all.filter(function (q) {
+      return (opts.scope === 'all' || q.group === opts.scope) && (!opts.ids || opts.ids.indexOf(q.id) > -1);
+    });
     var s = opts.search ? state.search.toLowerCase().trim() : '';
     var hits = pool.filter(function (q) {
       return !s || (q.title + ' ' + q.purpose + ' ' + q.group + ' ' + q.sql).toLowerCase().indexOf(s) > -1;
@@ -203,7 +210,8 @@
       '<div class="ql-search"><label class="eyebrow" for="qsearch">Search queries</label>' +
       '<input id="qsearch" type="search" autocomplete="off" placeholder="Search by name, table or field, e.g. haircut, INVESTMENTS, encumbered" value="' + esc(state.search) + '">' +
       '<span class="nav-count" id="qcount" aria-live="polite">' + hits.length + ' of ' + pool.length + ' queries</span></div>' : '';
-    return '<div class="ql" data-ql-scope="' + esc(opts.scope) + '" data-ql-search="' + (opts.search ? 1 : 0) + '">' + search +
+    return '<div class="ql" data-ql-scope="' + esc(opts.scope) + '" data-ql-search="' + (opts.search ? 1 : 0) + '"' +
+      (opts.ids ? ' data-ql-ids="' + esc(opts.ids.join(' ')) + '"' : '') + '>' + search +
       '<div class="ql-results">' + html + (hits.length ? '' : '<div class="ql-none">No query matches that search.</div>') + '</div></div>';
   }
   function workspaceUrl() {
@@ -217,6 +225,7 @@
   function refreshQueryLists() {
     Array.prototype.forEach.call(document.querySelectorAll('.ql'), function (el) {
       var opts = { scope: el.getAttribute('data-ql-scope'), search: el.getAttribute('data-ql-search') === '1' };
+      if (el.getAttribute('data-ql-ids')) opts.ids = el.getAttribute('data-ql-ids').split(' ');
       if (opts.search) {
         // only redraw results so the search box keeps focus
         var tmp = document.createElement('div');
@@ -267,14 +276,15 @@
 
   /* ---------- shared step chrome ---------- */
   function stepTabs(calc, idx) {
-    return '<nav class="tabs" aria-label="Steps">' + STEPS.map(function (s, i) {
+    return '<nav class="tabs" aria-label="Steps">' + stepsFor(calc).map(function (s, i) {
       var on = i === idx;
       return '<a class="tab' + (on ? ' on' : '') + '" href="#' + esc(calc.id) + '--' + s.key + '"' + (on ? ' aria-current="step"' : '') + '><span class="num">' + (i + 1) + '</span>' + esc(s.label) + '</a>';
     }).join('') + '</nav>';
   }
   function pager(calc, idx) {
-    var prev = idx > 0 ? '<a class="btn btn-secondary" href="#' + esc(calc.id) + '--' + STEPS[idx - 1].key + '">← PREVIOUS</a>' : '<span></span>';
-    var next = idx < STEPS.length - 1 ? '<a class="btn btn-primary" href="#' + esc(calc.id) + '--' + STEPS[idx + 1].key + '">NEXT STEP →</a>' : '<span></span>';
+    var steps = stepsFor(calc);
+    var prev = idx > 0 ? '<a class="btn btn-secondary" href="#' + esc(calc.id) + '--' + steps[idx - 1].key + '">← PREVIOUS</a>' : '<span></span>';
+    var next = idx < steps.length - 1 ? '<a class="btn btn-primary" href="#' + esc(calc.id) + '--' + steps[idx + 1].key + '">NEXT STEP →</a>' : '<span></span>';
     return '<div class="pager">' + prev + next + '</div>';
   }
   function testRail(calc) {
@@ -291,7 +301,8 @@
     'result': 'Where it shows up in a run\'s results, and what to check there.',
     'snowflake': 'Where the inputs and results sit in Snowflake, with queries to see them for any environment.',
     'excel-inputs': 'Where it and the positions it applies to are in the Excel worked example.',
-    'excel-results': 'Where its results are in the Excel worked example, and how each cell is worked out.'
+    'excel-results': 'Where its results are in the Excel worked example, and how each cell is worked out.',
+    'trace': 'One account from its starting balance to the end of the horizon.'
   };
 
   /* ---------- step bodies ---------- */
@@ -358,6 +369,22 @@
     'excel-results': function (c) {
       return workbookCallout(c, 'Open <b>' + esc((c.excelWorkbook || {}).name || 'the Excel worked example') + '</b> and go to the sheet and range named in each section below.') +
         excelBlocks(c.steps.excelResult);
+    },
+    // fixed four-part layout: starting point, assumptions applied, daily walk, Excel tie-out
+    'trace': function (c) {
+      var t = c.steps.trace;
+      var parts = t.parts.map(function (p, i) {
+        var out = h2((i + 1) + ' · ' + p.title);
+        if (p.text) out += '<p class="p">' + esc(p.text) + '</p>';
+        if (p.set) out += '<div class="formula"><div><b>Set in params</b> = ' + esc(p.set) + '</div></div>';
+        if (p.table) out += rulesTable(p.table.columns, p.table.rows, p.table.widths);
+        if (p.after) out += '<p class="p">' + esc(p.after) + '</p>';
+        if (p.queries) out += queryList({ scope: 'all', search: false, ids: p.queries });
+        return out;
+      }).join('');
+      var notes = (t.notes || []).map(function (n) { return h2(n.title) + '<p class="p">' + esc(n.text) + '</p>'; }).join('');
+      return (t.intro ? '<section class="plain">' + h2(t.introTitle || 'The account') + '<p>' + esc(t.intro) + '</p></section>' : '') +
+        parts + notes;
     }
   };
   function sourcesBlock(c) {
@@ -385,18 +412,19 @@
 
   /* ---------- pages ---------- */
   function renderStep(calc, stepKey) {
-    var idx = STEPS.map(function (s) { return s.key; }).indexOf(stepKey);
+    var steps = stepsFor(calc);
+    var idx = steps.map(function (s) { return s.key; }).indexOf(stepKey);
     if (idx < 0) idx = 0;
-    var s = STEPS[idx];
+    var s = steps[idx];
     var inst = instrumentOf(calc);
     $title.textContent = (inst ? inst + ' › ' : '') + calc.name;
     $step.hidden = false;
-    $step.textContent = 'Step ' + (idx + 1) + ' of ' + STEPS.length;
+    $step.textContent = 'Step ' + (idx + 1) + ' of ' + steps.length;
     document.title = calc.name + ' · ' + (idx + 1) + ' ' + s.title + ' · ILST Calculation Guide';
     $body.innerHTML =
       '<main class="main" id="main">' +
         '<div class="main-head"><div class="eyebrow">' + esc(calc.title) + '</div>' +
-          '<h1>' + (idx + 1) + ' · ' + esc(s.title) + '</h1><p>' + esc(SUBTITLES[s.key]) + '</p></div>' +
+          '<h1>' + (idx + 1) + ' · ' + esc(s.title) + '</h1><p>' + esc(((s.needs && calc.steps[s.needs].subtitle) || SUBTITLES[s.key]) || '') + '</p></div>' +
         stepTabs(calc, idx) +
         '<div class="main-body">' + bodies[s.key](calc) + pager(calc, idx) + '</div>' +
       '</main>' +

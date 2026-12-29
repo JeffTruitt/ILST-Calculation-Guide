@@ -538,7 +538,207 @@
         ],
         "note": "Further down the same tab, row 89 totals the haircut losses (market value used less cash raised) by horizon."
       }
-    ]
+    ],
+    "trace": {
+      "subtitle": "One account from its starting balance to day 365, with the haircut's effect on its own.",
+      "introTitle": "The account",
+      "intro": "This page follows one account through the calculation: Agency MBS, leaf SEC_AGY_MBS, account 12200, in Demo Acme for Idiosyncratic on Version 3. The same four parts work for any account: change leaf in each query's params. Part 1 is what the account starts with, part 2 the assumptions ILST applies to it, part 3 what the run did with it day by day, and part 4 the same numbers in the Excel worked example.",
+      "parts": [
+        {
+          "label": "Starting point",
+          "title": "Starting point: the account's positions",
+          "text": "Run P1 for the account. It lists each position on the leaf with its starting balance and the two flags the buffer reads. Demo Acme has two: SEC002, 800,000,000, unencumbered and under treasury control; and SEC006, 100,000,000, pledged under ISDA001, so encumbered. Only the unencumbered 800,000,000 is inventory for the buffer and the walk.",
+          "set": "leaf = 'SEC_AGY_MBS' in P1",
+          "queries": [
+            "hc-p-positions"
+          ]
+        },
+        {
+          "label": "Assumptions applied",
+          "title": "Assumptions applied to this account",
+          "text": "Run A1 for the valuation haircut and A4 for the account's monetization plan rows, each with the scenario and version named. Both show version_name and scenario_name first, so you can see which setup the values come from.",
+          "set": "leaf = 'SEC_AGY_MBS', scenario_name = 'Idiosyncratic', version_name = 'Version 3' in A1 and A4",
+          "table": {
+            "columns": [
+              "Assumption",
+              "This account (Demo Acme, Idiosyncratic, Version 3)",
+              "Where"
+            ],
+            "widths": [
+              "26%",
+              "50%",
+              "24%"
+            ],
+            "rows": [
+              [
+                "Valuation haircut (ILST_HAIRCUT)",
+                "5% (Base 3%). The same on every walk row of the leaf, and on the day-0 buffer.",
+                "A1 · applied"
+              ],
+              [
+                "Monetization plan",
+                "Two rows. Walk row 24: repo, bilateral, BNY Mellon, priority 3. Walk row 25: repo, bilateral, JPMorgan Chase Bank, priority 4.",
+                "A4 · walk_row, CHANNEL, VENUE, PRIORITY"
+              ],
+              [
+                "Collateral haircut (ILST_HAIRCUT_CHANNEL)",
+                "2% on row 24, 3% on row 25, added to the valuation haircut: 7% and 8% in total.",
+                "A4 · collateral, total_haircut"
+              ],
+              [
+                "Capacity and lines",
+                "Capacity opens 100,000,000 a business day on each row; the BNY Mellon line stops row 24 at 500,000,000, and row 25 takes the rest of the 800,000,000.",
+                "R2 · CAPACITY_TO_DATE"
+              ]
+            ]
+          },
+          "queries": [
+            "hc-a-table",
+            "hc-a-walk"
+          ]
+        },
+        {
+          "label": "Daily walk",
+          "title": "Daily walk: day 0 to day 365",
+          "text": "Run R2 as stored. Day 0 is the buffer view: the inventory, its valuation haircut and the buffer value. Days 1 to 365 have one row per walk row and a leaf total. The run stores business days only (250 of 365), so the query carries each running total forward over weekends and holidays. The haircut doesn't change how much is monetized; it acts only on the cash: cash = monetized × (1 − haircut). That makes HAIRCUT_COST_TO_DATE the haircut's effect on its own.",
+          "table": {
+            "columns": [
+              "Column",
+              "What drives it"
+            ],
+            "widths": [
+              "30%",
+              "70%"
+            ],
+            "rows": [
+              [
+                "DAY",
+                "0 = the as-of date (the day-0 buffer); 1–365 = the walk."
+              ],
+              [
+                "STARTING_BALANCE",
+                "Unencumbered market value under treasury control (part 1). Shared by the leaf's walk rows."
+              ],
+              [
+                "MONETIZED_TO_DATE",
+                "The plan (priority, channel) and the capacity open so far, limited by the counterparty line and what is left on the leaf. Not the haircut."
+              ],
+              [
+                "HAIRCUT_PCT",
+                "The row's total haircut: valuation (A1) + collateral (A4). On day 0, the valuation haircut alone. On a leaf total, the blended rate."
+              ],
+              [
+                "HAIRCUT_COST_TO_DATE",
+                "Monetized × haircut = monetized − cash: what the haircut took."
+              ],
+              [
+                "CASH_RECEIVED_TO_DATE",
+                "Monetized × (1 − haircut). On day 0, the buffer value."
+              ],
+              [
+                "REMAINING_BALANCE",
+                "Starting balance − what the leaf's rows have monetized."
+              ],
+              [
+                "CASH_WITHOUT_HAIRCUT",
+                "What the same sales would raise at a 0% haircut: the monetized amount (day 0: the inventory)."
+              ],
+              [
+                "CAPACITY_TO_DATE and the VALUATION_ / COLLATERAL_ columns",
+                "The capacity opened so far, and the haircut and its cost split into the valuation and collateral parts."
+              ]
+            ]
+          },
+          "after": "Demo Acme, $M. Day 0: inventory 800.0, haircut 5.0%, cost 40.0, buffer 760.0. Day 1: row 24 monetizes 100.0 at 7% (cost 7.0, cash 93.0) and row 25 100.0 at 8% (cost 8.0, cash 92.0). By day 7 the account is fully used: row 24 500.0 (cash 465.0), row 25 300.0 (cash 276.0), leaf total cost 59.0, of which 40.0 is the valuation haircut (the same 5% the day-0 buffer takes) and 19.0 collateral. Days 30 and 365 repeat day 7. Check across accounts: with leaf NULL and both days 30, HAIRCUT_COST_TO_DATE on the securities leaf totals adds up to 119,000,000, the run's RES_SUMMARY.HAIRCUT_LOSSES_30.",
+          "queries": [
+            "hc-r-trace"
+          ]
+        },
+        {
+          "label": "Excel tie-out",
+          "title": "Excel tie-out",
+          "text": "R1 Excel Output Compare ties the day-0 row to the buffer table: Securities!A33:F33, 800.0 × (1 − 5.0%) = 760.0. The Monetization Walk tab has the account's walk rows; compare them with R2.",
+          "table": {
+            "columns": [
+              "What",
+              "Excel (Monetization Walk tab)",
+              "Excel",
+              "Snowflake (R2)"
+            ],
+            "widths": [
+              "24%",
+              "22%",
+              "26%",
+              "28%"
+            ],
+            "rows": [
+              [
+                "Plan rows",
+                "A11:L12",
+                "Repo, Bilateral; BNY Mellon priority 3, line 500; JPMorgan Chase Bank priority 4, line 400",
+                "Walk rows 24 and 25 (also A4)"
+              ],
+              [
+                "Starting inventory",
+                "A22:D22",
+                "800.0",
+                "STARTING_BALANCE 800,000,000"
+              ],
+              [
+                "Valuation haircut",
+                "E37",
+                "5.0%",
+                "VALUATION_HAIRCUT_PCT 5.00"
+              ],
+              [
+                "Collateral haircut",
+                "E47, E48",
+                "2.0%, 3.0%",
+                "COLLATERAL_HAIRCUT_PCT 2.00, 3.00"
+              ],
+              [
+                "Used, day 1",
+                "R110, S110",
+                "100, 100",
+                "MONETIZED_TO_DATE, day 1: 100,000,000 each"
+              ],
+              [
+                "Cash, overnight",
+                "B82, B83",
+                "93.0, 92.0",
+                "CASH_RECEIVED_TO_DATE, day 1: 93,000,000, 92,000,000"
+              ],
+              [
+                "Used, day 7",
+                "R116, S116",
+                "500, 300",
+                "MONETIZED_TO_DATE, day 7: 500,000,000, 300,000,000"
+              ],
+              [
+                "Cash, 7 days to 1 year",
+                "C82:G82, C83:G83",
+                "465.0, 276.0",
+                "CASH_RECEIVED_TO_DATE, days 7–365: 465,000,000, 276,000,000"
+              ]
+            ]
+          },
+          "after": "Days 2 to 6 can differ: the workbook opens capacity every calendar day (J116 = 700 on day 7), ILST only on business days (CAPACITY_TO_DATE 500,000,000 on day 7). Both reach the same totals by day 7.",
+          "queries": [
+            "hc-r-excel"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "What this proves, and what it doesn't",
+          "text": "It proves, for one account, that on every day the run's cash equals what the plan monetized × (1 − haircut), and how much cash the haircut took on its own. It doesn't show the haircut's knock-on effects: with less cash, the walk can reach further down the plan, draw contingent capacity sooner or change the survival horizon. Seeing those needs a with/without comparison, such as the same project run on a version with a 0% haircut, which isn't built yet."
+        },
+        {
+          "title": "Tracing other assumptions",
+          "text": "RES_LEAF_DAILY holds each leaf's daily cash flows split three ways: PRODUCT (ce for contractual calc-engine flows, then loans, nmd, time_deposits, unfunded, secured_funding, unsecured_funding, kff), LINE (the assumption behind the flow, such as RUNOFF, DRAW, EARLY_WD, ROLLOVER, ROLL, RENEWAL, BUYBACK, LOAN_GROWTH, DEPOSIT_GROWTH, INFLOW_HC and KNOWN_FLOW, or PRINCIPAL and INTEREST for contractual flows) and FLOW_CLASS (INFLOW or OUTFLOW). It is the route for tracing other assumptions one account at a time. It has no rows for the securities leaves: their cash comes through the walk above."
+        }
+      ]
+    }
   },
   "howToTest": [
     "Note the project number (in the project's URL) and the run's scenario in ILST.",
@@ -546,6 +746,7 @@
     "Run query P1 (step 4) for each position's leaf, account and starting balance. Add up the market value by leaf for the positions that are unencumbered and under treasury control. Set leaf or account_num at the top to look at one leaf.",
     "Work out eligible MV × (1 − haircut) per leaf.",
     "Compare with the run's output: query R1, Excel Output Compare, returns the run's day-0 buffer in the same rows, headings and $M units as the Excel buffer table (Securities!A31:F36), with the Excel cell for each row. Then check Results in ILST (step 3).",
+    "To prove it for one account, follow step 7, Trace one account: P1, then A1 and A4, then R2 day by day and R1 against the workbook.",
     "For the reference version, follow the same cells in the Excel worked example (steps 5 and 6)."
   ],
   "ifNoTie": [
@@ -553,7 +754,8 @@
     "The wrong haircut: check which scenario the run used, and whether that scenario inherits the table from Base.",
     "Buffer higher than expected: securities pledged to repos are encumbered on day 0 and shouldn't be in it.",
     "Walk cash lower than the buffer suggests: the walk adds collateral haircuts and is limited by capacity and lines.",
-    "Off by a factor: Excel is in $M, Snowflake in dollars. Query R1, Excel Output Compare, already shows $M."
+    "Off by a factor: Excel is in $M, Snowflake in dollars. Query R1, Excel Output Compare, already shows $M.",
+    "Cash differs from the workbook on days 2 to 6: ILST opens capacity on business days only, the workbook every calendar day."
   ],
   "sources": [
     {
@@ -591,6 +793,10 @@
     {
       "doc": "ILST-Snowflake-Databases.md",
       "where": "DemoAcme DEV schemas and objects"
+    },
+    {
+      "doc": "ilst-mvp-worked-example.xlsx",
+      "where": "Monetization Walk A9:L16, A20:D25, A35:E50, A80:G89 and the daily detail from row 108"
     }
   ],
   "sourcesNote": "Jess's ILST knowledge base, MDs from Jess 11.26.2026",

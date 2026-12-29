@@ -23,14 +23,14 @@ Then open http://localhost:8000.
 | `index.html`, `css/guide.css`, `js/app.js` | The whole app. Plain HTML, CSS and JS, no build step. |
 | `content/assumption-tables.json` | Every assumption table by instrument type. Drives the left navigation and filter. |
 | `content/queries.json` | The Snowflake query library. Queries are lettered A, B, C… within their group; a group whose queries set `category` shows them under P · Positions, A · Assumptions and R · Results (from `categories`), labelled P1, A1, R1… |
-| `content/securities-haircut.json` | The six steps for Securities › Haircut: valuation. |
+| `content/securities-haircut.json` | The six steps for Securities › Haircut: valuation, plus step 7, Trace one account (`steps.trace`). |
 | `assets/img/` | Screenshots used by the content files. |
 | `design-reference/`, `design-system/` | The approved design and Console tokens, for reference only. |
 | `source-data/` | Excel worked example, data dictionary and Demo Acme upload CSVs, for reference. |
 | `HANDOFF.md` | Current state, environments and next tasks. Read first. |
 | `CLAUDE.md` | The original build brief. |
 
-Routes are hash-based: `#<calc-id>--<step>` (steps: `what`, `input`, `result`, `snowflake`, `excel-inputs`, `excel-results`) and `#queries`.
+Routes are hash-based: `#<calc-id>--<step>` (steps: `what`, `input`, `result`, `snowflake`, `excel-inputs`, `excel-results`, and `trace` when the content has `steps.trace`) and `#queries`.
 
 ## Add a calculation
 
