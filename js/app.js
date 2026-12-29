@@ -24,6 +24,7 @@
   var state = {
     tables: null,      // assumption-tables.json
     queries: null,     // queries.json
+    tableDoc: null,    // tables.json
     calcs: {},         // id -> content json
     inst: 'all',       // nav filter
     open: '',          // open query id
@@ -214,6 +215,50 @@
       (opts.ids ? ' data-ql-ids="' + esc(opts.ids.join(' ')) + '"' : '') + '>' + search +
       '<div class="ql-results">' + html + (hits.length ? '' : '<div class="ql-none">No query matches that search.</div>') + '</div></div>';
   }
+  /* ---------- tables used (content/tables.json) ---------- */
+  function tableItems() {
+    var out = [];
+    ((state.tableDoc || {}).groups || []).forEach(function (g) {
+      g.tables.forEach(function (t) { out.push({ id: 'table-' + t.name, title: t.name, sql: t.sql, t: t, g: g }); });
+    });
+    return out;
+  }
+  function tableList() {
+    var items = tableItems();
+    var url = workspaceUrl();
+    var groups = (state.tableDoc.groups || []).map(function (g) {
+      var rows = items.filter(function (x) { return x.g === g; }).map(function (x) {
+        var t = x.t;
+        var L = 'T' + (items.indexOf(x) + 1);
+        var open = state.open === x.id;
+        var done = state.copied === x.id;
+        return '<div class="ql-row' + (open ? ' open' : '') + '">' +
+          '<div class="ql-line">' +
+            '<button type="button" class="ql-toggle" data-toggle="' + esc(x.id) + '" aria-expanded="' + open + '">' +
+              '<span class="ql-letter" aria-label="Table ' + L + '">' + L + '</span>' +
+              '<span class="ql-text"><span class="ql-title tl-name">' + esc(t.name) + '<span class="tl-where">' + esc(t.schema) + ' · ' + esc(t.kind) + '</span></span>' +
+                '<span class="ql-purpose">' + esc(t.row) + ' ' + esc(t.use) + '</span>' +
+                '<span class="tl-cols"><b>Key columns</b> ' + esc(t.columns) + '</span></span>' +
+              '<span class="ql-action">' + (open ? 'HIDE SQL' : 'SHOW SQL') + '</span>' +
+            '</button>' +
+            '<div class="ql-quick"><button type="button" class="copy-btn' + (done ? ' done' : '') + '" data-copy="' + esc(x.id) + '" aria-label="Copy SQL: first 100 rows of ' + esc(t.name) + '">' + icon('copy') + (done ? 'Copied' : 'Copy') + '</button></div>' +
+          '</div>' +
+          (open ? '<div class="ql-open"><pre class="sql">' + esc(t.sql) + '</pre><div class="ql-open-actions">' +
+            '<button type="button" class="btn btn-primary' + (done ? ' done' : '') + '" data-copy="' + esc(x.id) + '">' + (done ? 'COPIED' : 'COPY SQL') + '</button>' +
+            '<a class="btn btn-secondary" href="' + esc(url) + '" target="_blank" rel="noopener">OPEN SNOWFLAKE ↗</a></div></div>' : '') +
+        '</div>';
+      }).join('');
+      return '<div class="ql-cat"><div class="ql-cat-head"><span class="ql-cat-name">' + esc(g.name) + '</span>' +
+        '<span class="ql-cat-text">' + esc(g.text) + '</span></div><div class="ql-box">' + rows + '</div></div>';
+    }).join('');
+    return '<div class="ql" data-ql-tables="1">' + groups + '</div>';
+  }
+  function tablesSection() {
+    var d = state.tableDoc;
+    if (!d || !(d.groups || []).length) return '';
+    return '<section class="tables-used">' + h2(d.title || 'Tables used') +
+      (d.intro ? '<p class="p">' + esc(d.intro) + '</p>' : '') + tableList() + '</section>';
+  }
   function workspaceUrl() {
     var ids = Object.keys(state.calcs);
     for (var i = 0; i < ids.length; i++) {
@@ -224,6 +269,7 @@
   }
   function refreshQueryLists() {
     Array.prototype.forEach.call(document.querySelectorAll('.ql'), function (el) {
+      if (el.getAttribute('data-ql-tables')) { el.outerHTML = tableList(); return; }
       var opts = { scope: el.getAttribute('data-ql-scope'), search: el.getAttribute('data-ql-search') === '1' };
       if (el.getAttribute('data-ql-ids')) opts.ids = el.getAttribute('data-ql-ids').split(' ');
       if (opts.search) {
@@ -251,7 +297,7 @@
   $body.addEventListener('click', function (e) {
     var c = e.target.closest('[data-copy]');
     if (c) {
-      var q = state.queries.queries.filter(function (x) { return x.id === c.getAttribute('data-copy'); })[0];
+      var q = state.queries.queries.concat(tableItems()).filter(function (x) { return x.id === c.getAttribute('data-copy'); })[0];
       if (!q) return;
       copyText(q.sql).then(function () {
         state.copied = q.id; refreshQueryLists();
@@ -360,7 +406,8 @@
         h2('Helpful queries') +
         '<p class="p">' + esc(s.queriesIntro || QUERIES_INTRO) + ' <a href="#queries">See all Snowflake queries</a>.</p>' +
         queryList({ scope: s.queryGroup, search: false }) +
-        (s.placeholderNote ? '<div class="notice">' + esc(s.placeholderNote) + ' Run the <b>Setup</b> queries first to confirm the names.</div>' : '');
+        (s.placeholderNote ? '<div class="notice">' + esc(s.placeholderNote) + ' Run the <b>Setup</b> queries first to confirm the names.</div>' : '') +
+        tablesSection();
     },
     'excel-inputs': function (c) {
       return workbookCallout(c, 'Open <b>' + esc((c.excelWorkbook || {}).name || 'the Excel worked example') + '</b>. Blue text on a yellow cell is an input you can change; everything else recalculates from it.') +
@@ -445,6 +492,7 @@
           ((state.queries.placeholders || []).length ? '<div class="notice">Schema and table names are placeholders until confirmed: ' +
             state.queries.placeholders.map(function (p) { return '<code>&lt;' + esc(p) + '&gt;</code>'; }).join(', ') +
             '. Run <b>Setup</b> queries first to confirm the names.</div>' : '') +
+          tablesSection() +
         '</div>' +
       '</main>';
   }
@@ -471,10 +519,12 @@
   }
 
   /* ---------- boot ---------- */
-  Promise.all([getJSON('content/assumption-tables.json'), getJSON('content/queries.json')])
+  Promise.all([getJSON('content/assumption-tables.json'), getJSON('content/queries.json'),
+               getJSON('content/tables.json').catch(function () { return null; })])
     .then(function (res) {
       state.tables = res[0];
       state.queries = res[1];
+      state.tableDoc = res[2];
       var ids = [];
       state.tables.instrumentTypes.forEach(function (g) {
         g.tables.forEach(function (t) { if (t.guide && ids.indexOf(t.guide) < 0) ids.push(t.guide); });

@@ -168,6 +168,11 @@ a.nav-item:not(.on) .nav-badge { background: var(--tint); color: #2c5a8a; }
 .ql-open-actions .btn { min-height: 36px; padding: 0 14px; }
 .ql-open-actions .btn-primary.done { background: var(--ok); border-color: var(--ok); }
 .sql { margin: 0; background: var(--ink); color: #e8edf2; font: 12px/1.55 var(--mono); padding: 14px 16px; border-radius: 6px; white-space: pre; overflow-x: auto; max-width: 100%; }
+.tables-used { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding-top: 20px; border-top: 1px solid var(--line); }
+.tl-name { overflow-wrap: anywhere; }
+.tl-where { margin-left: 8px; font-size: 11px; font-weight: 600; letter-spacing: .3px; color: var(--muted); white-space: nowrap; }
+.tl-cols { font: 11.5px/1.5 var(--mono); color: var(--text); overflow-wrap: anywhere; }
+.tl-cols b { font: 700 11px 'Source Sans 3', sans-serif; color: var(--navy); margin-right: 4px; }
 .ql-none { border: 1px dashed var(--field); border-radius: 6px; padding: 16px; font-size: 13px; color: var(--muted); }
 
 .page-head-row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start; justify-content: space-between; }

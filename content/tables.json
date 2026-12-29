@@ -1,0 +1,237 @@
+{
+  "title": "Tables used",
+  "intro": "Every Snowflake table and view the queries above read, grouped by what it holds. Each has a query that shows its first 100 rows, so you can see the columns and what one row looks like before you run the longer queries. They run as copied against Demo Acme dev (database EDP__DEMOACME__DEV); none is filtered, so the 100 rows can come from any project, run or version.",
+  "groups": [
+    {
+      "name": "Project and run",
+      "text": "Which project, scenario, setup version and run the other tables belong to. Every query starts here.",
+      "tables": [
+        {
+          "name": "PROJECT",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per ILST project.",
+          "columns": "PROJECT_ID, NAME, AS_OF_DATE, POSITION_RUN_ID, SETUP_VERSION_ID, STATUS",
+          "use": "The starting point of most queries: the project number in params finds the as-of date, the position load (POSITION_RUN_ID is the LOAD_ID in the gold position views) and the setup version.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.PROJECT LIMIT 100;"
+        },
+        {
+          "name": "PROJECT_SCENARIO",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per scenario in a project.",
+          "columns": "PROJECT_ID, SCENARIO_NUM, SCENARIO_NAME, SCENARIO_MNEMONIC",
+          "use": "Turns a scenario name such as 'Idiosyncratic' into the number the setup and result tables use. In Demo Acme: 0 Base, 1 Market-wide, 2 Idiosyncratic, 3 Combined.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.PROJECT_SCENARIO LIMIT 100;"
+        },
+        {
+          "name": "PROJECT_RUN",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per run of a project.",
+          "columns": "BATCH_ID, PROJECT_ID, STATUS, AS_OF_DATE, SETUP_VERSION_ID, POSITION_RUN_ID, STARTED_AT, FINISHED_AT, FAILURE_REASON",
+          "use": "Finds the project's latest completed run (STATUS starting COMPLETED). Its BATCH_ID is the key of every result table, and SETUP_VERSION_ID is the setup version the run used.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.PROJECT_RUN LIMIT 100;"
+        },
+        {
+          "name": "SETUP_VERSION",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per setup version, draft or published.",
+          "columns": "VERSION_ID, KIND, STATE, VERSION_NUMBER, BASED_ON_VERSION_ID, PUBLISHED_AT",
+          "use": "Gives the version name ILST's version picker shows, built as 'Version ' || VERSION_NUMBER ('Draft ' || VERSION_ID for a draft without a number). The assumption queries resolve version_name through it.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.SETUP_VERSION LIMIT 100;"
+        }
+      ]
+    },
+    {
+      "name": "Chart of accounts and assumptions",
+      "text": "The setup a run reads. Each row carries the setup version (VERSION_ID) it belongs to.",
+      "tables": [
+        {
+          "name": "REF_SACCOUNTSETUP",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per account in the chart of accounts, per setup version.",
+          "columns": "ACCOUNTNUM, TITLE, MNEMONIC, PRODUCTGROUPID, PARENTACCOUNTNUM, SORTORDER, VERSION_ID",
+          "use": "Maps a position's numeric account (ILST_ACCOUNT_NUM) to its leaf mnemonic, such as SEC_AGY_MBS, and gives the account title the queries show.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.REF_SACCOUNTSETUP LIMIT 100;"
+        },
+        {
+          "name": "VW_SETUP_LEAF",
+          "schema": "APP_ILST_DATA",
+          "kind": "View",
+          "row": "One row per leaf, per setup version.",
+          "columns": "VERSION_ID, LEAF, ACCOUNTNUM, PRODUCT_GROUP",
+          "use": "The leaf list with its account and product group number. The queries use it to keep the leaves an assumption applies to and for the product_group and leaf filters.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.VW_SETUP_LEAF LIMIT 100;"
+        },
+        {
+          "name": "REF_ASSUMPTION_PRODUCT_GROUP",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per assumption table and product group it applies to.",
+          "columns": "PRODUCTGROUPID, TABLEMNEMONIC",
+          "use": "Says which product groups each assumption table covers. ILST_HAIRCUT applies to groups 2 and 9, so query P1 keeps the leaves in those groups. It isn't versioned.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.REF_ASSUMPTION_PRODUCT_GROUP LIMIT 100;"
+        },
+        {
+          "name": "LOOKUP_SETUP",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per assumption table, per setup version.",
+          "columns": "ID, NAME, MNEMONIC (e.g. ILST_HAIRCUT), DESCRIPTION, RESULTTYPE, DATATABLETYPE, UNIT, VERSION_ID",
+          "use": "The definition of each assumption table: its name, description and unit. The values entered in it are in LOOKUP_DATA under the same MNEMONIC and VERSION_ID.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.LOOKUP_SETUP LIMIT 100;"
+        },
+        {
+          "name": "LOOKUP_DATA",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per value entered in an assumption table, per setup version.",
+          "columns": "MNEMONIC, RESULT (the value entered), D1_ to D3_ NUMERIC, TEXT and DATE (the table's dimensions, stored generically), ROWID, VERSION_ID",
+          "use": "Where an entered haircut is actually saved. The dimensions are coded, so most queries read it through VW_SETUP_LOOKUP_DATA; 'Where the haircut is stored' shows the raw rows.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.LOOKUP_DATA LIMIT 100;"
+        },
+        {
+          "name": "VW_SETUP_LOOKUP_DATA",
+          "schema": "APP_ILST_DATA",
+          "kind": "View",
+          "row": "One row per assumption value, with its dimensions decoded.",
+          "columns": "VERSION_ID, MNEMONIC (ILST_HAIRCUT, ILST_HAIRCUT_CHANNEL and the other tables), ACCOUNTMNEMONIC (the leaf), SCENARIONUM, ROWID, TIMEKEY, RESULT",
+          "use": "The assumption queries read the haircut tables here: ILST_HAIRCUT has one value per leaf and scenario, ILST_HAIRCUT_CHANNEL one per walk row (ROWID).",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.VW_SETUP_LOOKUP_DATA LIMIT 100;"
+        },
+        {
+          "name": "MON_PLAN_ROW",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per row of the monetization plan, per setup version and scenario.",
+          "columns": "VERSION_ID, ROWID, SCENARIONUM, ACCOUNTMNEMONIC (the leaf), CHANNEL (Sale, Repo, FHLB advance, Discount window), VENUE (Bilateral, FICC), COUNTERPARTYCODE, PRIORITY",
+          "use": "The walk plan: which leaf is turned into cash through which channel and venue, and in what order. Its ROWID is the walk row in RES_WALK_ROW_DAILY and VW_RUN_WALK_COLLATERAL.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.MON_PLAN_ROW LIMIT 100;"
+        }
+      ]
+    },
+    {
+      "name": "Positions",
+      "text": "The bank's positions as loaded (the gold views, one per position file) and as a run read them.",
+      "tables": [
+        {
+          "name": "VW_ILST_INVESTMENT_POSITION_FACT",
+          "schema": "APP_ILST_GOLD",
+          "kind": "View",
+          "row": "One row per security position, per as-of date and load.",
+          "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, CUSIP, MKT_VAL, CURR_FACE, ILST_ACCOUNT_NUM, UNENCUMBERED, TREASURY_CONTROL, SETTLEMENT_INDICATOR, LONG_SHORT_INDICATOR, ENCUMBRANCE_TYPE, PLEDGED_TO_FUNDING_ID, COLLATERAL_CLASS",
+          "use": "The securities the haircut applies to, with the flags that decide whether each is eligible. Query P1 reads it for the project's LOAD_ID; the data checks look for missing leaves and blank flags.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_GOLD.VW_ILST_INVESTMENT_POSITION_FACT LIMIT 100;"
+        },
+        {
+          "name": "VW_ILST_LOAN_POSITION_FACT",
+          "schema": "APP_ILST_GOLD",
+          "kind": "View",
+          "row": "One row per loan position, per as-of date and load.",
+          "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, MKT_VAL, CURR_FACE, ILST_ACCOUNT_NUM, UNENCUMBERED, FACILITY_PLEDGED, PLEDGED_TO_FUNDING_ID, COLLATERAL_CLASS",
+          "use": "Query P1 reads it for loans on a leaf the haircut can apply to; 'Rows per position view' counts it.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_GOLD.VW_ILST_LOAN_POSITION_FACT LIMIT 100;"
+        },
+        {
+          "name": "VW_ILST_DEPOSIT_POSITION_FACT",
+          "schema": "APP_ILST_GOLD",
+          "kind": "View",
+          "row": "One row per deposit position, per as-of date and load.",
+          "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, CURR_FACE, ILST_ACCOUNT_NUM, INSURED, INSURED_AMOUNT, OP_DEPOSIT_FLAG, COUNTERPARTY_TYPE",
+          "use": "Deposits have no market value, so the haircut doesn't read it; 'Rows per position view' counts it.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_GOLD.VW_ILST_DEPOSIT_POSITION_FACT LIMIT 100;"
+        },
+        {
+          "name": "VW_ILST_BORROWING_POSITION_FACT",
+          "schema": "APP_ILST_GOLD",
+          "kind": "View",
+          "row": "One row per borrowing position, per as-of date and load.",
+          "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, CURR_FACE, MATURITY_DATE, ILST_ACCOUNT_NUM, SECURED_FLAG, COLLATERAL_CLASS, COLLATERAL_VALUE",
+          "use": "Borrowings have no market value, so the haircut doesn't read it; 'Rows per position view' counts it.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_GOLD.VW_ILST_BORROWING_POSITION_FACT LIMIT 100;"
+        },
+        {
+          "name": "VW_ILST_DERIVATIVE_POSITION_FACT",
+          "schema": "APP_ILST_GOLD",
+          "kind": "View",
+          "row": "One row per derivative position, per as-of date and load.",
+          "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, MKT_VAL, CURR_FACE, ILST_ACCOUNT_NUM, DERIVATIVE_PRODUCT_TYPE, COLLATERAL_CLASS, COLLATERAL_VALUE",
+          "use": "Query P1 reads it for derivatives on a leaf the haircut can apply to; 'Rows per position view' counts it.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_GOLD.VW_ILST_DERIVATIVE_POSITION_FACT LIMIT 100;"
+        },
+        {
+          "name": "VW_ILST_OTHER_POSITION_FACT",
+          "schema": "APP_ILST_GOLD",
+          "kind": "View",
+          "row": "One row per other-balance position (the OTHER file), per as-of date and load.",
+          "columns": "AS_OF_DATE, LOAD_ID, SEC_ID, MKT_VAL, CURR_FACE, ILST_ACCOUNT_NUM, PRODUCT_TYPE1, COLLATERAL_CLASS",
+          "use": "Query P1 reads it for other balances on a leaf the haircut can apply to; 'Rows per position view' counts it.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_GOLD.VW_ILST_OTHER_POSITION_FACT LIMIT 100;"
+        },
+        {
+          "name": "VW_RUN_POSITION",
+          "schema": "APP_ILST_DATA",
+          "kind": "View",
+          "row": "One row per position a run read, after mapping it to a leaf.",
+          "columns": "BATCH_ID, POS_ORD, ACCOUNT_NUM (as text), SEC_ID, LEAF, PRODUCT_GROUP, MARKET_VALUE, LENDABLE_VALUE, TREASURY_FLAG, UNENCUMBERED_FLAG, FACILITY_PLEDGED_FLAG",
+          "use": "Shows what the run actually used. R1 counts the run's positions per leaf from it, and R2 uses it to find the leaf of the account you trace.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.VW_RUN_POSITION LIMIT 100;"
+        }
+      ]
+    },
+    {
+      "name": "Results",
+      "text": "What a run wrote. Every row carries the run (BATCH_ID) and the scenario number (SCENARIO).",
+      "tables": [
+        {
+          "name": "RES_BUFFER",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per leaf, per scenario and run: the day-0 buffer.",
+          "columns": "BATCH_ID, PROJECT_ID, SCENARIO, LEAF, KIND (SECURITY or CASH), INVENTORY, HAIRCUT (the valuation haircut rate), BUFFER_VALUE",
+          "use": "R1 Excel Output Compare lays it out like the Excel buffer table (Securities!A31:F36), and R2 starts each account trace from it. It has no date column, so filter by the run.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_BUFFER LIMIT 100;"
+        },
+        {
+          "name": "RES_WALK_ROW_DAILY",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per walk row, per business day, scenario and run, holding the position to date (cumulative).",
+          "columns": "BATCH_ID, JOB_ID, SCENARIO, ROWID, LEAF, PRIORITY, DAY, INVENTORY, CAPACITY_OPEN, HAIRCUT (the total rate: valuation + collateral), MODE_A_USED, MODE_A_CASH, MODE_B_USED, MODE_B_CASH",
+          "use": "R2 follows one leaf through its walk rows. The run stores business days only, so R2 carries running totals forward over the other days. Mode B is zero in Demo Acme.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_WALK_ROW_DAILY LIMIT 100;"
+        },
+        {
+          "name": "VW_RUN_WALK_COLLATERAL",
+          "schema": "APP_ILST_DATA",
+          "kind": "View",
+          "row": "One row per walk row, per scenario and run.",
+          "columns": "BATCH_ID, SCENARIO, ROW_ID, COLLATERAL (the collateral haircut rate)",
+          "use": "The collateral haircut the run used for each walk row. R2 takes it away from the walk row's total HAIRCUT to split the cost into valuation and collateral.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.VW_RUN_WALK_COLLATERAL LIMIT 100;"
+        },
+        {
+          "name": "RES_SUMMARY",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per scenario and run: the headline metrics.",
+          "columns": "BATCH_ID, PROJECT_ID, SCENARIO, RESOURCES_30, NET_OUTFLOWS_30, RATIO_30, SURPLUS_30, SURVIVAL_DAY, RATIO_365, BUFFER, BUFFER_SURPLUS, BUFFER_PASSED, HAIRCUT_LOSSES_30",
+          "use": "The check figure for the account trace: with leaf NULL and day 30, R2's securities totals add up to HAIRCUT_LOSSES_30. BUFFER_SURPLUS is the buffer less the 30-day net outflows. No query reads it yet.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_SUMMARY LIMIT 100;"
+        },
+        {
+          "name": "RES_LEAF_DAILY",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per leaf, flow line and business day, per scenario and run: the cash flows.",
+          "columns": "BATCH_ID, SCENARIO, PRODUCT, ENTITY_NUM, LEAF, LINE (e.g. PRINCIPAL, RUNOFF, RENEWAL, DRAW, INTEREST), FLOW_CLASS (INFLOW or OUTFLOW), DAY, AMOUNT",
+          "use": "Holds no securities leaves (SEC_): securities are in the walk. It is the route for tracing the other assumptions, such as run-off, renewals and draws. No query reads it yet.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_LEAF_DAILY LIMIT 100;"
+        }
+      ]
+    }
+  ]
+}
