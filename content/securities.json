@@ -10,6 +10,7 @@
    "title": "Positions",
    "kind": "position",
    "subtitle": "What a security is in ILST, which accounts hold securities, and every position on them at the as-of date. The other tabs are the input assumptions that change what these positions produce.",
+   "summary": "These are the bonds the bank owns on the as-of date, such as Treasuries, agency mortgage-backed securities and municipal bonds, grouped by the account each one sits in. Their market value is where every securities result starts. The other tabs decide how much of it counts and how quickly it can become cash.",
    "parts": [
     {
      "type": "explain",
@@ -142,6 +143,7 @@
    "title": "Haircut: valuation",
    "kind": "assumption",
    "subtitle": "The discount on a security's market value for price risk under stress, by leaf and scenario. It sets the day-0 buffer and the cash every walk row raises.",
+   "summary": "A haircut is the share of a security's value the bank assumes it would lose if it had to sell it, or borrow against it, in a stress. It is set for each kind of security and each scenario. A higher haircut lowers both the starting buffer and the cash the bank can raise.",
    "parts": [
     {
      "type": "explain",
@@ -277,6 +279,7 @@
    "title": "Collateral haircut",
    "kind": "assumption",
    "subtitle": "The extra discount a repo counterparty or venue takes on top of the valuation haircut, by walk row and scenario.",
+   "summary": "When the bank borrows against a security instead of selling it, the lender lends a little less than the security is worth. That extra discount is set for each lender and scenario and is added to the valuation haircut, so it lowers the cash raised that way. It doesn't change the starting buffer.",
    "parts": [
     {
      "type": "explain",
@@ -412,6 +415,7 @@
    "title": "Monetization plan",
    "kind": "assumption",
    "subtitle": "Which securities are turned into cash, through which channel and counterparty, and in what order.",
+   "summary": "The plan sets out how the bank would turn its securities into cash in a stress: which ones, whether by selling them or borrowing against them, with which lender, and in what order. Each route carries its own discount, so the order changes how much cash is raised and when.",
    "parts": [
     {
      "type": "explain",
@@ -564,6 +568,7 @@
    "title": "Capacity per day",
    "kind": "assumption",
    "subtitle": "How fast each walk row can turn securities into cash: an amount per day from a given day, per scenario.",
+   "summary": "Capacity is how much the market can take through each route per day, such as selling up to 100 million of Treasuries a day. It sets how fast the securities become cash, not how much there is. Less capacity means less cash by each date, and the bank can run short sooner.",
    "parts": [
     {
      "type": "explain",
@@ -693,6 +698,7 @@
    "title": "Repo line left",
    "kind": "assumption",
    "subtitle": "What is still open on each counterparty's repo line at the as-of date: a cap on what the walk can repo with them.",
+   "summary": "A repo line is the amount a lender has agreed to lend against the bank's securities; what is left is the part not yet borrowed. Borrowing from that lender stops once the line is used up, and the remaining securities go to the next route in the plan, at its own discount.",
    "parts": [
     {
      "type": "explain",
@@ -801,6 +807,7 @@
    "title": "Buffer eligibility",
    "kind": "assumption",
    "subtitle": "Which securities count toward the buffer and the walk: the instrument's collateral class must be HQLA, and each position must pass four flags.",
+   "summary": "Not every security counts toward the liquidity buffer. Each one must be a high-quality liquid asset, which depends on its collateral class (the kind of asset it is), and it must be free to use: under the treasury's control, not already pledged, settled and owned outright. A security that fails any of these is left out of the buffer and of the cash the bank can raise.",
    "parts": [
     {
      "type": "explain",
@@ -966,6 +973,332 @@
     {
      "title": "Sources",
      "text": "ILST data dictionary v1.0 (04-data-architecture/Data Dictionaries/ILST_Data_Dictionary_v1.0.html): the Investments fields CollateralClass ('HQLA tier, see Appendix A'), TreasuryControl, Unencumbered, SettlementIndicator and LongShortIndicator, and Appendix A (the collateral class codes and their HQLA levels). 06-assumptions/mvp-assumption-catalog.md, Buffer rules (eligibility under Reg YY § 252.35(b)(3)(i): HQLA under Reg WW § 249.20 from the position's CollateralClass). 06-assumptions/monetization-walk.md § 3 (inventory = unencumbered market value under treasury control). Workbook: Data Input!A14:X22, Q16:Q22, S16:S22, W16:W22 and X16:X22, Securities!A31:F36. Snowflake, Demo Acme dev: REF_SACCOUNTSETUP, VW_ILST_INVESTMENT_POSITION_FACT and RES_BUFFER for run c7281bd1, queried 29 Dec 2026. ILST dev, project 401: the screens in part 2, checked 29 Dec 2026."
+    }
+   ]
+  },
+  {
+   "key": "results",
+   "label": "Results",
+   "title": "Results",
+   "kind": "results",
+   "subtitle": "Every result the run produces from the securities, where it appears in ILST, the Excel worked example and Snowflake, and how to check it.",
+   "summary": "This tab shows what a run produces from the securities: the starting buffer, the cash they raise day by day, what the discounts cost, and whether the bank meets its 30-day need. For each result it shows where to find it in ILST, in the Excel worked example and in Snowflake, with the figures from the latest Demo Acme run.",
+   "parts": [
+    {
+     "type": "explain",
+     "title": "What the run produces from the securities",
+     "paras": [
+      "A run starts from the securities that count toward the buffer (Buffer eligibility), values them after the valuation haircut, then walks them into cash day by day through the monetization plan, at the capacity, repo lines and haircuts on the other tabs. These are the results it stores that come from the securities, with the latest Demo Acme run's figures (project 401, run of 22 Dec 2026, Version 3, Idiosyncratic unless noted). The ratio, surplus and survival day also depend on the bank's outflows, which are outside this page.",
+      "All four scenarios, for the results that differ most: day-0 buffer 2,436M Base, 2,346M Market-wide, 2,400M Idiosyncratic, 2,310M Combined; haircut losses to day 30 75M, 186M, 119M and 229.5M; buffer surplus over 30-day net outflows not tested in Base, 895.2M, 223.9M and −262.4M (Combined fails); survival day none in Base, then day 236, 47 and 5."
+     ],
+     "table": {
+      "columns": [
+       "Result",
+       "What it means",
+       "Demo Acme, Idiosyncratic",
+       "Query"
+      ],
+      "rows": [
+       [
+        "Day-0 buffer",
+        "The securities that count toward the buffer, after the valuation haircut, plus usable cash at the Fed: what the bank holds on the as-of date before any stress day.",
+        "2,400.0M: Treasuries 980.0, agency MBS 760.0, municipal bonds 160.0, cash 500.0",
+        "R1, R3, R4"
+       ],
+       [
+        "Reg YY buffer check",
+        "The day-0 buffer less the net outflows over 30 days. Zero or more passes; below zero is a shortfall. Base is not tested.",
+        "223.9M, passed",
+        "R4"
+       ],
+       [
+        "Securities turned into cash, by leaf and day",
+        "How much of each leaf the walk has used and the cash it has raised by each day, and what is left.",
+        "1,881.0M by day 30: Treasuries 980.0, agency MBS 741.0, municipal bonds 160.0",
+        "R5 (R4 for the total)"
+       ],
+       [
+        "Walk rows by day",
+        "The same walk per walk row (leaf, channel and counterparty): what each row has used and raised to date.",
+        "BNY Mellon repo reaches its 500M line on day 7",
+        "R2"
+       ],
+       [
+        "Haircut losses to day 30",
+        "The value given up to raise the cash: amount used less cash raised, from the valuation and collateral haircuts.",
+        "119.0M (100.0 valuation + 19.0 collateral)",
+        "R4, R5, R2"
+       ],
+       [
+        "Liquidity resources by horizon",
+        "Usable cash plus the securities turned into cash by each horizon (overnight, 7, 30, 90, 180 days, 1 year), with the ratio and surplus against net outflows.",
+        "928.5M overnight, 2,264.0M at 7 days, 2,381.0M from day 30",
+        "R6"
+       ],
+       [
+        "30-day ratio and surplus",
+        "Liquidity resources at 30 days divided by, and less, the 30-day net outflows.",
+        "109.42%, 204.9M",
+        "R4, R6"
+       ],
+       [
+        "Survival day",
+        "The first day cumulative net outflows exceed the liquidity resources.",
+        "Day 47",
+        "R7, R4"
+       ],
+       [
+        "Binding horizon",
+        "The horizon with the lowest ratio, and that ratio.",
+        "1 year, 67.01%",
+        "R4, R6"
+       ],
+       [
+        "Sizes the buffer",
+        "Whether this scenario has the largest 30-day need, so it is the one that sets the buffer the bank needs.",
+        "No (Combined sizes it)",
+        "R4"
+       ]
+      ],
+      "widths": [
+       "18%",
+       "42%",
+       "26%",
+       "14%"
+      ]
+     },
+     "after": "Results found in the run but not documented here, because they hold nothing more about the securities or can't yet be explained in full:",
+     "list": [
+      "RES_WALK_DAILY: the walk's totals (usable cash, cash raised, resources) for all leaves. It is stored only on days the total changes (12 days in Idiosyncratic, the last on day 19), and its cumulative net outflows column is empty, so R5 and R7 are used instead.",
+      "RES_MONTHLY: monthly resources and outflows, stored for months 13 to 36 only, outside the one-year horizon the other results cover.",
+      "RES_WALK_SCENARIO: the plan mode per scenario (mode A in every scenario, mode B not available). The mode B columns in RES_SOURCE and RES_WALK_ROW_DAILY are empty for the same reason.",
+      "RUN_DIAGNOSTIC: the run's warnings. None are about securities (they are about contingent capacity rows, known flows and mode B).",
+      "INSTRUMENT_RESULTS: cash flows by instrument from the ALM engine. It has no rows for this run.",
+      "VW_RUN_POSITION, VW_RUN_PLAN_ROW, VW_RUN_WALK_COLLATERAL and the run's copy of the haircuts: copies of the inputs the run took when it started, covered on the input tabs."
+     ]
+    },
+    {
+     "type": "ilst",
+     "path": [
+      "Project",
+      "Step 4 - Results",
+      "Overview"
+     ],
+     "paras": [
+      "Step 4 - Results has a Run picker, a Scenario picker and two tabs: Overview and vs Prior Run (Coming soon). With All Scenarios chosen, Overview shows the Compare table and one curve card per scenario; with one scenario chosen, it shows the headline tiles, the cumulative chart and Ratio by horizon.",
+      "ILST shows the headline results only. The day-0 buffer itself, the cash raised by leaf or walk row, and the haircut losses aren't on any results screen yet: use part 3 or part 4 for those."
+     ],
+     "shots": [
+      {
+       "src": "assets/img/ilst-sec-results-compare.png",
+       "alt": "ILST Step 4 - Results, Overview, All Scenarios - Compare: resources, net outflows, ratio, against the limit, surplus and survival horizon for Base, Market-wide, Idiosyncratic and Combined",
+       "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 4 - Results › Overview, All Scenarios - Compare."
+      },
+      {
+       "src": "assets/img/ilst-sec-results-sizes-buffer.png",
+       "alt": "ILST Overview, All Scenarios: the Combined curve card with the Sizes the buffer badge",
+       "caption": "Screenshot from ILST: the Combined curve card on the All Scenarios Overview, with the Sizes the buffer badge."
+      },
+      {
+       "src": "assets/img/ilst-sec-results-kpis.png",
+       "alt": "ILST Overview, Idiosyncratic: tiles for the 30-day ratio 109.42%, 30-day surplus $204.9M, Reg YY buffer check (30 days) $223.9M, survival horizon 47 days and lowest ratio 67.01% at 1 year",
+       "caption": "Screenshot from ILST: Step 4 - Results › Overview, Idiosyncratic. The Reg YY buffer check tile is the buffer surplus (RES_SUMMARY.BUFFER_SURPLUS), not the buffer."
+      },
+      {
+       "src": "assets/img/ilst-sec-results-curve.png",
+       "alt": "ILST Overview, Idiosyncratic: cumulative chart of liquidity resources (green) against cumulative net outflows (red), crossing at day 47",
+       "caption": "Screenshot from ILST: the Idiosyncratic cumulative chart. The lines cross on the survival day, day 47."
+      },
+      {
+       "src": "assets/img/ilst-sec-results-horizon.png",
+       "alt": "ILST Overview, Idiosyncratic: Ratio by horizon table with cumulative resources, net outflows, ratio and surplus for overnight, 7, 30, 90, 180 days and 1 year",
+       "caption": "Screenshot from ILST: Ratio by horizon, Idiosyncratic."
+      }
+     ],
+     "table": {
+      "columns": [
+       "Result",
+       "Where ILST shows it"
+      ],
+      "rows": [
+       [
+        "Day-0 buffer, by leaf or in total",
+        "Not shown. Only its surplus over 30-day net outflows appears, on the Reg YY buffer check tile."
+       ],
+       [
+        "Reg YY buffer check",
+        "Overview, one scenario: the Reg YY buffer check (30 days) tile ($223.9M). Pass or fail isn't a separate flag; a negative value is a shortfall."
+       ],
+       [
+        "Securities turned into cash, by leaf and day",
+        "Not shown. The monetization and liquidity walk pages aren't built yet."
+       ],
+       [
+        "Walk rows by day",
+        "Not shown."
+       ],
+       [
+        "Haircut losses",
+        "Not shown."
+       ],
+       [
+        "Liquidity resources by horizon",
+        "Overview, one scenario: Ratio by horizon (cumulative resources) and the green line on the chart. All Scenarios: Resources in the Compare table (30 days)."
+       ],
+       [
+        "30-day ratio and surplus",
+        "The Compare table (Ratio, Surplus) and the 30-day ratio and 30-day surplus tiles."
+       ],
+       [
+        "Survival day",
+        "The Compare table (Survival Horizon), the Survival horizon tile, and the day the chart's lines cross."
+       ],
+       [
+        "Binding horizon",
+        "The Lowest ratio tile (67.01% · 1-year)."
+       ],
+       [
+        "Sizes the buffer",
+        "All Scenarios: the Sizes the buffer badge on the scenario's curve card."
+       ]
+      ],
+      "widths": [
+       "32%",
+       "68%"
+      ]
+     }
+    },
+    {
+     "type": "excel",
+     "text": "The workbook works Idiosyncratic only, on purpose a little differently from the Demo Acme run: it rolls one repo and gets 101M of Treasuries back, and has its own outflows. The day-0 buffer ties (2,400.0); securities cash (1,979.9 against 1,881.0), haircut losses (121.0 against 119.0), net outflows, survival day and the buffer check differ for those reasons.",
+     "cells": [
+      [
+       "Results!A59:B66",
+       "Headline results: 30-day ratio (B60 109.96%), 30-day surplus (B61 224.6), binding horizon (B62 1-year) and its ratio (B63 94.73%), survival horizon (B64 248 days), Reg YY buffer excess or shortfall (B65 144.6) and 30-day net outflows (B66 2,255.4)."
+      ],
+      [
+       "Results!A71:H80",
+       "Liquidity resources by horizon: usable cash (row 73), securities turned into cash (row 74, E74 1,979.9 at 30 days), the liquidity buffer (row 75) and liquidity resources (row 80, E80 2,479.9). Columns C to H are overnight, 7, 30, 90, 180 days and 1 year."
+      ],
+      [
+       "Results!A129:D137",
+       "The walk rows at day 30: what each row could raise (column C, mode A) and what the bank draws in priority order (D, mode B), totals in row 137."
+      ],
+      [
+       "Securities!A31:F36",
+       "The day-0 buffer by leaf: unencumbered market value, haircut and buffer holdings (E32 980.0, E33 760.0, E34 160.0, cash E35 500.0, total E36 2,400.0). Results!A116:E124 repeats it."
+      ],
+      [
+       "Monetization Walk!A80:G89",
+       "Cash by horizon per walk row (row 88 total, D88 1,979.9 at 30 days) and haircut losses (row 89, D89 121.0)."
+      ],
+      [
+       "Monetization Walk!A108:AQ474",
+       "The daily walk, day 0 in row 109 to day 365: need (C), inventory added (D to H), capacity open (I to O), mode A used by priority (P to V), cash and haircut loss today (W to Y), cumulative cash (Z; Z139 1,979.9 on day 30) and mode B (AA to AO)."
+      ]
+     ],
+     "images": [
+      {
+       "src": "assets/img/xl-results-kpis.png",
+       "alt": "Excel Results A59:B66: the headline results, 30-day ratio 109.96%, surplus 224.6, binding horizon 1-year at 94.73%, survival 248 days, Reg YY buffer excess 144.6 and 30-day net outflows 2,255.4"
+      },
+      {
+       "src": "assets/img/xl-results-resources.png",
+       "alt": "Excel Results A71:H80: usable cash, securities turned into cash, the liquidity buffer, contingent capacity and liquidity resources at each horizon"
+      },
+      {
+       "src": "assets/img/xl-results-monetization.png",
+       "alt": "Excel Results A129:D137: each walk row, its priority, what it could raise by day 30 and what the bank draws"
+      },
+      {
+       "src": "assets/img/xl-buffer.png",
+       "alt": "Excel Securities A31:F36: the day-0 buffer by leaf after the valuation haircut, plus usable cash and the total"
+      }
+     ]
+    },
+    {
+     "type": "snowflake",
+     "text": "One query per result, all on the latest finished run (set version_name to pick the latest run on a version). R1 to R3 are the Haircut page's run queries; R4 to R7 are new here. Each starts with project_id, scenario_name and version_name in params, and shows the version and scenario names first.",
+     "table": {
+      "columns": [
+       "Result",
+       "Query",
+       "Default rows (Demo Acme)"
+      ],
+      "rows": [
+       [
+        "Day-0 buffer, beside the Excel buffer table",
+        "R1 Excel Output Compare",
+        "5 (Idiosyncratic: 3 leaves, cash, total)"
+       ],
+       [
+        "Day-0 buffer, raw",
+        "R3 Raw day-0 buffer",
+        "1 (Idiosyncratic, SEC_AGY_MBS)"
+       ],
+       [
+        "Every result by scenario, with the Excel cell and ILST screen",
+        "R4 Securities results by scenario",
+        "52 (4 scenarios × 13 results)"
+       ],
+       [
+        "Securities turned into cash and haircut losses, by leaf and day",
+        "R5 Securities turned into cash, by leaf and day",
+        "90 (Idiosyncratic, 3 leaves × days 1 to 30)"
+       ],
+       [
+        "Walk rows by day",
+        "R2 Account trace: raw daily walk rows",
+        "500 (Idiosyncratic, SEC_AGY_MBS: 2 walk rows × 250 stored days)"
+       ],
+       [
+        "Liquidity resources, ratio and surplus by horizon",
+        "R6 Liquidity resources by horizon",
+        "6 (Idiosyncratic, 6 horizons)"
+       ],
+       [
+        "Survival day",
+        "R7 Daily resources against cumulative net outflows",
+        "365 (Idiosyncratic, every day; day 47 flagged)"
+       ]
+      ],
+      "widths": [
+       "40%",
+       "36%",
+       "24%"
+      ]
+     },
+     "queries": [
+      "hc-r-excel",
+      "hc-r-day0",
+      "sec-r-summary",
+      "sec-r-source",
+      "hc-r-trace",
+      "sec-r-horizon",
+      "sec-r-survival"
+     ],
+     "after": "R4's Idiosyncratic rows put the run beside the workbook: the buffer ties at 2,400.0, and the rest differ for the reasons in part 3. R5 day 30 adds up to 1,881.0M of cash and 119.0M of haircut losses, which is R4's figure and RES_SUMMARY.HAIRCUT_LOSSES_30. R7 flags day 47, the same as RES_SUMMARY.SURVIVAL_DAY and ILST's Survival horizon tile.",
+     "tables": [
+      "PROJECT_RUN",
+      "SETUP_VERSION",
+      "PROJECT_SCENARIO",
+      "VW_SETUP_LEAF",
+      "REF_SACCOUNTSETUP",
+      "RES_BUFFER",
+      "RES_SUMMARY",
+      "RES_SOURCE",
+      "RES_WALK_ROW_DAILY",
+      "MON_PLAN_ROW",
+      "RES_HORIZON",
+      "RES_DAILY",
+      "VW_RUN_POSITION"
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "title": "Sources",
+     "text": "Snowflake, Demo Acme dev: RES_SUMMARY, RES_BUFFER, RES_SOURCE, RES_WALK_ROW_DAILY, RES_HORIZON, RES_DAILY, RES_WALK_DAILY, RES_MONTHLY, RES_WALK_SCENARIO, RUN_DIAGNOSTIC and INSTRUMENT_RESULTS for run c7281bd1 (finished 22 Dec 2026, 1:47 PM CST), queried 29 Dec 2026. ILST dev, project 401: Step 4 - Results, Overview, checked 29 Dec 2026. Workbook: Results!A59:B66, A71:H80, A116:E124, A129:D137; Securities!A31:F36; Monetization Walk!A80:G89 and A108:AQ474. 06-assumptions/monetization-walk.md § 11 (buffer at discounted fair value, haircut losses)."
     }
    ]
   }

@@ -307,7 +307,7 @@
               "x": 60.6,
               "y": 42.3,
               "label": "Reg YY buffer check (30 days)",
-              "text": "The day-0 buffer at valuation haircuts compared with the 30-day net stressed need. This is where the valuation haircut shows today."
+              "text": "The buffer surplus: the day-0 buffer at valuation haircuts less the 30-day net stressed need (RES_SUMMARY.BUFFER_SURPLUS; Market-wide 2,346.0M − 1,450.8M = 895.2M). Below zero is a shortfall. This is where the valuation haircut shows today."
             }
           ],
           "caption": "Screenshot from ILST dev (Bank A, as of 09/30/2026, Market-wide).",

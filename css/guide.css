@@ -60,6 +60,10 @@ a:hover { color: var(--navy); }
 .h1-ico .ico { width: 22px; height: 22px; }
 .tab-asm .ico-asm { color: var(--steel); }
 .tab-asm.on .ico-asm { color: var(--navy); }
+.tab-res .ico-res { color: var(--steel); }
+.tab-res.on .ico-res { color: var(--navy); }
+/* A tab's plain-language summary, under its title */
+.main-head .lead { margin: 6px 0 0; max-width: 860px; padding: 10px 14px; border-left: 3px solid var(--steel); background: var(--tint); border-radius: 0 6px 6px 0; font: 400 15px/1.6 'Source Sans 3', system-ui, sans-serif; color: var(--navy); }
 
 /* Left navigation */
 .nav { display: flex; flex-direction: column; gap: 14px; }

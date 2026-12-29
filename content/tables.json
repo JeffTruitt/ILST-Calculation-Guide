@@ -260,8 +260,8 @@
           "schema": "APP_ILST_DATA",
           "kind": "Table",
           "row": "One row per scenario and run: the headline metrics.",
-          "columns": "BATCH_ID, PROJECT_ID, SCENARIO, RESOURCES_30, NET_OUTFLOWS_30, RATIO_30, SURPLUS_30, SURVIVAL_DAY, RATIO_365, BUFFER, BUFFER_SURPLUS, BUFFER_PASSED, HAIRCUT_LOSSES_30",
-          "use": "The check figure for the account trace: with leaf NULL and day_to 30, MODE_A_USED − MODE_A_CASH on R2's securities rows at day 30 adds up to HAIRCUT_LOSSES_30. BUFFER_SURPLUS is the buffer less the 30-day net outflows.",
+          "columns": "BATCH_ID, PROJECT_ID, SCENARIO, RESOURCES_30, NET_OUTFLOWS_30, RATIO_30, SURPLUS_30, BINDING_HORIZON, BINDING_RATIO, SURVIVAL_DAY, RATIO_365, TESTED, SIZES_BUFFER, BUFFER, BUFFER_SURPLUS, BUFFER_PASSED, HAIRCUT_LOSSES_30",
+          "use": "The check figure for the account trace: with leaf NULL and day_to 30, MODE_A_USED − MODE_A_CASH on R2's securities rows at day 30 adds up to HAIRCUT_LOSSES_30. BUFFER_SURPLUS is the buffer less the 30-day net outflows: the figure ILST's Reg YY buffer check tile shows. R4 lays out every result by scenario.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_SUMMARY LIMIT 100;"
         },
         {
@@ -270,8 +270,26 @@
           "kind": "Table",
           "row": "One row per buffer leaf, per day (all 365), scenario and run: the walk's running totals for the leaf.",
           "columns": "BATCH_ID, JOB_ID, PROJECT_ID, SCENARIO, LEAF, KIND (SECURITY or CASH), DAY, INVENTORY, MODE_A_USED, MODE_A_CASH, MODE_B_USED, MODE_B_CASH, INVENTORY_LEFT",
-          "use": "The leaf-level view of the walk: how much of the leaf's inventory its walk rows have used to date and the cash raised (both cumulative), and what is left. No query in the guide reads it; the Securities page's Capacity tab cites it as evidence.",
+          "use": "The leaf-level view of the walk: how much of the leaf's inventory its walk rows have used to date and the cash raised (both cumulative), and what is left. R5 shows it per Securities leaf and day; R4 and R6 add it up across the Securities leaves for the securities cash by day 30 and by horizon.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_SOURCE LIMIT 100;"
+        },
+        {
+          "name": "RES_HORIZON",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per horizon (1, 7, 30, 90, 180 and 365 days), per scenario and run: the ratio by horizon.",
+          "columns": "BATCH_ID, JOB_ID, PROJECT_ID, SCENARIO, HORIZON_DAYS, RESOURCES, NET_OUTFLOWS, RATIO, SURPLUS",
+          "use": "What ILST's Ratio by horizon table shows. RESOURCES is usable cash plus the securities turned into cash by the horizon. R6 reads it.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_HORIZON LIMIT 100;"
+        },
+        {
+          "name": "RES_DAILY",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per day (all 365), per scenario and run: resources against cumulative net outflows.",
+          "columns": "BATCH_ID, JOB_ID, PROJECT_ID, SCENARIO, DAY, RESOURCES_A, RESOURCES_B, OUTFLOW, INFLOW, NET_OUTFLOW, CUM_OUTFLOW, CUM_INFLOW, CUM_NET_OUTFLOWS, NET_POSITION",
+          "use": "The line ILST's cumulative chart draws. The survival day is the first day NET_POSITION is below zero. R7 reads it.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_DAILY LIMIT 100;"
         },
         {
           "name": "RUN_WALK_CAPACITY_STEP",

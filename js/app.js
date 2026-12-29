@@ -19,10 +19,11 @@
   ];
   // a step with `needs` shows only for a calculation whose content has that step;
   // a page whose content has `tabs` shows those instead, each drawn by partsBody;
-  // a tab with "kind": "assumption" carries the assumption marker
+  // a tab with "kind": "assumption" carries the assumption marker, "kind": "results" the results marker
+  var TAB_KINDS = { assumption: 'Input assumption', results: 'Run results' };
   function stepsFor(calc) {
     if (calc.tabs) return calc.tabs.map(function (t) {
-      return { key: t.key, label: t.label, title: t.title || t.label, tab: t, icon: t.kind === 'assumption' ? 'assumption' : '' };
+      return { key: t.key, label: t.label, title: t.title || t.label, tab: t, icon: TAB_KINDS[t.kind] ? t.kind : '' };
     });
     return STEPS.filter(function (s) { return !s.needs || (calc.steps && calc.steps[s.needs]); });
   }
@@ -79,7 +80,9 @@
     excel: '<svg class="ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><rect x="1" y="1" width="22" height="22" rx="4" fill="#107c41"></rect><path d="M7.5 6.8l9 10.4M16.5 6.8l-9 10.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"></path></svg>',
     snowflake: '<svg class="ico" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#29b5e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"></path><path d="M9.5 3.6L12 6l2.5-2.4M9.5 20.4L12 18l2.5 2.4M3.7 10.3l3.2-.9-.9-3.2M17.9 17.7l-.8-3.1 3.2-.9M3.7 13.7l3.2.9-.9 3.2M17.9 6.3l-.8 3.1 3.2.9"></path></svg>',
     // an input assumption, as opposed to the positions it applies to
-    assumption: '<svg class="ico ico-asm" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"></path><circle cx="15" cy="7" r="2.6"></circle><circle cx="9" cy="17" r="2.6"></circle></svg>'
+    assumption: '<svg class="ico ico-asm" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"></path><circle cx="15" cy="7" r="2.6"></circle><circle cx="9" cy="17" r="2.6"></circle></svg>',
+    // what a run produces, as opposed to what goes into it
+    results: '<svg class="ico ico-res" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 21h18"></path><path d="M6 17v-5M11 17V6M16 17v-8M20.5 17v-3"></path></svg>'
   };
   function icon(name) { return ICONS[name] || ''; }
   // "A = b × (1 − haircut[scenario, leaf])" -> bold left side, subscript the bracket
@@ -362,9 +365,10 @@
   function stepTabs(calc, idx) {
     return '<nav class="tabs" aria-label="Steps">' + stepsFor(calc).map(function (s, i) {
       var on = i === idx;
-      return '<a class="tab' + (on ? ' on' : '') + (s.icon === 'assumption' ? ' tab-asm' : '') + '" href="#' + esc(calc.id) + '--' + s.key + '"' + (on ? ' aria-current="step"' : '') +
-        (s.icon === 'assumption' ? ' title="Input assumption"' : '') + '><span class="num">' + (i + 1) + '</span>' + icon(s.icon) + esc(s.label) +
-        (s.icon === 'assumption' ? '<span class="sr-only"> (input assumption)</span>' : '') + '</a>';
+      var kind = TAB_KINDS[s.icon];
+      return '<a class="tab' + (on ? ' on' : '') + (s.icon === 'assumption' ? ' tab-asm' : '') + (s.icon === 'results' ? ' tab-res' : '') + '" href="#' + esc(calc.id) + '--' + s.key + '"' + (on ? ' aria-current="step"' : '') +
+        (kind ? ' title="' + kind + '"' : '') + '><span class="num">' + (i + 1) + '</span>' + icon(s.icon) + esc(s.label) +
+        (kind ? '<span class="sr-only"> (' + kind.toLowerCase() + ')</span>' : '') + '</a>';
     }).join('') + '</nav>';
   }
   function pager(calc, idx) {
@@ -461,10 +465,10 @@
     'trace': function (c) { return partsBody(c.steps.trace); }
   };
   // A part with a `type` is one of the four every tab has, in this order:
-  //   explain   { text | paras, formula, table, list, example, after }
+  //   explain   { text | paras, formula, table, listTitle, list, example, after }
   //   ilst      { path, text, shots: [{ src, alt, caption, markers }], pending: { path, text }, table, after }
   //   excel     { text, cells: [[ "Sheet!A1:B2", "what it holds" ]], images: [{ src, alt, caption }], after }
-  //   snowflake { text, set, query (one query id), after, tables: [table names from tables.json] }
+  //   snowflake { text, set, query (one query id) | queries: [ids], table, after, tables: [table names from tables.json] }
   // Any typed part may add `link: { href, text }`. `title` overrides the heading; the ilst, excel and
   // snowflake headings carry their icon.
   var PART_TITLES = { explain: 'What it is and how it affects results', ilst: 'Where to see it in ILST', excel: 'Where to see it in Excel', snowflake: 'Where to see it in Snowflake' };
@@ -481,6 +485,7 @@
       return paras(p) +
         (p.formula ? '<div class="formula">' + p.formula.map(formulaLine).join('') + '</div>' : '') +
         (p.table ? rulesTable(p.table.columns, p.table.rows, p.table.widths) : '') +
+        (p.listTitle ? '<h3 class="h3">' + esc(p.listTitle) + '</h3>' : '') +
         (p.list ? '<ul class="check-list">' + p.list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
         (p.after ? '<p class="p">' + esc(p.after) + '</p>' : '') +
         (p.example ? '<div class="example"><div class="eyebrow">' + esc(p.exampleLabel || 'Example · Demo Acme') + '</div><p>' + esc(p.example) + '</p></div>' : '');
@@ -501,11 +506,15 @@
         (p.images || []).map(function (im) { return shot(im.src, im.alt, null, im.caption || XL_CAPTION); }).join('');
     },
     snowflake: function (p) {
+      var ids = p.queries || (p.query ? [p.query] : []);
+      var many = ids.length > 1;
       return paras(p) +
-        (p.set ? paramsBox(p.set, [p.query]) : '') +
-        (p.query ? queryList({ scope: 'all', search: false, ids: [p.query] }) : '') +
+        (p.set ? paramsBox(p.set, ids) : '') +
+        (p.table ? rulesTable(p.table.columns, p.table.rows, p.table.widths) : '') +
+        (ids.length ? queryList({ scope: 'all', search: false, ids: ids }) : '') +
         (p.after ? '<p class="p">' + esc(p.after) + '</p>' : '') +
-        (p.tables ? '<h3 class="h3">Tables this query uses</h3><p class="p">Each one\'s key columns and what the query reads from it, with a query that shows its first 100 rows.</p>' +
+        (p.tables ? '<h3 class="h3">' + (many ? 'Tables these queries use' : 'Tables this query uses') + '</h3><p class="p">Each one\'s key columns and what ' +
+          (many ? 'the queries read' : 'the query reads') + ' from it, with a query that shows its first 100 rows.</p>' +
           tableList(p.tables) : '');
     }
   };
@@ -627,7 +636,8 @@
     $body.innerHTML =
       '<main class="main" id="main">' +
         '<div class="main-head"><div class="eyebrow">' + esc(calc.title) + '</div>' +
-          '<h1' + (s.icon ? ' class="h1-ico"' : '') + '>' + icon(s.icon) + '<span>' + (idx + 1) + ' · ' + esc(s.title) + '</span></h1><p>' + esc(subtitle || '') + '</p></div>' +
+          '<h1' + (s.icon ? ' class="h1-ico"' : '') + '>' + icon(s.icon) + '<span>' + (idx + 1) + ' · ' + esc(s.title) + '</span></h1><p>' + esc(subtitle || '') + '</p>' +
+          (s.tab && s.tab.summary ? '<p class="lead">' + esc(s.tab.summary) + '</p>' : '') + '</div>' +
         stepTabs(calc, idx) +
         '<div class="main-body">' + (s.tab ? partsBody(s.tab) : bodies[s.key](calc)) + pager(calc, idx) + '</div>' +
       '</main>' +
