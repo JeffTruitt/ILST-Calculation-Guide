@@ -78,7 +78,7 @@
             "4 · Leaf → buffer eligibility",
             "HQLA level and buffer eligibility belong to the leaf; each position must also pass the flags in the next row. In Demo Acme the HQLA level is the leaf's parent account: Level 1, Level 2A and Level 2B under HQLA, Corporate under Non-HQLA.",
             "The parent accounts in the Chart of accounts tree. Its Attributes tab, where leaf attributes will go, says Coming soon",
-            "No column holds a buffer flag. Read the parent in REF_SACCOUNTSETUP; RES_BUFFER rows with KIND = SECURITY are the leaves the run counted (query R1)",
+            "No column holds a buffer flag. Read the parent in REF_SACCOUNTSETUP; RES_BUFFER rows with KIND = SECURITY are the leaves the run counted (query R1, Excel Output Compare)",
             "Data Input column I, In the buffer?: Yes for the three HQLA leaves, No for SEC_CORP_BBB"
           ],
           [
@@ -387,7 +387,7 @@
       ],
       "workspaceUrl": "https://app.snowflake.com/east-us-2.azure/eha18763/#/workspaces/ws/USER%24/PUBLIC/DEFAULT%24/ILST%20-%20Demo%20Acme.sql",
       "queryGroup": "Securities › Haircut",
-      "queriesIntro": "Click a query to see its SQL, or use Copy to grab it straight away. Every query runs as copied against Demo Acme dev (project 401, Idiosyncratic). The params block at the top holds what you can change: the project number and scenario, and four filters, product_group (e.g. 'Securities'), leaf (e.g. 'SEC_AGY_MBS'), account_num (e.g. 12200) and sec_id (e.g. 'SEC002'). A filter left NULL means all; a query lists only the filters that fit its rows. For another environment, also change the role, warehouse and database."
+      "queriesIntro": "Click a query to see its SQL, or use Copy to grab it straight away. Every query runs as copied against Demo Acme dev (project 401, Idiosyncratic). The params block at the top holds what you can change: the project number and scenario, and four filters, product_group (e.g. 'Securities'), leaf (e.g. 'SEC_AGY_MBS'), account_num (e.g. 12200) and sec_id (e.g. 'SEC002'). A filter left NULL means all; a query lists only the filters that fit its rows. The assumption (A) queries also take a scenario name and a version name (e.g. 'Idiosyncratic', 'Version 3'), typed as names, not numbers; left NULL, they show every scenario and version. To check the run against the workbook, R1, Excel Output Compare, lays the run's buffer out exactly like the Excel buffer table, with the Excel cell on each row. For another environment, also change the role, warehouse and database."
     },
     "excelInput": [
       {
@@ -545,7 +545,7 @@
     "Open the haircut table (step 2) and note each leaf's haircut for that scenario; query A1 shows the same values in Snowflake.",
     "Run query P1 (step 4) for each position's leaf, account and starting balance. Add up the market value by leaf for the positions that are unencumbered and under treasury control. Set leaf or account_num at the top to look at one leaf.",
     "Work out eligible MV × (1 − haircut) per leaf.",
-    "Compare with the run's output: query R1, and Results in ILST (step 3).",
+    "Compare with the run's output: query R1, Excel Output Compare, returns the run's day-0 buffer in the same rows, headings and $M units as the Excel buffer table (Securities!A31:F36), with the Excel cell for each row. Then check Results in ILST (step 3).",
     "For the reference version, follow the same cells in the Excel worked example (steps 5 and 6)."
   ],
   "ifNoTie": [
@@ -553,7 +553,7 @@
     "The wrong haircut: check which scenario the run used, and whether that scenario inherits the table from Base.",
     "Buffer higher than expected: securities pledged to repos are encumbered on day 0 and shouldn't be in it.",
     "Walk cash lower than the buffer suggests: the walk adds collateral haircuts and is limited by capacity and lines.",
-    "Off by a factor: Excel is in $M, Snowflake in dollars."
+    "Off by a factor: Excel is in $M, Snowflake in dollars. Query R1, Excel Output Compare, already shows $M."
   ],
   "sources": [
     {

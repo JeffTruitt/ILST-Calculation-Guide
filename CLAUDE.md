@@ -61,6 +61,7 @@ First build: **Securities › Haircut: valuation** only. Every other assumption 
 - Draw screenshot markers as absolutely positioned circles over the image, using `x` and `y` as percentages of the image's width and height.
 - Look and feel: Console design system, i.e. Source Sans 3; navy `#1a2942` and steel `#4682b4` on a `#f0f2f5` canvas, with white cards (8px radius) and tables defined by rules. Use no emoji.
 - Make it work at phone width: the navigation stacks above the content, and tables and SQL scroll sideways in their own box.
+- **Assumption queries (standing rule):** every assumption (A) query in `queries.json` takes the scenario and version as typed **names** in its `params` CTE: `scenario_name` (e.g. 'Idiosyncratic') and `version_name` (e.g. 'Version 3'), default NULL = all. Never ask the user for an ID or number. The SQL resolves the names itself: `SCENARIONUM` through `APP_ILST_DATA.PROJECT_SCENARIO`, `VERSION_ID` through `APP_ILST_DATA.SETUP_VERSION` ('Version ' || VERSION_NUMBER, as ILST's version picker shows it). `version_name` and `scenario_name` are the first two columns of every A query. See Conventions in `HANDOFF.md`.
 - Copy uses `navigator.clipboard.writeText`.
 - The Open Snowflake link goes to the workspace URL in `securities-haircut.json` (it can't pre-fill SQL).
 
