@@ -13,6 +13,13 @@
       "instrumentType": "sec"
     }
   ],
+  "referenceLabel": "Reference",
+  "reference": [
+    {
+      "name": "Dictionary",
+      "guide": "dictionary"
+    }
+  ],
   "instrumentTypes": [
     {
       "id": "sec",

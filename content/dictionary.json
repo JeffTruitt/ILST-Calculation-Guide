@@ -1,0 +1,155 @@
+{
+  "id": "dictionary",
+  "kind": "dictionary",
+  "name": "Dictionary",
+  "title": "Reference",
+  "intro": "Plain-language meanings of the terms this guide uses. Each entry says what the regulation requires and, separately, how ILST and this guide put it into practice, with links to the sources.",
+  "indexLabel": "Terms",
+  "summaryLabel": "In plain language",
+  "sourcesLabel": "Sources",
+  "sideLabels": {
+    "regulation": "What the regulation says",
+    "ilst": "How ILST uses it",
+    "guide": "In this guide"
+  },
+  "entries": [
+    {
+      "key": "buffer",
+      "term": "Buffer",
+      "aka": "Also called the liquidity buffer. Made up of highly liquid assets (HQLA).",
+      "summary": "The liquidity buffer is the bank's reserve of cash and highly liquid securities that it owns outright, that no one else has a claim on, and that it could turn into cash quickly. Its job is to carry the bank through the first 30 days of a severe stress, when deposits leave and funding is hard to find, without depending on new borrowing. The rule is simple: the buffer must be at least as large as the cash the bank's own stress test says it would lose, net of what comes in, over those 30 days.",
+      "sections": [
+        {
+          "side": "regulation",
+          "title": "Why a bank must hold one",
+          "paras": [
+            "Regulation YY requires a bank holding company to keep a liquidity buffer big enough to meet its net stressed cash-flow need over the 30-day planning horizon of its liquidity stress test, under each of three scenarios: adverse market conditions, a stress specific to the bank (idiosyncratic), and the two combined (12 CFR 252.35(b)(1)). The net stressed cash-flow need is the cash the bank needs over those 30 days less the cash it receives (252.35(b)(2)). The rule says the 30-day stress results are what size the buffer (252.35(a)(4)).",
+            "A foreign bank's U.S. operations have the same requirement under 12 CFR 252.157(c): one buffer for its U.S. intermediate holding company, sized on its 30-day net stressed need (including what it needs to pay its own affiliates), and a separate buffer for its U.S. branches and agencies, sized on the first 14 days. Both must be held in accounts in the United States, and the assets must pass the same tests as below (252.157(c)(7))."
+          ]
+        },
+        {
+          "side": "regulation",
+          "title": "What can go in it",
+          "paras": [
+            "The buffer must be made of highly liquid assets that are unencumbered (252.35(b)(3)). The regulation sets five conditions:"
+          ],
+          "table": {
+            "columns": ["Condition", "What the regulation requires"],
+            "rows": [
+              ["Highly liquid", "Cash; assets that meet the high-quality liquid asset (HQLA) criteria in Regulation WW, 12 CFR 249.20; or another asset the bank shows the Federal Reserve has low credit and market risk, trades in an active two-way market, and is the kind investors buy in a crisis (252.35(b)(3)(i))."],
+              ["Unencumbered", "Free of any legal, contractual or other restriction on selling it promptly, and not pledged to secure any transaction. An asset pledged to a central bank or a government-sponsored enterprise such as a Federal Home Loan Bank still counts, as long as no credit is currently drawn against it (252.35(b)(3)(ii)). The Federal Reserve's Regulation YY FAQ confirms this, and adds that an asset that isn't highly liquid doesn't count just because it is pre-positioned there."],
+              ["Valued at a discount", "Each asset is counted at its fair market value less a discount for its credit risk and price volatility (252.35(b)(3)(iii))."],
+              ["Under the liquidity function's control", "The assets must be controlled by the team that manages the bank's liquidity risk (usually treasury), and the bank must be able to show it can turn them into cash in each scenario (252.35(b)(3)(iv))."],
+              ["Diversified", "No significant concentration by issuer, sector, region or similar factor, except cash and securities issued or guaranteed by the U.S. government, a U.S. government agency or a U.S. government-sponsored enterprise (252.35(b)(3)(v))."]
+            ],
+            "widths": ["26%", "74%"]
+          }
+        },
+        {
+          "side": "regulation",
+          "title": "Highly liquid assets: Levels 1, 2A and 2B",
+          "paras": [
+            "Regulation WW, the Liquidity Coverage Ratio (LCR) rule, sorts high-quality liquid assets into three levels in 12 CFR 249.20. The haircuts and caps in the table come from the next section, 12 CFR 249.21, which works out the LCR's HQLA amount."
+          ],
+          "table": {
+            "columns": ["Level", "Examples (12 CFR 249.20)", "LCR haircut (249.21(b))", "LCR cap (249.21(d) and (e))"],
+            "rows": [
+              ["Level 1", "Reserve Bank balances (cash at the Fed); U.S. Treasury securities; securities fully guaranteed by a U.S. government agency, such as Ginnie Mae; zero-risk-weight sovereign and supranational debt", "None: counted at full fair value", "No cap"],
+              ["Level 2A", "Investment-grade securities of U.S. government-sponsored enterprises senior to preferred stock, such as Fannie Mae and Freddie Mac mortgage-backed securities; sovereign debt with a risk weight of 20% or less", "15%: counted at 85% of fair value", "Level 2A and 2B together at most 40% of the total"],
+              ["Level 2B", "Investment-grade corporate debt; Russell 1000 equities; investment-grade municipal obligations", "50%: counted at 50% of fair value", "Level 2B at most 15% of the total"]
+            ],
+            "widths": ["12%", "48%", "20%", "20%"]
+          },
+          "after": "Regulation YY borrows only the list of which assets qualify (the 249.20 criteria). It doesn't apply the LCR's 15% and 50% haircuts or its 40% and 15% caps to the buffer; instead, the bank sets its own discount for each asset's credit risk and price volatility (252.35(b)(3)(iii)). The caps in 249.21 are written as formulas (Level 2 capped at 0.6667 times Level 1, Level 2B at 0.1765 times Level 1 plus 2A), which work out to the 40% and 15% shares above."
+        },
+        {
+          "side": "ilst",
+          "title": "The conditions a position must meet in ILST",
+          "paras": [
+            "ILST decides buffer eligibility one position at a time, from five fields in the bank's position file (FR 2052a INVESTMENTS layout). A position counts only if it passes all five. Where its account sits in the chart of accounts doesn't decide it."
+          ],
+          "table": {
+            "columns": ["Condition", "Field", "Must be", "What it means"],
+            "rows": [
+              ["Qualifying collateral class", "CollateralClass", "A code ending in -Q", "The -Q suffix means the asset meets the Regulation WW 249.20 tests. Appendix A of the ILST data dictionary maps each code to its level: A-0-Q (cash) and A-1-Q (Treasuries) are Level 1, G-2-Q (GSE mortgage-backed securities) is Level 2A, IG-1-Q (investment-grade corporate debt) and IG-2-Q (investment-grade municipal bonds) are Level 2B. The same asset types without the suffix, such as IG-1, are non-HQLA and stay out."],
+              ["Unencumbered", "Unencumbered", "TRUE", "Not securing drawn funding (repo, FHLB advance, collateralized deposit) and not posted as margin. A security pre-positioned at an FHLB or the Fed with no advance drawn against it stays in, as Regulation YY allows. A blank is rejected, never read as TRUE."],
+              ["Under treasury control", "TreasuryControl", "TRUE", "Meets the operational requirements for the buffer, chiefly that the liquidity function controls it (252.35(b)(3)(iv)(A)). A FALSE position stays on its account but is left out of the buffer and listed in the run's data checks."],
+              ["Settled", "SettlementIndicator", "Settled", "Keeps a purchase that hasn't settled yet out of the buffer. A blank is rejected, never read as Settled."],
+              ["Long", "LongShortIndicator", "Long", "Keeps a short position, a security the bank has sold but doesn't own, out of the buffer. A blank is rejected, never read as Long."]
+            ],
+            "widths": ["18%", "18%", "14%", "50%"]
+          },
+          "after": "Settled and long aren't listed separately in the regulation. They are ILST's way of making sure the bank actually owns the security on the as-of date. ILST doesn't show a position's collateral class or flags on any screen; the Securities page's Buffer eligibility tab gives a Snowflake query that lists each security with its class, level, flags and the reason it is in or out."
+        },
+        {
+          "side": "ilst",
+          "title": "How ILST calculates the day-0 buffer",
+          "paras": [
+            "The buffer is measured on day 0, the project's as-of date, before any stress-day cash flows. For each account (leaf), ILST adds up the market value of the positions that pass all five conditions, takes off the valuation haircut entered for that leaf and scenario, then adds the bank's usable cash at the Federal Reserve."
+          ],
+          "formula": [
+            "Day-0 buffer = Σ eligible market value[leaf] × (1 − valuation haircut[scenario, leaf]) + usable cash at the Fed"
+          ],
+          "after": "The valuation haircut is the bank's own discount for credit risk and price volatility, entered per leaf and scenario in Assumption tables › Haircut: valuation (ILST_HAIRCUT). This is the discount Regulation YY asks for in 252.35(b)(3)(iii); it is not the LCR's 15% or 50%, and ILST applies no Level 2 caps to the buffer. A run stores the result in RES_BUFFER, one row per leaf plus cash, with the total in RES_SUMMARY.BUFFER."
+        },
+        {
+          "side": "ilst",
+          "title": "Worked example: Demo Acme, Idiosyncratic scenario",
+          "paras": [
+            "Four holdings make up Demo Acme's day-0 buffer of $2,400M in the Idiosyncratic scenario:"
+          ],
+          "table": {
+            "columns": ["Holding", "Collateral class (level)", "Eligible market value", "Valuation haircut", "Buffer value"],
+            "rows": [
+              ["U.S. Treasuries (SEC001)", "A-1-Q (Level 1)", "$1,000M", "2%", "$980M"],
+              ["Agency mortgage-backed securities (SEC002)", "G-2-Q (Level 2A)", "$800M", "5%", "$760M"],
+              ["Investment-grade municipal bonds (SEC004)", "IG-2-Q (Level 2B)", "$200M", "20%", "$160M"],
+              ["Cash at the Federal Reserve", "Cash (Level 1)", "$500M", "None", "$500M"],
+              ["Day-0 buffer", "", "$2,500M", "", "$2,400M"]
+            ],
+            "widths": ["30%", "20%", "18%", "14%", "18%"]
+          },
+          "list": [
+            "Left out: the BBB corporate bond (SEC005, $20M). It is unencumbered, under treasury control, settled and long, but its collateral class is IG-1, with no -Q suffix, so it is non-HQLA. Its class is the only reason it is out.",
+            "Left out: $100M of agency mortgage-backed securities (SEC006), posted as derivative variation margin, so encumbered. That is why the agency MBS leaf has $800M in the buffer out of $900M held.",
+            "Left out: $204M and $102M of Treasuries (SEC007 and SEC008), pledged to two repos, so encumbered."
+          ],
+          "example": "Illustration only: under the LCR's haircuts instead of the bank's, the agency MBS would count at 85% ($680M) and the municipal bonds at 50% ($100M). Regulation YY asks for the bank's own discount, which is why ILST uses the scenario haircuts above.",
+          "exampleLabel": "For comparison · not used by ILST"
+        },
+        {
+          "side": "ilst",
+          "title": "The buffer check: buffer against 30-day net outflows",
+          "paras": [
+            "Regulation YY's test is that the buffer covers the 30-day net stressed cash-flow need in every scenario. ILST compares each scenario's day-0 buffer with its net outflows over days 1 to 30 (outflows less inflows). The surplus is the buffer less the net outflows; a negative surplus means the buffer is short. The buffer's own sales and repos aren't counted as inflows in the net outflows, so nothing is counted twice. A run stores all three in RES_SUMMARY: BUFFER, NET_OUTFLOWS_30 and BUFFER_SURPLUS."
+          ],
+          "example": "In the Excel worked example, Idiosyncratic scenario, the day-0 buffer of $2,400M is set against a 30-day net stressed cash-flow need of $2,255.4M, so the check passes with $144.6M to spare.",
+          "exampleLabel": "Example · Excel worked example"
+        },
+        {
+          "side": "guide",
+          "title": "Where to see it in this guide",
+          "links": [
+            { "href": "#securities--buffer-eligibility", "text": "Securities › Buffer eligibility", "note": "which positions count, with the Snowflake query that lists each security's collateral class, level, flags and reason." },
+            { "href": "#securities--haircut", "text": "Securities › Haircut: valuation", "note": "the haircut that turns eligible market value into buffer value, by leaf and scenario." },
+            { "href": "#securities--results", "text": "Securities › Results", "note": "the buffer and the 30-day check in a run's results." },
+            { "href": "#securities-haircut--what", "text": "Haircut: valuation guide", "note": "the full calculation in six steps, from ILST to Snowflake to the Excel buffer table (Securities!A31:F36)." }
+          ]
+        }
+      ],
+      "sources": [
+        { "text": "12 CFR 252.35, Liquidity stress testing and buffer requirements (Regulation YY), eCFR", "href": "https://www.ecfr.gov/current/title-12/chapter-II/subchapter-A/part-252/subpart-D/section-252.35", "note": "paragraphs (a)(4) and (b)" },
+        { "text": "12 CFR 252.157, Liquidity stress testing and buffer requirements for foreign banking organizations with combined U.S. assets of $100 billion or more (Regulation YY), eCFR", "href": "https://www.ecfr.gov/current/title-12/chapter-II/subchapter-A/part-252/subpart-O/section-252.157", "note": "paragraph (c)" },
+        { "text": "12 CFR 249.20, High-quality liquid asset criteria (Regulation WW), eCFR", "href": "https://www.ecfr.gov/current/title-12/chapter-II/subchapter-A/part-249/subpart-C/section-249.20" },
+        { "text": "12 CFR 249.21, High-quality liquid asset amount (Regulation WW), eCFR", "href": "https://www.ecfr.gov/current/title-12/chapter-II/subchapter-A/part-249/subpart-C/section-249.21", "note": "Level 2A and 2B haircuts and caps" },
+        { "text": "Federal Reserve, Regulation YY frequently asked questions", "href": "https://www.federalreserve.gov/supervisionreg/legalinterpretations/reg-yy-frequently-asked-questions.htm", "note": "pre-positioned assets and the buffer (posted 8/13/2024)" },
+        { "doc": "ILST_Data_Dictionary_v1.0.html", "where": "INVESTMENTS fields CollateralClass, Unencumbered, TreasuryControl, SettlementIndicator, LongShortIndicator; Appendix A, collateral class codes and HQLA levels" },
+        { "doc": "06-assumptions/monetization-walk.md", "where": "§ 9 How the results use it (Reg YY buffer check); § 11 Regulatory basis" },
+        { "doc": "01-regulatory/reg-ww-249.20-hqla-criteria.md", "where": "Levels, haircuts and caps; Reg YY uses the 249.20 criteria without the 249.21 caps" },
+        { "doc": "00-sources/fed/reg-yy/12-cfr-252-regulation-yy.txt and 00-sources/fed/reg-ww/12-cfr-249-regulation-ww.txt", "where": "local copies of the eCFR text" },
+        { "doc": "source-data/INVESTMENTS.csv", "where": "Demo Acme positions SEC001 to SEC008" },
+        { "doc": "source-data/ilst-mvp-worked-example.xlsx", "where": "Securities!A31:F36, the day-0 buffer table" }
+      ]
+    }
+  ]
+}

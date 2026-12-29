@@ -155,7 +155,7 @@
     $nav.innerHTML =
       '<nav class="nav" aria-label="Assumption tables">' +
         '<a class="nav-q' + (route.page === 'queries' ? ' on' : '') + '" href="#queries">' + icon('db') + '<span class="grow">Snowflake queries</span><span aria-hidden="true">›</span></a>' +
-        pageList +
+        pageList + navReference(route) +
         '<div class="nav-filter"><label class="eyebrow" for="inst">Instrument type</label>' +
           '<select id="inst">' + options + '</select>' +
           '<span class="nav-count">' + n + (n === 1 ? ' assumption table' : ' assumption tables') + (live ? ' · ' + live + ' with a guide' : '') + '</span></div>' +
@@ -171,6 +171,16 @@
     document.getElementById('nav-tables').addEventListener('toggle', function (e) {
       state.navOpen = e.target.open;
     });
+  }
+  // reference pages (e.g. the Dictionary), listed under referenceLabel in assumption-tables.json
+  function navReference(route) {
+    var refs = state.tables.reference || [];
+    if (!refs.length) return '';
+    return '<div class="nav-pages">' + (state.tables.referenceLabel ? '<div class="eyebrow">' + esc(state.tables.referenceLabel) + '</div>' : '') +
+      '<ul class="nav-list">' + refs.map(function (pg) {
+        var on = route.calc === pg.guide;
+        return '<li><a class="nav-item' + (on ? ' on' : '') + '" href="#' + esc(pg.guide) + '"' + (on ? ' aria-current="page"' : '') + '><span>' + esc(pg.name) + '</span></a></li>';
+      }).join('') + '</ul></div>';
   }
   // open on wide screens; on phones closed until the user opens it
   function navOpen() {
@@ -679,8 +689,10 @@
     var route = parseRoute();
     if (!route) { location.replace('#' + firstCalc() + '--what'); return; }
     renderNav(route);
+    var calc = state.calcs[route.calc];
     if (route.page === 'queries') renderQueries();
-    else renderStep(state.calcs[route.calc], route.step);
+    else if (calc.kind) return renderKind(calc, route.step);
+    else renderStep(calc, route.step);
     window.scrollTo(0, 0);
     measureChrome();
   }
@@ -700,6 +712,22 @@
   window.addEventListener('resize', measureChrome);
   if (window.ResizeObserver) new ResizeObserver(measureChrome).observe(document.querySelector('.top'));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureChrome);
+  // A page whose content sets "kind" is drawn by window.ILSTGuide.renderers[kind] (e.g. js/dictionary.js):
+  // renderer(calc, key, api) returns the page's HTML; the element with id "<calc-id>--<key>" is scrolled to.
+  var hook = window.ILSTGuide = window.ILSTGuide || { renderers: {} };
+  hook.renderers = hook.renderers || {};
+  var api = { esc: esc, h2: h2, icon: icon, rulesTable: rulesTable, formulaLine: formulaLine, explain: function (p) { return PART_BODIES.explain(p); } };
+  function renderKind(calc, key) {
+    var draw = hook.renderers[calc.kind];
+    $title.textContent = calc.name;
+    $step.hidden = true;
+    document.title = calc.name + ' · ILST Calculation Guide';
+    $body.innerHTML = draw ? draw(calc, key, api) :
+      '<div class="main"><div class="error">No renderer for "' + esc(calc.kind) + '".</div></div>';
+    measureChrome();
+    var target = document.getElementById(calc.id + '--' + key);
+    if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+  }
 
   /* ---------- boot ---------- */
   Promise.all([getJSON('content/assumption-tables.json'), getJSON('content/queries.json'),
@@ -712,7 +740,7 @@
       state.tables.instrumentTypes.forEach(function (g) {
         g.tables.forEach(function (t) { if (t.guide && ids.indexOf(t.guide) < 0) ids.push(t.guide); });
       });
-      (state.tables.pages || []).forEach(function (pg) { if (pg.guide && ids.indexOf(pg.guide) < 0) ids.push(pg.guide); });
+      (state.tables.pages || []).concat(state.tables.reference || []).forEach(function (pg) { if (pg.guide && ids.indexOf(pg.guide) < 0) ids.push(pg.guide); });
       return Promise.all(ids.map(function (id) { return getJSON('content/' + id + '.json'); }));
     })
     .then(function (calcs) {

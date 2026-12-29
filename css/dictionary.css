@@ -1,0 +1,31 @@
+/* Dictionary page (js/dictionary.js); uses the Console tokens in css/guide.css */
+.dict-index { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.dict-index ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.dict-chip { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--field); background: #fff; color: var(--navy); font-size: 13px; font-weight: 600; text-decoration: none; }
+.dict-chip:hover { background: #e3e8ee; color: var(--navy); }
+.dict-chip.on { background: var(--navy-2); border-color: var(--navy-2); color: #fff; }
+
+.dict-entry { display: flex; flex-direction: column; gap: 16px; min-width: 0; scroll-margin-top: calc(var(--top-h) + 12px); }
+.dict-entry + .dict-entry { padding-top: 24px; border-top: 1px solid var(--rule-strong); }
+.dict-head { display: flex; flex-direction: column; gap: 4px; }
+.dict-term { margin: 0; font-size: 20px; font-weight: 700; color: var(--navy); }
+.dict-term a { color: inherit; text-decoration: none; }
+.dict-term a:hover { text-decoration: underline; }
+.dict-aka { margin: 0; font-size: 13px; color: var(--slate); }
+
+.dict-sec { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--line); }
+.dict-sec-regulation { border-left-color: var(--steel); }
+.dict-sec-ilst { border-left-color: var(--navy); }
+.dict-side { color: var(--slate); }
+.dict-sec-regulation .dict-side { color: var(--link); }
+.dict-sec-ilst .dict-side { color: var(--navy); }
+.dict-sec-title { margin: 0; font-size: 15px; font-weight: 600; color: var(--navy); }
+.dict-links { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; color: var(--text); }
+.dict-links a { font-weight: 600; }
+.dict-links span { color: var(--muted); }
+.dict-entry .sources a { overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .dict-sec { padding-left: 10px; }
+  .dict-term { font-size: 18px; }
+}
