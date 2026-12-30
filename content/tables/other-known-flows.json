@@ -1,0 +1,24 @@
+{
+  "tables": [
+    {
+      "name": "PROJECT_KNOWN_FLOW",
+      "schema": "APP_ILST_DATA",
+      "kind": "Table",
+      "row": "One row per known future flow entered on a project: a set amount on a set date, on a leaf.",
+      "columns": "PROJECT_ID, FLOW_ID, LEAF, NAME, AMOUNT, FLOW_DATE, SOURCE (ENTERED, or brought in from another project or run: SOURCE_PROJECT_ID, SOURCE_BATCH_ID), CONFIRMED, IS_NEW, ITEM_REVISION, UPDATED_BY_NAME, UPDATED_AT",
+      "use": "The project input behind Step 2 - Inputs, Known future flows. It belongs to the project, not to an assumption version, and the run takes a copy when it starts. The % of known flows paid (ILST_KNOWN_FLOW_PCT) decides how much of each is paid in each scenario.",
+      "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.PROJECT_KNOWN_FLOW LIMIT 100;",
+      "group": "Project and run"
+    },
+    {
+      "name": "VW_RUN_BUSINESS_DAY",
+      "schema": "APP_ILST_DATA",
+      "kind": "View",
+      "row": "One row per calendar day of a run's horizon: whether it is a business day and the business day a flow due that day is paid on.",
+      "columns": "BATCH_ID, DAY (calendar days from the as-of date), IS_BUSINESS_DAY (1 or 0), BUSINESS_DAY, BUSINESS_DATE",
+      "use": "Shows why a flow due on a weekend lands later in the run, such as a repo due on Saturday 14 Nov 2026 (day 45) paid on Monday 16 Nov (day 47). The funding and known-flow queries add the business date to each RES_LEAF_DAILY row from it.",
+      "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.VW_RUN_BUSINESS_DAY LIMIT 100;",
+      "group": "Results"
+    }
+  ]
+}

@@ -1,0 +1,617 @@
+{
+  "name": "Other: known future flows",
+  "title": "Other: known future flows · by product group",
+  "stepWord": "Tab",
+  "tabs": [
+    {
+      "key": "positions",
+      "label": "Positions",
+      "title": "Positions",
+      "kind": "position",
+      "subtitle": "What this product group is in ILST, which accounts belong to it, and why they hold no positions: their flows are entered on the project instead. Also what the ILST-AUTO-BASELINE account is.",
+      "summary": "Some payments the bank already knows about are not loans or deposits at all: a dividend it has declared, a tax bill, loans it has promised to fund next month. They are entered on the project as amounts on dates, against the accounts in this group, rather than loaded from the position file. The next tabs show those entries and how much of each is assumed to be paid in each scenario.",
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "Product group names: ILST Assumption Library › Chart of accounts › Accounts (Product Group column, captured in .playwright-mcp/coa.yml) and REF_ASSUMPTION_PRODUCT_GROUP; 04-data-architecture/ilst-product-groupings.md (aliases Known future flows, Dividends & taxes). 06-assumptions/mvp-assumption-catalog.md § 4.11; 06-assumptions/project-inputs/known-future-flows.md. Workbook: Data Input!A75:I101. Snowflake, Demo Acme dev: PROJECT, REF_SACCOUNTSETUP, VW_SETUP_LEAF, SETUP_VERSION, PROJECT_KNOWN_FLOW and the six position views, queried 29 Dec 2026."
+        }
+      ],
+      "parts": [
+        {
+          "type": "explain",
+          "title": "What Other: known future flows is",
+          "paras": [
+            "Other: known future flows is the product group (PRODUCTGROUPID = 11 in REF_SACCOUNTSETUP) for outflows that are known amounts on known dates but aren't positions: a declared dividend, an estimated tax payment, committed loans still to fund. ILST shows the group as Other: known future flows on its Chart of accounts screen; Jess's product-groupings document calls it Known future flows (also Dividends & taxes). Its leaves carry no positions in the position file. The amounts and dates are a project input, entered or brought in on the project's Step 2 - Inputs (next tab), and the one assumption REF_ASSUMPTION_PRODUCT_GROUP links to the group, % of known flows paid, says how much of each is paid in each scenario. The calc engine has nothing to do here: these flows never reach it.",
+            "In Demo Acme (project 401, setup version 1103, which ILST shows as Version 3) three leaves have this product group. This is an example: your chart of accounts has its own leaves."
+          ],
+          "table": {
+            "columns": [
+              "Account",
+              "Leaf",
+              "Title",
+              "Sits under",
+              "In Demo Acme"
+            ],
+            "rows": [
+              [
+                "41000",
+                "OTH_DIVIDEND",
+                "Dividend",
+                "EQUITY › CAPITAL_ACTIONS › DIVIDENDS",
+                "No positions. One known flow: the quarterly dividend, 30M on 14 Nov 2026."
+              ],
+              [
+                "42000",
+                "OTH_TAX",
+                "Tax payment",
+                "OTHER_LIABILITIES › TAXES",
+                "No positions. Two known flows: the estimated tax payment, 15M on 14 Dec 2026, and the mortgage pipeline, 20M on 15 Oct 2026 (booked here; the workbook has it on LN_PIPELINE_MTG)."
+              ],
+              [
+                "903201",
+                "ILST-AUTO-BASELINE",
+                "ILST-AUTO efeb8aa2 2.1 baseline account",
+                "Nothing: a top-level account",
+                "No positions, no known flows, 0% paid in every scenario, no results. A test account; see below."
+              ]
+            ],
+            "widths": [
+              "9%",
+              "17%",
+              "20%",
+              "22%",
+              "32%"
+            ]
+          },
+          "listTitle": "What ILST-AUTO-BASELINE is",
+          "list": [
+            "It is an account added by an automated test, not a bank account. Its title, ILST-AUTO efeb8aa2 2.1 baseline account, follows the setup version it arrived with: version 1103 (Version 3) was created and published on 17 Dec 2026 from Version 2 with the reason ILST-AUTO efeb8aa2 2.1 baseline (SETUP_VERSION.REASON), that is, test run efeb8aa2, case 2.1, baseline.",
+            "Account 903201 exists only in Version 3. It sits at the top of the chart with no parent, has the Other: known future flows product group, and Version 3's % of known flows paid has a row for it at 0% in every scenario.",
+            "Nothing uses it: no position on any of the six position views, no known flow on project 401, and no row in the run's results. It changes no result.",
+            "Jess's documents don't mention it; it appears only in the capture of ILST's Chart of accounts screen (.playwright-mcp/coa.yml), with Product Group Other: known future flows and no parent."
+          ]
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Chart of accounts",
+            "Accounts"
+          ],
+          "text": "Which leaves belong to this group is set in Assumption Library › Chart of accounts › Accounts: in the setup version the project uses, the Product Group column says Other: known future flows for 41000, 42000 and 903201, and for the accounts above the first two (DIVIDENDS, TAXES, CAPITAL_ACTIONS, OTHER_LIABILITIES and EQUITY carry it too). On the project's Step 1 - Data, By chart, these leaves show no records: there is nothing to load.",
+          "pending": {
+            "path": [
+              "Assumption Library",
+              "Chart of accounts",
+              "Accounts"
+            ],
+            "text": "Version 3, the Other: known future flows rows, including ILST-AUTO-BASELINE at the top level."
+          },
+          "capture": {
+            "menuPath": "Assumption Library › Chart of accounts › Accounts (Version 3)",
+            "what": "The Accounts grid on the Other: known future flows rows: 41000 OTH_DIVIDEND, 42000 OTH_TAX and 903201 ILST-AUTO-BASELINE (parent shown as a dash), with the Product Group column reading Other: known future flows.",
+            "crop": "The grid header and those rows; the ILST-AUTO-BASELINE row may be far from the other two, so two crops are fine."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook's chart of accounts files these leaves under its Other product tab, together with the mortgage pipeline leaf LN_PIPELINE_MTG, which ILST's chart has as a Loans leaf. It has no ILST-AUTO-BASELINE account.",
+          "items": [
+            {
+              "image": "assets/img/other-known-flows-xl-chart.png",
+              "alt": "Excel Data Input A75:I101 (other rows hidden): the chart of accounts rows for LN_PIPELINE_MTG, OTH_DIVIDEND and OTH_TAX, all on the Other product tab",
+              "cells": [
+                {
+                  "cell": "Data Input!A100:C101",
+                  "holds": "OTH_DIVIDEND (41000) and OTH_TAX (42000): account, leaf and name."
+                },
+                {
+                  "cell": "Data Input!D100:F101",
+                  "holds": "L1 Other, L2 Capital actions and Taxes, product tab Other."
+                },
+                {
+                  "cell": "Data Input!A84:F84",
+                  "holds": "LN_PIPELINE_MTG (13400), a Loans leaf whose product tab the workbook sets to Other, because the pipeline is a known flow."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query P1 lists every leaf with this product group, any position found on it in the six position views at the as-of date (none: these leaves carry no positions), and how many known future flows are entered on it for the project and their total. Set leaf in params to narrow it; sec_id narrows the positions, so with no positions it returns nothing.",
+          "query": "other-known-flows-p-positions",
+          "after": "Default rows (Demo Acme, as of 2026-09-30): 3. OTH_DIVIDEND: 1 flow, 30,000,000; OTH_TAX: 2 flows, 35,000,000; ILST-AUTO-BASELINE: none. SOURCE_VIEW, SEC_ID and BALANCE are blank on every row: no position on any view.",
+          "tables": [
+            "PROJECT",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LEAF",
+            "PROJECT_KNOWN_FLOW",
+            "VW_ILST_INVESTMENT_POSITION_FACT",
+            "VW_ILST_LOAN_POSITION_FACT",
+            "VW_ILST_DEPOSIT_POSITION_FACT",
+            "VW_ILST_BORROWING_POSITION_FACT",
+            "VW_ILST_DERIVATIVE_POSITION_FACT",
+            "VW_ILST_OTHER_POSITION_FACT"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "known-flows",
+      "label": "Known future flows",
+      "title": "Known future flows",
+      "kind": "assumption",
+      "subtitle": "The amounts and dates entered on the project, and the business day each lands on in the run.",
+      "summary": "These are the specific payments the bank knows are coming: each one has a name, an amount, a date and the account it belongs to. They are entered for each project, because they change from one period to the next, and every scenario starts from the same list. A payment due on a weekend is made on the next business day.",
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 4.11; 06-assumptions/project-inputs/known-future-flows.md. Workbook: Data Input!A55:E59; Other!A20:C26. Snowflake, Demo Acme dev: PROJECT_KNOWN_FLOW, VW_RUN_BUSINESS_DAY, RES_LEAF_DAILY and RUN_DIAGNOSTIC for run c7281bd1 (project 401, Version 3, finished 22 Dec 2026), queried 29 Dec 2026."
+        }
+      ],
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "Known future flows are a project input (PROJECT_KNOWN_FLOW), not part of the signed-off assumption library: each row is a leaf, a name, an amount and a date, entered by hand or brought in from another project or run, and marked confirmed. The run takes a copy when it starts. Each flow falls on its date's business day: a date on a weekend or holiday moves to the next business day, and the run records the move as a kff_flow_moved warning. How much of it is paid is the next tab.",
+            "Project 401's three flows, all entered by hand and confirmed:"
+          ],
+          "table": {
+            "columns": [
+              "Flow",
+              "Leaf",
+              "Amount",
+              "Date",
+              "Paid on"
+            ],
+            "rows": [
+              [
+                "102 Mortgage pipeline: committed loans funding",
+                "OTH_TAX",
+                "20.0M",
+                "Thu 15 Oct 2026 (day 15)",
+                "Day 15"
+              ],
+              [
+                "1 Quarterly dividend",
+                "OTH_DIVIDEND",
+                "30.0M",
+                "Sat 14 Nov 2026 (day 45)",
+                "Day 47, Mon 16 Nov"
+              ],
+              [
+                "101 Estimated tax payment",
+                "OTH_TAX",
+                "15.0M",
+                "Mon 14 Dec 2026 (day 75)",
+                "Day 75"
+              ]
+            ],
+            "widths": [
+              "34%",
+              "16%",
+              "12%",
+              "22%",
+              "16%"
+            ]
+          },
+          "example": "The evidence it changes results (latest Demo Acme run): every flow paid in full shows up as a KNOWN_FLOW outflow of exactly its amount on its business day: 20M on day 15 and 15M on day 75 in every scenario, and the dividend's 30M on day 47 in Base and Market-wide. RUN_DIAGNOSTIC holds the warning 'Known flow for OTH_DIVIDEND on 2026-11-14 is not a business day; moved to 2026-11-16 (day 47)' for those two scenarios.",
+          "listTitle": "Found but not documented here",
+          "list": [
+            "The pipeline flow is booked on OTH_TAX in Demo Acme; the workbook books it on LN_PIPELINE_MTG, a Loans leaf. Version 3's % of known flows paid has no row for LN_PIPELINE_MTG, so it couldn't be booked there as set up.",
+            "RUN_KNOWN_FLOW, the run's copy of the three flows: the same values, not used by the queries here."
+          ]
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Project",
+            "Step 2 - Inputs",
+            "Known future flows"
+          ],
+          "text": "Known future flows are entered per project on Step 2 - Inputs (06-assumptions/project-inputs/known-future-flows.md): one row per flow with its leaf, name, amount and date, and whether it is confirmed. They belong to the project, so every scenario and assumption version uses the same list.",
+          "pending": {
+            "path": [
+              "Project",
+              "Step 2 - Inputs",
+              "Known future flows"
+            ],
+            "text": "Project 401: the quarterly dividend, the estimated tax payment and the mortgage pipeline."
+          },
+          "capture": {
+            "menuPath": "Projects › project 401 › Step 2 - Inputs › Known future flows",
+            "what": "The known future flows list with the three rows: Quarterly dividend (OTH_DIVIDEND, 30M, 14 Nov 2026), Estimated tax payment (OTH_TAX, 15M, 14 Dec 2026) and Mortgage pipeline: committed loans funding (OTH_TAX, 20M, 15 Oct 2026).",
+            "crop": "The list header and its three rows."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook lists the same three flows with their day numbers. It books the pipeline on LN_PIPELINE_MTG and leaves the dividend on day 45, where the run pays it on day 47.",
+          "items": [
+            {
+              "image": "assets/img/other-known-flows-xl-input.png",
+              "alt": "Excel Data Input A55:E59: the known future flows for this run, leaf, name, amount, date and day",
+              "cells": [
+                {
+                  "cell": "Data Input!A57:E57",
+                  "holds": "LN_PIPELINE_MTG, mortgage pipeline: 20 on 15 Oct 2026, day 15."
+                },
+                {
+                  "cell": "Data Input!A58:E58",
+                  "holds": "OTH_DIVIDEND, quarterly dividend: 30 on 14 Nov 2026, day 45."
+                },
+                {
+                  "cell": "Data Input!A59:E59",
+                  "holds": "OTH_TAX, estimated tax payment: 15 on 14 Dec 2026, day 75."
+                }
+              ]
+            }
+          ],
+          "notPictured": [
+            {
+              "cell": "Other!A23:C26",
+              "holds": "The Other tab's copy of the three flows, by leaf, amount and day."
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query A1 lists each known future flow on the project for each version and scenario: its leaf, name, source, confirmed flag, amount and date, the calendar day, the business day the run moved it to, the % paid for its leaf and scenario, the amount that gives, and what the latest run paid on that leaf and day. version_name and scenario_name come first; set them in params by name; NULL shows all. leaf narrows it the same way.",
+          "query": "other-known-flows-a-flows",
+          "after": "Default rows: 24 (2 versions × 4 scenarios × 3 flows). On Version 3, PAID_IN_RUN equals EXPECTED_PAID on every row, and the dividend shows DAY_ENTERED 45 and DAY_IN_RUN 47.",
+          "tables": [
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "PROJECT",
+            "PROJECT_KNOWN_FLOW",
+            "VW_SETUP_LOOKUP_DATA",
+            "PROJECT_RUN",
+            "VW_RUN_BUSINESS_DAY",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "pct-paid",
+      "label": "% of known flows paid",
+      "title": "% of known flows paid",
+      "kind": "assumption",
+      "subtitle": "How much of each known future flow is paid in each scenario, by leaf.",
+      "summary": "Not every known payment has to be made in a stress: a bank in trouble can cancel its dividend, while loans it has promised must still be funded. This setting says what share of the known payments on each account is made in each scenario. A dividend set to zero in a stress removes that outflow.",
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 4.11; 06-assumptions/project-inputs/known-future-flows.md; 06-assumptions/mvp-assumption-catalog.md § 2.3 (M2). Workbook: Other!A9:E17 and A36:G44. Snowflake, Demo Acme dev: VW_SETUP_LOOKUP_DATA and LOOKUP_SETUP (ILST_KNOWN_FLOW_PCT), REF_ASSUMPTION_PRODUCT_GROUP, PROJECT_KNOWN_FLOW and RES_LEAF_DAILY for run c7281bd1 (project 401, Version 3, finished 22 Dec 2026), queried 29 Dec 2026."
+        }
+      ],
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "% of known flows paid (assumption table ILST_KNOWN_FLOW_PCT) is one value per leaf and scenario, with no day keys. Each known flow on the leaf is paid at that % on its business day, as a KNOWN_FLOW outflow; a 0% flow produces no row. The flows change every run; this % is the standing assumption that rolls forward with the version.",
+            "Demo Acme's values in Version 3, which the latest run used:"
+          ],
+          "formula": [
+            "Paid[flow] = amount[flow] × % paid[scenario, leaf of the flow], on the flow's business day"
+          ],
+          "table": {
+            "columns": [
+              "Leaf",
+              "Base",
+              "Market-wide",
+              "Idiosyncratic",
+              "Combined"
+            ],
+            "rows": [
+              [
+                "OTH_DIVIDEND",
+                "100%",
+                "100%",
+                "0%",
+                "0%"
+              ],
+              [
+                "OTH_TAX",
+                "100%",
+                "100%",
+                "100%",
+                "100%"
+              ],
+              [
+                "ILST-AUTO-BASELINE",
+                "0%",
+                "0%",
+                "0%",
+                "0%"
+              ]
+            ],
+            "widths": [
+              "36%",
+              "16%",
+              "16%",
+              "16%",
+              "16%"
+            ]
+          },
+          "example": "The evidence it changes results (latest Demo Acme run): the 30M dividend is paid on day 47 in Base and Market-wide and not at all in Idiosyncratic and Combined, where the dividend is 0%. OTH_TAX, at 100% everywhere, pays its 35M (20M pipeline, 15M tax) in every scenario. So known flows by day 90 are 65M in Base and Market-wide and 35M in Idiosyncratic and Combined.",
+          "listTitle": "Found but not documented here",
+          "list": [
+            "The workbook's LN_PIPELINE_MTG row (Other!A13:E13, 100%) has no counterpart in Demo Acme, where % of known flows paid has rows only for the three leaves above.",
+            "ILST-AUTO-BASELINE's 0% row comes from the automated test that added the account (Positions tab); with no flows on it, it changes nothing."
+          ]
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Assumption tables",
+            "Behaviour by Product",
+            "% of known flows paid"
+          ],
+          "text": "In the setup version, Assumption tables lists each table by its display name; % of known flows paid is ILST_KNOWN_FLOW_PCT, one value per leaf, LOW, per period, in %. Pick the scenario to see OTH_DIVIDEND, OTH_TAX and ILST-AUTO-BASELINE. The tab it sits on is a best guess from the Securities captures; the capture will confirm it.",
+          "pending": {
+            "path": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "% of known flows paid"
+            ],
+            "text": "Version 3, Idiosyncratic: OTH_DIVIDEND 0%, OTH_TAX 100%, ILST-AUTO-BASELINE 0%."
+          },
+          "capture": {
+            "menuPath": "Assumption Library › Assumption tables › (the tab that lists it) › % of known flows paid (Version 3, Idiosyncratic)",
+            "what": "The % of known flows paid table with its three rows: OTH_DIVIDEND 0%, OTH_TAX 100% and ILST-AUTO-BASELINE 0%.",
+            "crop": "The table title, settings and the three rows."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook works Base and Idiosyncratic. Its dividend and tax values match Demo Acme's; its pipeline row is on LN_PIPELINE_MTG, which in Demo Acme is booked on OTH_TAX at the same 100%. Known flows paid tie with the run: 20 by day 30, 35 from day 90.",
+          "items": [
+            {
+              "image": "assets/img/other-known-flows-xl-pct.png",
+              "alt": "Excel Other A9:E17: the % of known flows paid table ILST_KNOWN_FLOW_PCT with its settings and values by leaf for Base and Idiosyncratic",
+              "cells": [
+                {
+                  "cell": "Other!B9",
+                  "holds": "The table: ILST_KNOWN_FLOW_PCT, mechanic M2."
+                },
+                {
+                  "cell": "Other!B11:E11",
+                  "holds": "Its settings: none (one value), LOW, per period, %."
+                },
+                {
+                  "cell": "Other!A13:E15",
+                  "holds": "LN_PIPELINE_MTG 100% everywhere; OTH_DIVIDEND 100% in Base and 0% in Idiosyncratic; OTH_TAX 100%."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/other-known-flows-xl-applies.png",
+              "alt": "Excel Other A36:G44: pipeline paid and known flows paid by horizon, and the key totals",
+              "cells": [
+                {
+                  "cell": "Other!A37:G38",
+                  "holds": "Pipeline paid 20 and known flows paid 20 by day 30, 35 from day 90 (no dividend in Idiosyncratic)."
+                },
+                {
+                  "cell": "Other!A43:G44",
+                  "holds": "The key totals for the Institution tab: 20 and 35, of which pipeline 20."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query A2 lists the % of known flows paid for each version, scenario and leaf: the value entered, the value that applies (a blank counts as 0), the known flows entered on the leaf, the amount the % gives, and what the latest run paid on the leaf over the year. version_name and scenario_name come first; set them in params by name; NULL shows all. leaf narrows it the same way.",
+          "query": "other-known-flows-a-pct",
+          "after": "Default rows: 20 (Version 2: 4 scenarios × 2 leaves; Version 3: 4 scenarios × 3 leaves, with ILST-AUTO-BASELINE). On Version 3, PAID_IN_RUN equals EXPECTED_PAID on every row: OTH_DIVIDEND 30,000,000 in Base and Market-wide, 0 otherwise; OTH_TAX 35,000,000 everywhere; ILST-AUTO-BASELINE 0.",
+          "tables": [
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LOOKUP_DATA",
+            "PROJECT_KNOWN_FLOW",
+            "PROJECT_RUN",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "results",
+      "label": "Results",
+      "title": "Results",
+      "kind": "results",
+      "subtitle": "Every result the run produces from known future flows, where it appears in ILST, the Excel worked example and Snowflake, and how to check it.",
+      "summary": "This tab shows what a run produces from the known payments: each one paid on its business day, at the share set for the scenario. They add to the bank's outflows, which the headline ratio and survival day are measured against. For each result it shows where to find it in ILST, in the Excel worked example and in Snowflake.",
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 4.11; 06-assumptions/project-inputs/known-future-flows.md; 05-application-architecture/results-and-reporting.md. Snowflake, Demo Acme dev: RES_LEAF_DAILY, VW_RUN_BUSINESS_DAY and RUN_DIAGNOSTIC for run c7281bd1 (project 401, Version 3, finished 22 Dec 2026), queried 29 Dec 2026. ILST dev, project 401: Step 4 - Results, Overview (the Securities page captures). Workbook: Institution!A4:H31; Results!A71:I95; Other!A40:G44."
+        }
+      ],
+      "parts": [
+        {
+          "type": "explain",
+          "title": "What the run produces from known future flows",
+          "paras": [
+            "Each flow paid becomes one KNOWN_FLOW outflow in RES_LEAF_DAILY, on its leaf and business day; the run adds it into its daily outflows (RES_DAILY), so it feeds the net outflows, ratio, surplus and survival day of every scenario. Figures are the latest Demo Acme run's (Version 3), Idiosyncratic unless noted.",
+            "All four scenarios: 20.0M by day 30 (the pipeline) in every scenario; by day 90, 65.0M in Base and Market-wide and 35.0M in Idiosyncratic and Combined, where the dividend isn't paid. Nothing after day 75."
+          ],
+          "table": {
+            "columns": [
+              "Result",
+              "What it means",
+              "Demo Acme, Idiosyncratic",
+              "Query"
+            ],
+            "rows": [
+              [
+                "Known flows paid",
+                "Each flow × its % paid, on its business day.",
+                "20.0M on day 15 (pipeline, OTH_TAX), 15.0M on day 75 (tax): 20.0M by day 30, 35.0M from day 90",
+                "R1, R2, A1"
+              ],
+              [
+                "Dividend",
+                "Paid only where its % is above 0.",
+                "Not paid (0%); 30.0M on day 47 in Base and Market-wide",
+                "R1, A1"
+              ],
+              [
+                "Moved to a business day",
+                "A run warning for each flow whose date isn't a business day.",
+                "None in Idiosyncratic (the dividend isn't paid); the dividend moves from day 45 to 47 in Base and Market-wide",
+                "A1"
+              ]
+            ],
+            "widths": [
+              "18%",
+              "34%",
+              "34%",
+              "14%"
+            ]
+          },
+          "listTitle": "Found in the run but not documented here",
+          "list": [
+            "RES_LEAF_DAILY.PRODUCT is 'kff' on every known-flow row. It only labels where a row came from.",
+            "ILST-AUTO-BASELINE has no result rows."
+          ]
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Project",
+            "Step 4 - Results",
+            "Overview"
+          ],
+          "text": "ILST shows the headline results only. Flows by leaf or product group aren't on any results screen yet (the Breakdown and Liquidity walk pages in 05-application-architecture/results-and-reporting.md aren't built). Known future flows are inside Net Outflows in the Compare table, in the cumulative net outflows of Ratio by horizon and in the chart's red line, without their own row. Use Snowflake (part 4) to see them.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-sec-results-compare.png",
+              "alt": "ILST Step 4 - Results, Overview, All Scenarios - Compare: resources, net outflows, ratio, surplus and survival horizon for the four scenarios",
+              "caption": "Screenshot from ILST: Step 4 - Results › Overview, All Scenarios - Compare. Net Outflows includes the known future flows paid."
+            },
+            {
+              "src": "assets/img/ilst-sec-results-horizon.png",
+              "alt": "ILST Overview, Idiosyncratic: Ratio by horizon with cumulative resources, net outflows, ratio and surplus at each horizon",
+              "caption": "Screenshot from ILST: Ratio by horizon, Idiosyncratic. Known future flows are part of the cumulative net outflows; they have no row of their own."
+            }
+          ],
+          "table": {
+            "columns": [
+              "Result",
+              "Where ILST shows it"
+            ],
+            "rows": [
+              [
+                "Known flows paid, by leaf or flow",
+                "Not shown. Inside Net Outflows (Compare table) and cumulative net outflows (Ratio by horizon)."
+              ],
+              [
+                "Moved to a business day",
+                "Not found on Step 4 - Results; stored in RUN_DIAGNOSTIC."
+              ]
+            ],
+            "widths": [
+              "32%",
+              "68%"
+            ]
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook works Idiosyncratic only. Its known future flows tie with the run at every horizon (20.0 at 30 days, 35.0 from 90 days), although it books the pipeline on LN_PIPELINE_MTG where Demo Acme uses OTH_TAX. Its Results tab splits the pipeline from the other known flows.",
+          "items": [
+            {
+              "image": "assets/img/other-known-flows-xl-institution.png",
+              "alt": "Excel Institution A4:H31 (other rows hidden): known future flows by horizon and net outflows",
+              "cells": [
+                {
+                  "cell": "Institution!B19:G19",
+                  "holds": "Known future flows (pipeline, dividend, tax): 20.0 at 30 days, 35.0 from 90 days."
+                },
+                {
+                  "cell": "Institution!B31:G31",
+                  "holds": "Net outflows for the whole bank (2,255.4 at 30 days), which these feed."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/other-known-flows-xl-results.png",
+              "alt": "Excel Results A71:I95 (rows 72 to 93 hidden): mortgage pipeline and other known flows by horizon",
+              "cells": [
+                {
+                  "cell": "Results!C94:H94",
+                  "holds": "Mortgage pipeline: 20 from 30 days."
+                },
+                {
+                  "cell": "Results!C95:H95",
+                  "holds": "Other known flows (dividend, tax): 15 from 90 days (the tax; no dividend in Idiosyncratic)."
+                }
+              ]
+            }
+          ],
+          "notPictured": [
+            {
+              "cell": "Other!A48:G414",
+              "holds": "The daily detail, days 0 to 365."
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "One query per result, on the latest finished run (set version_name to pick the latest run on a version). Each starts with project_id, scenario_name and version_name in params, and shows the version and scenario names first.",
+          "table": {
+            "columns": [
+              "Result",
+              "Query",
+              "Default rows (Demo Acme)"
+            ],
+            "rows": [
+              [
+                "Known flows paid by scenario and horizon, with the Excel cell",
+                "R1 Other: known future flows by scenario and horizon",
+                "6 (OTH_TAX in 4 scenarios, OTH_DIVIDEND in Base and Market-wide)"
+              ],
+              [
+                "The same flows, raw, by day",
+                "R2 Other: known future flows: raw daily rows",
+                "10"
+              ],
+              [
+                "Each flow, its business day and what was paid",
+                "A1 Known future flows (previous tab)",
+                "24"
+              ]
+            ],
+            "widths": [
+              "44%",
+              "36%",
+              "20%"
+            ]
+          },
+          "queries": [
+            "other-known-flows-r-summary",
+            "other-known-flows-r-daily",
+            "other-known-flows-a-flows"
+          ],
+          "after": "R1's Idiosyncratic OTH_TAX row, 20.0 at 30 days and 35.0 from 90 days, ties with Institution!D19 and E19. R2 adds the business date: the dividend's rows are on 16 Nov 2026.",
+          "tables": [
+            "PROJECT_RUN",
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "RES_LEAF_DAILY",
+            "VW_RUN_BUSINESS_DAY"
+          ]
+        }
+      ]
+    }
+  ]
+}
