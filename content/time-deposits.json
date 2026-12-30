@@ -1,0 +1,691 @@
+{
+  "id": "time-deposits",
+  "name": "Time deposits",
+  "title": "Time deposits · by product group",
+  "stepWord": "Tab",
+  "tabs": [
+    {
+      "key": "positions",
+      "label": "Positions",
+      "title": "Time deposit positions",
+      "kind": "position",
+      "subtitle": "The certificates of deposit on the Time deposits leaves at the as-of date, with the maturity date each one is paid on.",
+      "summary": "Time deposits are certificates of deposit: money customers leave with the bank until a fixed date. ILST starts from each one's balance and the date it is due to be paid back. The next tabs decide how much is taken out early and how much is put back in when it falls due.",
+      "parts": [
+        {
+          "type": "explain",
+          "title": "What a time deposit is",
+          "paras": [
+            "In ILST a time deposit is any position on a leaf whose product group is Time deposits (PRODUCTGROUPID = 6 in REF_SACCOUNTSETUP). Each position is placed on a leaf by its account number (ILST_ACCOUNT_NUM); the headings above the leaves carry the same product group but hold no positions.",
+            "Unlike non-maturity deposits, every CD has a maturity date. The calculation engine pays the principal and the interest due on that date (lines PRINCIPAL and INTEREST); these are contractual flows, not assumptions. Where an embedded option moves the date, as on a callable CD, the position carries an adjusted maturity date (AdjustedMaturityDate) with its optionality type, and the run uses that date. Retail early withdrawal is not entered here: the data dictionary says to leave AdjustedMaturityDate blank for it, because it is an assumption (the Early withdrawal tab).",
+            "The run writes rows only on business days. The retail CDs mature on 12 October 2026, Columbus Day, so the run pays them on day 13.",
+            "In Demo Acme (project 401, setup version 1103) two leaves have the Time deposits product group. This is an example: your chart of accounts has its own leaves."
+          ],
+          "table": {
+            "columns": [
+              "Account",
+              "Leaf",
+              "Title",
+              "Sits under",
+              "Positions",
+              "Balance",
+              "Maturity used"
+            ],
+            "rows": [
+              [
+                "22100",
+                "TD_RET_CD",
+                "Retail CDs",
+                "Deposits › Retail › Time",
+                "TD001, TD002",
+                "50M",
+                "2026-10-12 (day 12, paid day 13)"
+              ],
+              [
+                "22200",
+                "TD_BROKERED",
+                "Brokered CDs",
+                "Deposits › Wholesale › Brokered",
+                "TD003",
+                "40M",
+                "2026-10-20 (day 20)"
+              ]
+            ],
+            "widths": [
+              "9%",
+              "15%",
+              "13%",
+              "20%",
+              "13%",
+              "9%",
+              "21%"
+            ]
+          },
+          "after": "The routing flags on these rows (wholesale CD, reciprocal) and the channel and counterparty type are for FR 2052a; the data dictionary marks them optional for ILST and no assumption table is keyed by them. All three CDs are FDIC insured, which shows in the insured split on the Results tab.",
+          "example": "TD003 is a 40M brokered CD issued 2026-05-20 with a contractual maturity of 2028-05-20. Its MaturityOptionalityType is Accelerated-Firm and its AdjustedMaturityDate is 2026-10-20, so the run pays the 40M on day 20 rather than in 2028."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Project",
+            "Step 1 - Data",
+            "By chart"
+          ],
+          "text": "The project's data step shows the positions loaded for the as-of date by chart of accounts, so the two CD leaves and their balances appear under Liabilities › Deposits. No screenshot is in the guide yet.",
+          "pending": {
+            "path": [
+              "Project",
+              "Step 1 - Data",
+              "By chart"
+            ],
+            "text": "The Deposits rows for accounts 22100 and 22200, with their balances."
+          },
+          "capture": {
+            "menuPath": [
+              "Project",
+              "Step 1 - Data",
+              "By chart"
+            ],
+            "what": "The Liabilities › Deposits branch expanded to the leaves 22100 TD_RET_CD (50M) and 22200 TD_BROKERED (40M). Second shot: Assumption Library › Chart of accounts › Accounts filtered to the time deposit rows, showing the product group column.",
+            "crop": "From the Deposits heading row to the last CD leaf, all columns."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The worked example lists the CDs on the Data Input sheet and works out the brokered CD's call on the Time Deposits sheet. Its TD003 has different dates from Demo Acme (issued 2026-02-28, maturing 2028-02-28); the adjusted maturity, 2026-10-20, is the same.",
+          "items": [
+            {
+              "image": "assets/img/time-deposits-xl-data-input.png",
+              "alt": "Excel Data Input A14:AC38, CD rows 36 to 38: SecID, account, leaf, balance, rate, issue, maturity, adjusted maturity, optionality, line of business and region",
+              "caption": "Data Input, the three CD rows (other rows and columns hidden).",
+              "cells": [
+                {
+                  "cell": "Data Input!A36:C38",
+                  "holds": "TD001 and TD002 on 22100 TD_RET_CD, TD003 on 22200 TD_BROKERED."
+                },
+                {
+                  "cell": "Data Input!G36:G38",
+                  "holds": "Balance ($M): 30, 20, 40."
+                },
+                {
+                  "cell": "Data Input!J36:M38",
+                  "holds": "Issue and maturity dates; only TD003 has an adjusted maturity (2026-10-20) and an optionality type (Accelerated-Firm)."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/time-deposits-xl-chart.png",
+              "alt": "Excel Data Input A75:F91, chart of accounts header and the rows for 22100 and 22200",
+              "cells": [
+                {
+                  "cell": "Data Input!A90:F91",
+                  "holds": "22100 TD_RET_CD Retail CDs and 22200 TD_BROKERED Brokered CDs, on the Time Deposits product tab."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/time-deposits-xl-positions.png",
+              "alt": "Excel Time Deposits A33:H40, the CD positions and the balance per leaf",
+              "caption": "Time Deposits, positions and aggregation. The 1900-01-00 and 0 in G34:H35 are the sheet showing blank fields.",
+              "cells": [
+                {
+                  "cell": "Time Deposits!A34:F36",
+                  "holds": "The three CDs with leaf, balance, issue and maturity dates."
+                },
+                {
+                  "cell": "Time Deposits!G36:H36",
+                  "holds": "TD003's adjusted maturity 2026-10-20 and Accelerated-Firm."
+                },
+                {
+                  "cell": "Time Deposits!A39:C40",
+                  "holds": "Positions and balance per leaf: 2 and 50 retail, 1 and 40 brokered."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/time-deposits-xl-call.png",
+              "alt": "Excel Time Deposits A46:G56, the brokered CD call settlement and the maturities by horizon",
+              "cells": [
+                {
+                  "cell": "Time Deposits!A46:B52",
+                  "holds": "TD003: contractual maturity day 516, first call day 20, Accelerated-Firm, the § 249.31 exception test (No), and the maturity ILST passes to the calc engine: day 20."
+                },
+                {
+                  "cell": "Time Deposits!A55:G56",
+                  "holds": "Maturities by horizon from the calc engine: 50.0 retail and 40.0 brokered by day 30."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query P1 lists every position on a Time deposits leaf at the as-of date in params: the leaf, account number and title, SEC_ID, balance, rate, issue date, maturity date, adjusted maturity date, optionality type, option code, exercise date, the maturity the run uses (MATURITY_USED, the adjusted date where one is given) and its day number, then channel, counterparty type, routing flags, insured status, depositor and entity. Set leaf or sec_id in params to narrow it; NULL shows all.",
+          "query": "time-deposits-p-positions",
+          "after": "Default rows (Demo Acme, as of 2026-09-30): 3. MATURITY_DAY is the calendar day (12 for the retail CDs); the run pays on the next business day when that is a holiday. OPTION_CODE and EXERCISE_DATE are blank on all three.",
+          "tables": [
+            "PROJECT",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LEAF",
+            "VW_ILST_DEPOSIT_POSITION_FACT"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 4.6 (CD early withdrawal and renewal) and the lookup list; the data dictionary, DEPOSITS section (MaturityDate, AdjustedMaturityDate, MaturityOptionalityType, routing flags); ilst-product-groupings.md (product group 6). Workbook: Data Input!A36:M38 and A90:F91, Time Deposits!A33:H40 and A46:G56. Snowflake, Demo Acme dev: VW_ILST_DEPOSIT_POSITION_FACT for project 401 as of 2026-09-30, RES_LEAF_DAILY for run c7281bd1 (project 401, Version 3, as of 2026-09-30), queried 29 Dec 2026."
+        }
+      ]
+    },
+    {
+      "key": "early-withdrawal",
+      "label": "Early withdrawal",
+      "title": "CD early withdrawal",
+      "kind": "assumption",
+      "subtitle": "The share of each CD leaf's balance taken out before maturity by each day of the stress, by leaf and scenario.",
+      "summary": "Early withdrawal is money customers take out of their CDs before the CDs are due, usually paying a penalty to do it. It is entered as a running total for each kind of CD and scenario, for example 5% by day 30. More early withdrawal means more cash leaving the bank sooner.",
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "The early withdrawal table (ILST_CD_EARLY_WD) holds, for each Time deposits leaf and scenario, the cumulative share of the starting balance withdrawn early by a given day, with daily keys, straight-line interpolation between keys (LINEAR) and cumulative values in percent. Each day's withdrawal is the starting balance times the change in that share, written as an outflow (line EARLY_WD).",
+            "Brokered CDs have zeros in every scenario, so only the retail CDs withdraw early. Withdrawals for weekends and holidays land on the next business day.",
+            "The run and the documents differ on retail CDs that mature inside the horizon. The run applies early withdrawal to the 50M starting balance on every business day through day 365 (2.5M by day 30, 5M by one year), even after the CDs mature on day 13; it then matures the full 50M and renews 75% of 50M (37.5M). The assumption catalog (§ 4.6) and the workbook stop early withdrawals at maturity (0.917M by day 12), mature only what is left (49.083M) and renew 75% of that (36.8125M). So, without interest, the run's time deposit net outflow by day 30 is 2.5 + 50 + 40 − 37.5 = 55.0M against the workbook's 53.1875M. This is reported for review; the guide shows the run as it is."
+          ],
+          "formula": [
+            "Early withdrawal on day d = starting balance × (cumulative %[scenario, leaf, d] − cumulative %[scenario, leaf, d − 1])"
+          ],
+          "table": {
+            "columns": [
+              "Leaf",
+              "Day",
+              "Base",
+              "Market-wide",
+              "Idiosyncratic",
+              "Combined"
+            ],
+            "rows": [
+              [
+                "TD_RET_CD",
+                "1",
+                "0.033%",
+                "0.1%",
+                "0.167%",
+                "0.2%"
+              ],
+              [
+                "TD_RET_CD",
+                "30",
+                "1%",
+                "3%",
+                "5%",
+                "6%"
+              ],
+              [
+                "TD_RET_CD",
+                "90",
+                "2%",
+                "5%",
+                "8%",
+                "10%"
+              ],
+              [
+                "TD_RET_CD",
+                "365",
+                "3%",
+                "6%",
+                "10%",
+                "12%"
+              ],
+              [
+                "TD_BROKERED",
+                "1, 30, 90, 365",
+                "0%",
+                "0%",
+                "0%",
+                "0%"
+              ]
+            ],
+            "widths": [
+              "22%",
+              "18%",
+              "15%",
+              "15%",
+              "15%",
+              "15%"
+            ]
+          },
+          "example": "The evidence it changes results, from run c7281bd1 (project 401, Version 3, as of 2026-09-30): Idiosyncratic retail early withdrawal by day 30 is 5% × 50M = 2.5M, and the run wrote exactly 2.5M of EARLY_WD on TD_RET_CD by day 30. Base gives 0.5M, Market-wide 1.5M and Combined 3.0M. Every key in every scenario ties: balance × value equals what the run wrote (query A1).",
+          "link": {
+            "href": "#time-deposits--results",
+            "text": "The Results tab puts early withdrawal beside maturities, interest and renewals."
+          }
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Assumption tables",
+            "Behaviour by Product",
+            "Product group: Time deposits",
+            "Early withdrawal"
+          ],
+          "text": "One row per Time deposits leaf and day key, one column per scenario. Check the version picker at the top right: a run uses the version the project points to. No screenshot is in the guide yet.",
+          "pending": {
+            "path": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Time deposits",
+              "Early withdrawal"
+            ],
+            "text": "The early withdrawal table for TD_RET_CD and TD_BROKERED, keys 1 to 365, all four scenarios."
+          },
+          "capture": {
+            "menuPath": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Time deposits",
+              "Early withdrawal"
+            ],
+            "what": "The Early withdrawal table on setup version 1103: both leaves, day keys 1, 30, 90 and 365, and the four scenario columns, with the version picker visible.",
+            "crop": "The table and its header, including the version picker at the top right."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The worked example runs Idiosyncratic and stops early withdrawals when the retail CDs mature on day 12.",
+          "items": [
+            {
+              "image": "assets/img/time-deposits-xl-early-wd.png",
+              "alt": "Excel Time Deposits A19:E28, the early withdrawal table for TD_RET_CD with Base, Idiosyncratic and the applied value",
+              "cells": [
+                {
+                  "cell": "Time Deposits!A19:E21",
+                  "holds": "The table, ILST_CD_EARLY_WD, and its settings: daily keys, LINEAR, cumulative, %."
+                },
+                {
+                  "cell": "Time Deposits!A23:E26",
+                  "holds": "TD_RET_CD by day key 0, 30, 90, 365: Idiosyncratic and applied 0%, 5%, 8%, 10%."
+                },
+                {
+                  "cell": "Time Deposits!A28",
+                  "holds": "Retail CDs only; brokered CDs usually have no early withdrawal."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/time-deposits-xl-daily.png",
+              "alt": "Excel Time Deposits A78:J109, daily CD flows for days 0 to 30",
+              "caption": "Time Deposits, the daily detail for days 0 to 30 (the sheet runs to day 365).",
+              "cells": [
+                {
+                  "cell": "Time Deposits!D80:E80",
+                  "holds": "Day 1: table value 0.167%, early withdrawal 0.083."
+                },
+                {
+                  "cell": "Time Deposits!C91:H91",
+                  "holds": "Day 12, maturity: 50 from the calc engine, no early withdrawal from then on, 49.083 maturing after early withdrawals, 36.8125 renewed."
+                },
+                {
+                  "cell": "Time Deposits!E92",
+                  "holds": "Day 13: early withdrawal 0, because the CDs have matured. The run keeps withdrawing here."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/time-deposits-xl-applies.png",
+              "alt": "Excel Time Deposits A62:G74, CD flows by horizon and the key totals",
+              "cells": [
+                {
+                  "cell": "Time Deposits!A63:G63",
+                  "holds": "Early withdrawals by horizon: 0.1, 0.6, then 0.9 from day 30 on (0.917)."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query A1 shows the early withdrawal table as entered for each version, scenario, leaf and day key, with Base beside it, and for the version the latest run used: the value the run read, the leaf's starting balance (RES_DEPOSIT), balance × value and the early withdrawals the run wrote from day 1 to that key (RES_LEAF_DAILY, line EARLY_WD). Set version_name and scenario_name in params by name; NULL shows all. leaf and account_num narrow it the same way.",
+          "query": "time-deposits-a-early-wd",
+          "after": "Default rows: 64 (2 versions × 4 scenarios × 2 leaves × 4 day keys). Version 2 has the same values but no run, so its last four columns are blank. The day 90 and 365 rows show the withdrawals continuing after the retail CDs matured on day 13.",
+          "tables": [
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "PROJECT_RUN",
+            "VW_SETUP_LEAF",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LOOKUP_DATA",
+            "VW_RUN_CURVE_CELL",
+            "RES_DEPOSIT",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 4.6 (CD early withdrawal and renewal) and the lookup list; the data dictionary, DEPOSITS section (MaturityDate, AdjustedMaturityDate, MaturityOptionalityType, routing flags); ilst-product-groupings.md (product group 6). Workbook: Time Deposits!A19:E28, A63:G63, A78:J109. Snowflake, Demo Acme dev: VW_SETUP_LOOKUP_DATA (ILST_CD_EARLY_WD), VW_RUN_CURVE_CELL, RES_DEPOSIT and RES_LEAF_DAILY for run c7281bd1 (project 401, Version 3, as of 2026-09-30), queried 29 Dec 2026."
+        }
+      ]
+    },
+    {
+      "key": "renewal",
+      "label": "Renewal",
+      "title": "CD renewal",
+      "kind": "assumption",
+      "subtitle": "The share of maturing CD principal that is rolled into a new CD, by leaf and scenario.",
+      "summary": "Renewal is the share of a CD that the customer puts straight back into a new CD when the old one is due, instead of taking the money out. It is one percentage for each kind of CD and scenario. The more that renews, the less cash actually leaves the bank at maturity.",
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "The renewal table (ILST_RENEW) holds one value per leaf and scenario: no day key, applied per period, in percent. On the day a CD matures, the run writes the principal as an outflow (PRINCIPAL) and the renewed part as an inflow (RENEWAL) of the same day, so the net cash out at maturity is principal × (1 − renewal). Renewal happens once, at maturity; the renewed CD is not followed further.",
+            "The same table also holds values for unsecured funding leaves (UF_FED_FUNDS, UF_SENIOR_DEBT); those belong to the Unsecured funding page.",
+            "In the run, renewal applies to the full maturing principal (50M retail), not to what is left after early withdrawal: see the Early withdrawal tab."
+          ],
+          "formula": [
+            "Renewal on the maturity day = maturing principal × renewal %[scenario, leaf]",
+            "Net cash out at maturity = maturing principal − renewal"
+          ],
+          "table": {
+            "columns": [
+              "Leaf",
+              "Base",
+              "Market-wide",
+              "Idiosyncratic",
+              "Combined"
+            ],
+            "rows": [
+              [
+                "TD_RET_CD",
+                "95%",
+                "85%",
+                "75%",
+                "70%"
+              ],
+              [
+                "TD_BROKERED",
+                "90%",
+                "50%",
+                "0%",
+                "0%"
+              ]
+            ],
+            "widths": [
+              "28%",
+              "18%",
+              "18%",
+              "18%",
+              "18%"
+            ]
+          },
+          "example": "The evidence it changes results, from run c7281bd1 (project 401, Version 3, as of 2026-09-30): the 50M of retail CDs maturing on day 13 renew 47.5M in Base, 42.5M in Market-wide, 37.5M in Idiosyncratic and 35.0M in Combined. The 40M brokered CD renews 36.0M in Base and 20.0M in Market-wide, and nothing in Idiosyncratic or Combined, so all 40M leaves on day 20. Every row ties: maturing principal × value equals the renewal the run wrote (query A2).",
+          "link": {
+            "href": "#time-deposits--results",
+            "text": "The Results tab nets renewals against maturities and early withdrawals."
+          }
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Assumption tables",
+            "Behaviour by Product",
+            "Product group: Time deposits",
+            "Renewal"
+          ],
+          "text": "One row per leaf, one column per scenario, with no day key. No screenshot is in the guide yet.",
+          "pending": {
+            "path": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Time deposits",
+              "Renewal"
+            ],
+            "text": "The renewal table for TD_RET_CD and TD_BROKERED, all four scenarios."
+          },
+          "capture": {
+            "menuPath": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Time deposits",
+              "Renewal"
+            ],
+            "what": "The Renewal table on setup version 1103: TD_RET_CD and TD_BROKERED with the four scenario columns (and the UF_ rows if the screen shows them), with the version picker visible.",
+            "crop": "The table and its header, including the version picker at the top right."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The worked example renews 75% of the retail CDs left after early withdrawal, and none of the brokered CD, in Idiosyncratic.",
+          "items": [
+            {
+              "image": "assets/img/time-deposits-xl-renewal.png",
+              "alt": "Excel Time Deposits A9:E17, the renewal table with Base, Idiosyncratic and the applied value",
+              "cells": [
+                {
+                  "cell": "Time Deposits!A9:E11",
+                  "holds": "The table, ILST_RENEW, and its settings: one value, LOW, per period, %."
+                },
+                {
+                  "cell": "Time Deposits!A13:E14",
+                  "holds": "TD_RET_CD Base 95%, Idiosyncratic and applied 75%; TD_BROKERED Base 90%, Idiosyncratic and applied 0%."
+                },
+                {
+                  "cell": "Time Deposits!A17",
+                  "holds": "Renewed once, at maturity, shown gross; the renewed part can't exceed what matures."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/time-deposits-xl-applies.png",
+              "alt": "Excel Time Deposits A62:G74, CD flows by horizon and the key totals",
+              "cells": [
+                {
+                  "cell": "Time Deposits!A64:G66",
+                  "holds": "By horizon: retail maturing after early withdrawals 49.1, brokered maturity 40.0, renewed 36.8 (36.8125)."
+                },
+                {
+                  "cell": "Time Deposits!A72:G74",
+                  "holds": "Key totals: 90.0 out, 36.8 renewed, net outflow 53.2 (53.1875) from day 30."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/time-deposits-xl-institution.png",
+              "alt": "Excel Institution rows 4, 11 and 21: CD outflows and CDs renewed by horizon",
+              "cells": [
+                {
+                  "cell": "Institution!A11:G11",
+                  "holds": "CD early withdrawals and maturities in the bank-wide outflows: 90.0 by day 30."
+                },
+                {
+                  "cell": "Institution!A21:G21",
+                  "holds": "CDs renewed in the bank-wide inflows: 36.8 by day 30."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query A2 shows the renewal table as entered for each version, scenario and Time deposits leaf, with Base beside it, and for the version the latest run used: the value the run read (VW_RUN_CURVE_CELL, which has no day key for this table), the day the run matured the leaf's CDs, the principal it matured, maturing × value and the renewal it wrote (RES_LEAF_DAILY, lines PRINCIPAL and RENEWAL). Set version_name and scenario_name in params by name; NULL shows all. leaf and account_num narrow it the same way.",
+          "query": "time-deposits-a-renewal",
+          "after": "Default rows: 16 (2 versions × 4 scenarios × 2 leaves). Version 2 has the same values but no run, so its last five columns are blank.",
+          "tables": [
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "PROJECT_RUN",
+            "VW_SETUP_LEAF",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LOOKUP_DATA",
+            "VW_RUN_CURVE_CELL",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 4.6 (CD early withdrawal and renewal) and the lookup list; the data dictionary, DEPOSITS section (MaturityDate, AdjustedMaturityDate, MaturityOptionalityType, routing flags); ilst-product-groupings.md (product group 6). Workbook: Time Deposits!A9:E17, A64:G74; Institution!A11:G11 and A21:G21. Snowflake, Demo Acme dev: VW_SETUP_LOOKUP_DATA (ILST_RENEW), VW_RUN_CURVE_CELL and RES_LEAF_DAILY for run c7281bd1 (project 401, Version 3, as of 2026-09-30), queried 29 Dec 2026."
+        }
+      ]
+    },
+    {
+      "key": "results",
+      "label": "Results",
+      "title": "Time deposit results",
+      "kind": "results",
+      "subtitle": "What the run wrote for the CD leaves: early withdrawals, maturities, interest and renewals by day and horizon, and the insured split.",
+      "summary": "The results show the cash leaving through CDs, from early withdrawals and from CDs falling due, and the part that comes back as renewals, for each kind of CD and scenario. They also show how much of the CD balance is insured. These flows feed the bank-wide totals the buffer is tested against.",
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "The run writes one row per leaf, flow line and business day to RES_LEAF_DAILY: EARLY_WD, PRINCIPAL and INTEREST as outflows and RENEWAL as an inflow. Adding them up from day 1 gives the figures at each horizon; they flow into the bank-wide net outflows (RES_SUMMARY.NET_OUTFLOWS_30), where renewals count as inflows.",
+            "Interest is paid with the principal at maturity (1.362M on the retail CDs on day 13, 0.782M on the brokered CD on day 20). It comes from the calculation engine, not an assumption, and the workbook doesn't model it.",
+            "RES_DEPOSIT holds each CD leaf's balance split into insured and uninsured (all three CDs are FDIC insured: 50M and 40M), and RES_FUNDING ranks the depositors: TD003 is 7th, TD001 8th and TD002 9th of the bank's funding counterparties. These have no scenario."
+          ],
+          "table": {
+            "columns": [
+              "Scenario",
+              "Early withdrawal by day 30",
+              "Principal by day 30",
+              "Interest by day 30",
+              "Renewal by day 30",
+              "Net by day 30"
+            ],
+            "rows": [
+              [
+                "Base",
+                "0.5M",
+                "90.0M",
+                "2.1M",
+                "83.5M",
+                "9.1M"
+              ],
+              [
+                "Market-wide",
+                "1.5M",
+                "90.0M",
+                "2.1M",
+                "62.5M",
+                "31.1M"
+              ],
+              [
+                "Idiosyncratic",
+                "2.5M",
+                "90.0M",
+                "2.1M",
+                "37.5M",
+                "57.1M"
+              ],
+              [
+                "Combined",
+                "3.0M",
+                "90.0M",
+                "2.1M",
+                "35.0M",
+                "60.1M"
+              ]
+            ],
+            "widths": [
+              "18%",
+              "17%",
+              "16%",
+              "15%",
+              "16%",
+              "18%"
+            ]
+          },
+          "example": "Idiosyncratic, run c7281bd1 (project 401, Version 3, as of 2026-09-30): 2.5M early withdrawal, 90.0M of principal (50M retail on day 13, 40M brokered on day 20) and 2.144M of interest out, 37.5M renewed in: 57.1M net by day 30. The workbook has 53.1875M (Time Deposits!D74), because it stops early withdrawals at maturity, renews 75% of the 49.083M left and has no interest. The brokered CD ties exactly: 40.0M out and nothing renewed, as in Results!E85.",
+          "after": "ILST's Breakdown and Liquidity walk screens, which would show these flows per leaf, aren't built yet; the results Overview shows bank-wide totals only."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Project",
+            "Step 4 - Results",
+            "Overview"
+          ],
+          "text": "The results Overview shows the bank-wide totals per scenario, such as net outflows to day 30, which include the CD flows above. It has no per-leaf view yet. No screenshot is in the guide yet.",
+          "pending": {
+            "path": [
+              "Project",
+              "Step 4 - Results",
+              "Overview"
+            ],
+            "text": "The Overview for the latest run, with net outflows by scenario."
+          },
+          "capture": {
+            "menuPath": [
+              "Project",
+              "Step 4 - Results",
+              "Overview"
+            ],
+            "what": "The results Overview for project 401's latest run (Version 3), Idiosyncratic selected, showing net outflows to day 30 (2,176.1M).",
+            "crop": "The scenario selector and the summary cards or table with net outflows."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The worked example's Results sheet shows each CD leaf's outflows net of renewals for the Idiosyncratic scenario.",
+          "items": [
+            {
+              "image": "assets/img/time-deposits-xl-results.png",
+              "alt": "Excel Results rows 71, 81, 84 and 85: starting balance and outflows net of renewals by horizon for retail and brokered CDs",
+              "cells": [
+                {
+                  "cell": "Results!A84:I84",
+                  "holds": "Retail CDs: starting balance 50, then 0.1, 0.6, 13.2 from day 30 (0.917 + 49.083 − 36.8125 = 13.1875); 26.4% of the balance. The run's equivalent is 2.5 + 50 − 37.5 = 15.0M before interest."
+                },
+                {
+                  "cell": "Results!A85:I85",
+                  "holds": "Brokered CDs: 40, then 40.0 from day 30; 100% of the balance. The run matches."
+                }
+              ]
+            }
+          ],
+          "notPictured": [
+            {
+              "cell": "Time Deposits!D74",
+              "holds": "Net outflow by day 30 for all CDs: 53.1875 (pictured on the Renewal tab)."
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query R1 adds up what the run wrote for each CD leaf from day 1 to each standard horizon, one row per scenario, leaf and line, with the Excel cells to compare for Idiosyncratic. R2 lists the raw daily rows the run stored (Idiosyncratic, days 1 to 30 by default). R3 lists each CD the run read with its leaf's insured split and the depositor's rank and share of funding. Set version_name, scenario_name, leaf or account_num in params; NULL shows all.",
+          "queries": [
+            "time-deposits-r-horizon",
+            "time-deposits-r-daily",
+            "time-deposits-r-balances"
+          ],
+          "after": "Default rows: R1 32 (4 scenarios × 2 leaves × 4 lines, zeros included), R2 26 (21 early withdrawal rows plus principal, interest and renewal on day 13 and principal and interest on day 20), R3 3 (one per CD). In R1 the Idiosyncratic brokered principal (40.0) matches the workbook; the retail lines differ as described on the Early withdrawal tab.",
+          "tables": [
+            "PROJECT_RUN",
+            "PROJECT_SCENARIO",
+            "SETUP_VERSION",
+            "VW_SETUP_LEAF",
+            "RES_LEAF_DAILY",
+            "RES_DEPOSIT",
+            "RES_FUNDING",
+            "RUN_POSITION"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 4.6 (CD early withdrawal and renewal) and the lookup list; the data dictionary, DEPOSITS section (MaturityDate, AdjustedMaturityDate, MaturityOptionalityType, routing flags); ilst-product-groupings.md (product group 6). 08-results/results-and-reporting.md (Breakdown and Liquidity walk screens). Workbook: Results!A84:I85, Time Deposits!D74. Snowflake, Demo Acme dev: RES_LEAF_DAILY, RES_DEPOSIT, RES_FUNDING, RES_SUMMARY and RUN_POSITION for run c7281bd1 (project 401, Version 3, as of 2026-09-30), queried 29 Dec 2026."
+        }
+      ]
+    }
+  ]
+}
