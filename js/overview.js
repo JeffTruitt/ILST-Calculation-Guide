@@ -37,7 +37,12 @@
   });
 
   hook.renderers.overview = function (page, key, api) {
-    setTimeout(function () { fit(); }, 0);
+    // fit() shrinks the reservoir after app.js has already scrolled to the tab anchor, so scroll again
+    setTimeout(function () {
+      fit();
+      var target = key && document.getElementById('overview--' + key);
+      if (target) target.scrollIntoView();
+    }, 0);
     return '<div class="main ovw-main">' +
       '<div class="ovw-scale" id="overview--reservoir">' + (page.reservoirHtml || '') + '</div>' +
       '<div id="overview--report">' + (page.reportHtml || '') + '</div>' +
