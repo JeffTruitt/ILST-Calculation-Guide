@@ -1,7 +1,7 @@
 {
  "id": "cash",
  "name": "Cash and reserves",
- "title": "Cash and reserves · by account",
+ "title": "Cash and reserves · by product group",
  "stepWord": "Tab",
  "tabs": [
   {

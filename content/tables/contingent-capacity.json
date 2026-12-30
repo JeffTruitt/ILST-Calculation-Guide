@@ -1,0 +1,24 @@
+{
+ "tables": [
+  {
+   "name": "RUN_DIAGNOSTIC",
+   "schema": "APP_ILST_DATA",
+   "kind": "Table",
+   "group": "Results",
+   "row": "One row per warning or error a run raised, per scenario.",
+   "columns": "BATCH_ID, JOB_ID, MESSAGE_ID, SCENARIO, PRODUCT, LEVEL (warning or error), CODE (such as walk_inventory_missing), DETAIL (the message), LEAF, LINE, TABLE_MNEMONIC, ACCOUNT_NUM, SEC_ID, ENTITY_NUM, FLOW_DATE, DAY, AMOUNT, KEY, VALUE, ROWID (the walk row)",
+   "use": "Contingent capacity R1 shows the run's warnings on each capacity walk row: in Demo Acme \"no inventory for CAP_FHLB; treated as 0\". Filter by the run.",
+   "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RUN_DIAGNOSTIC LIMIT 100;"
+  },
+  {
+   "name": "VW_RUN_CURVE_CELL",
+   "schema": "APP_ILST_DATA",
+   "kind": "View",
+   "group": "Results",
+   "row": "One row per assumption table value a run read: table, scenario, leaf or walk row, and day key.",
+   "columns": "BATCH_ID, SCENARIO, MNEMONIC (the table, such as ILST_HAIRCUT), SUBJECT_KIND, SUBJECT, LEAF, ROW_ID, KEY_NUM (the day key), VALUE_NUM (the value as stored)",
+   "use": "The run's copy of the assumption values it used, so you can tell whether a table was read at all. Contingent capacity A3 compares it with the haircut in the assumption library.",
+   "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.VW_RUN_CURVE_CELL LIMIT 100;"
+  }
+ ]
+}
