@@ -21,20 +21,19 @@ Then open http://localhost:8000.
 | Path | What it is |
 |---|---|
 | `index.html`, `css/guide.css`, `js/app.js` | The whole app. Plain HTML, CSS and JS, no build step. |
-| `content/pages.json` | The product group pages, in nav order, under `pagesLabel` ("By product group"). See **Product group pages** below. |
-| `content/assumption-tables.json` | The rest of the left navigation: `reference` (the Dictionary) and the assumption tables that have a guide, by instrument type, with the filter (hidden when no table is listed). |
+| `content/pages.json` | The left navigation: the product group pages in nav order under `pagesLabel` ("By product group"; see **Product group pages** below), the reference pages under `referenceLabel` (`reference`: the Dictionary, `{ "name", "guide" }` with `guide` the content file id), and `redirects` for old routes. |
 | `content/queries.json` | The Snowflake query library (22 queries; product group pages add theirs in `content/queries/<key>.json`). Queries are lettered A, B, C… within their group; a group whose queries set `category` shows them under P · Positions, A · Assumptions and R · Results (from `categories`), labelled P1, A1, R1…; a query with its own `label` (S1 to S5, R4 to R7 on the Securities page) uses that. |
 | `content/securities.json` | The Securities page: a list of `tabs`, every tab with the same four typed `parts` (see below). Adding a tab is a JSON edit only. |
-| `content/tables.json` | The **Tables used** section at the bottom of the Snowflake queries page and each Snowflake step: every table and view the queries read, grouped, with what one row is, its key columns, how the guide uses it, and a copyable `SELECT * … LIMIT 100` query. |
+| `content/tables.json` | The **Tables used** section at the bottom of the Snowflake queries page (a snowflake part shows only the tables it names): every table and view the queries read, grouped, with what one row is, its key columns, how the guide uses it, and a copyable `SELECT * … LIMIT 100` query. |
 | `assets/img/` | Screenshots used by the content files: `ilst-*` from ILST, `xl-*` rendered from the Excel worked example. |
 | `design-reference/`, `design-system/` | The approved design and Console tokens, for reference only. |
 | `source-data/` | Excel worked example, data dictionary and Demo Acme upload CSVs, for reference. |
 | `HANDOFF.md` | Current state, environments and next tasks. Read first. |
 | `CLAUDE.md` | The original build brief. |
 
-The step or tab bar stays visible under the frozen header as the page scrolls (`position: sticky`; header and bar heights in the `--top-h` and `--tabs-h` CSS variables, measured by `js/app.js`).
+The tab bar stays visible under the frozen header as the page scrolls (`position: sticky`; header and bar heights in the `--top-h` and `--tabs-h` CSS variables, measured by `js/app.js`).
 
-Routes are hash-based: `#<page-key>--<tab>` for a product group page (`#securities--positions`; an empty hash opens the first page's first tab), `#dictionary` and `#queries`. `redirects` in `content/pages.json` maps an old hash, or the page part before `--`, to a new one (`"securities-haircut": "securities--haircut"`). An assumption guide in the older step layout would use `#<calc-id>--<step>` (`what`, `input`, `result`, `snowflake`, `excel-inputs`, `excel-results`, `trace`); `js/app.js` still supports it, but no page uses it now.
+Routes are hash-based: `#<page-key>--<tab>` for a product group page (`#securities--positions`; an empty hash opens the first page's first tab), `#dictionary` and `#queries`. `redirects` in `content/pages.json` maps an old hash, or the page part before `--`, to a new one (`"securities-haircut": "securities--haircut"`). Any other hash that matches no page opens `#securities--positions`.
 
 ## Product group pages
 
@@ -73,30 +72,22 @@ One page per ILST product group, each built like the Securities page. `content/p
 - **Pending screenshot:** an ILST view not yet captured uses the `ilst` part's `pending` placeholder plus a `capture` object for the capture worker: `"pending": { "path": ["Project", "Step 1 - Data"], "text": "…" }, "capture": { "menuPath": ["Project", "Step 1 - Data", "By chart"], "what": "the Cash leaves with their balances", "crop": "the chart table only" }`. `capture` is not drawn.
 - **Excel screenshots:** render through the PDF route, `%TEMP%\ilst\xlpdf.ps1` (see `HANDOFF.md`), holding the lock file `%TEMP%\ilst\excel.lock` while Excel is in use.
 
-## Add a calculation
+## Add a tab
 
-New work goes into product group pages (above). The older one-page-per-assumption-table layout is still supported:
-
-1. Add `content/<id>.json` with `steps` (`what`, `ilstInput`, `ilstResult`, `snowflake`, `excelInput`, `excelResult`, optional `trace`); the removed `securities-haircut.json` in git history is the example.
-2. Put its images in `assets/img/`.
-3. In `content/assumption-tables.json`, add its table (under its instrument type) with `"guide": "<id>"`.
-4. Add its queries to `content/queries.json` with a matching `group`.
-5. Add any table or view those queries read that isn't yet in `content/tables.json`.
-
-To add a tab to the Securities page, add an entry to `tabs` in `content/securities.json` and any new queries to `queries.json` and tables to `tables.json`. A tab is `key`, `label`, `title`, `subtitle`, `summary` (optional: two or three plain sentences for a client reader, shown as a lead paragraph under the title and subtitle), `kind` (`"position"`, `"assumption"` or `"results"`; an assumption tab gets the assumption marker, a results tab the results marker), `parts` and `notes`. Every tab has the same four parts, in this order, each with a `type`:
+To add a tab to a page, add an entry to its `tabs` (for Securities, in `make_securities.py`, which writes `content/securities.json`) and any new queries and tables (Securities: `queries.json` and `tables.json`; other pages: their fragments). A tab is `key`, `label`, `title`, `subtitle`, `summary` (optional: two or three plain sentences for a client reader, shown as a lead paragraph under the title and subtitle), `kind` (`"position"`, `"assumption"` or `"results"`; an assumption tab gets the assumption marker, a results tab the results marker), `parts` and `notes`. Every tab has the same four parts, in this order, each with a `type`:
 
 | `type` | Heading (icon) | Fields |
 |---|---|---|
 | `explain` | What it is and how it affects results | `text` or `paras`, `formula`, `table`, `listTitle`, `list`, `after`, `example` (the evidence it changes results) |
 | `ilst` | Where to see it in ILST (Empyrean mark) | `path`, `text`, `shots` (`src`, `alt`, `caption`, `markers`), or `pending` (`path`, `text`) for a "Screenshot pending" placeholder; `paras`, `table`, `after` and `link` when ILST doesn't show the thing at all (Buffer eligibility: a table of the screens checked, then where to look instead) |
 | `excel` | Where to see it in Excel (Excel logo) | `text`, `items` (`[{ "image", "alt", "caption", "cells": [{ "cell": "Sheet!A1:B2", "holds": "…" }] }]`: one screenshot each, beside a table of only the cells it shows, confirmed with openpyxl and `verify_xlpairs.py`), `notPictured` (cells no screenshot shows, in a final table) |
-| `snowflake` | Where to see it in Snowflake (snowflake) | `text`, `query` (one query id) or `queries` (a list, as on Results), `table`, `after` (the default row count), `tables` (names from `tables.json`, each shown with its copyable `LIMIT 100` query) |
+| `snowflake` | Where to see it in Snowflake (snowflake) | `text`, `set` (an optional "Set in params" box: copyable tops of the queries with chosen values filled in, see `HANDOFF.md`), `query` (one query id) or `queries` (a list, as on Results), `table`, `after` (the default row count), `tables` (names from `tables.json`, each shown with its copyable `LIMIT 100` query) |
 
-Any part may set `title` to override the heading and `link` (`href`, `text`). A part without `type` is the older free-form part (`text`, `set`, `table`, `after`, `queries`, optional `icon`), used by a step layout's Trace one account step.
+Any part may set `title` to override the heading and `link` (`href`, `text`). Every part needs a `type`; a tab may end with `notes` (`[{ "title", "text" }]`).
 
 The icons are defined once, in `ICONS` in `js/app.js`: `empyrean` (where to see it in ILST), `excel`, `snowflake`, `assumption` (the marker on an assumption tab) and `results` (a small bar chart, the marker on a results tab).
 
-Screenshot markers use `x` and `y` as percentages of the image's width and height. A step 3 screen with `"screenshot": null` shows a "Screenshot coming" placeholder.
+Screenshot markers use `x` and `y` as percentages of the image's width and height.
 
 ## Open items
 

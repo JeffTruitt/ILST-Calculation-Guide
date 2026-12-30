@@ -14,6 +14,10 @@
     { "key": "other-known-flows", "label": "Other known flows", "file": "content/other-known-flows.json", "productGroupId": 11 },
     { "key": "secured-lending", "label": "Secured lending", "file": "content/secured-lending.json", "productGroupId": 12 }
   ],
+  "referenceLabel": "Reference",
+  "reference": [
+    { "name": "Dictionary", "guide": "dictionary" }
+  ],
   "redirects": {
     "securities-haircut": "securities--haircut"
   }

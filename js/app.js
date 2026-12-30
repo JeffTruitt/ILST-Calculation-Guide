@@ -1,42 +1,28 @@
 /* ILST Calculation Guide
  * Static, no backend. Pages are generated from the JSON in content/.
- * To add a calculation: add content/<id>.json and its images, then set
- * "guide": "<id>" on its table in content/assumption-tables.json.
  * Product group pages (content with `tabs`) are listed in content/pages.json; a page shows in the nav
  * only when its file loads. Each may add content/queries/<key>.json and content/tables/<key>.json.
- * Routes: #<calc-id>--<step>, #<page-key>--<tab>  and  #queries
+ * Reference pages (content with `kind`, e.g. the Dictionary) are listed under `reference` there.
+ * Routes: #<page-key>--<tab>, #<reference-id>  and  #queries
  */
 (function () {
   'use strict';
 
-  var STEPS = [
-    { key: 'what',          label: 'What it is',     title: 'What it is' },
-    { key: 'input',         label: 'Input in ILST',  title: 'Input in ILST',  icon: 'empyrean' },
-    { key: 'result',        label: 'Result in ILST', title: 'Result in ILST', icon: 'empyrean' },
-    { key: 'snowflake',     label: 'Snowflake',      title: 'Snowflake',      icon: 'snowflake' },
-    { key: 'excel-inputs',  label: 'Excel inputs',   title: 'Excel inputs',   icon: 'excel' },
-    { key: 'excel-results', label: 'Excel results',  title: 'Excel results',  icon: 'excel' },
-    { key: 'trace',         label: 'Trace one account', title: 'Trace one account', needs: 'trace' }
-  ];
-  // a step with `needs` shows only for a calculation whose content has that step;
-  // a page whose content has `tabs` shows those instead, each drawn by partsBody;
+  // each tab is drawn by partsBody;
   // a tab with "kind": "assumption" carries the assumption marker, "kind": "results" the results marker
   var TAB_KINDS = { assumption: 'Input assumption', results: 'Run results' };
   function stepsFor(calc) {
-    if (calc.tabs) return calc.tabs.map(function (t) {
+    return (calc.tabs || []).map(function (t) {
       return { key: t.key, label: t.label, title: t.title || t.label, tab: t, icon: TAB_KINDS[t.kind] ? t.kind : '' };
     });
-    return STEPS.filter(function (s) { return !s.needs || (calc.steps && calc.steps[s.needs]); });
   }
 
   var state = {
-    tables: null,      // assumption-tables.json
     queries: null,     // queries.json
     tableDoc: null,    // tables.json
     pagesDoc: null,    // pages.json
     pages: [],         // pages.json entries whose file loaded, in pages.json order
     calcs: {},         // id -> content json
-    inst: 'all',       // nav filter
     open: '',          // open query id
     copied: '',        // last copied query id
     search: ''         // query search text
@@ -96,10 +82,6 @@
     var r = esc(right).replace(/\[([^\]]+)\]/g, '<sub>$1</sub>');
     return '<div>' + (left ? '<b>' + esc(left) + '</b> = ' : '') + r + '</div>';
   }
-  function instrumentOf(calc) {
-    var t = (state.tables.instrumentTypes || []).filter(function (x) { return x.id === calc.instrumentType; })[0];
-    return t ? t.name : '';
-  }
 
   /* ---------- screenshot with markers ---------- */
   function shot(src, alt, markers, caption) {
@@ -117,82 +99,29 @@
     }).join('');
     return '<div class="scroll-x"><table class="t"><thead><tr><th scope="col" style="width:8%">#</th><th scope="col" style="width:30%">On the screen</th><th scope="col">What to do or read</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
-  function slot(path) {
-    return '<div class="slot" role="img" aria-label="Screenshot not available yet"><b>Screenshot coming</b><span>' + esc(path.join(' › ')) + ' is not in the ILST dev build yet.</span></div>';
-  }
 
   /* ---------- left navigation ---------- */
+  // product group pages under pagesLabel, then reference pages (e.g. the Dictionary) under referenceLabel, from pages.json
+  function navGroup(label, items) {
+    if (!items.length) return '';
+    return '<div class="nav-pages">' + (label ? '<div class="eyebrow">' + esc(label) + '</div>' : '') +
+      '<ul class="nav-list">' + items.map(function (x) {
+        return '<li><a class="nav-item' + (x.on ? ' on' : '') + '" href="#' + esc(x.href) + '"' + (x.on ? ' aria-current="page"' : '') + '><span>' + esc(x.name) + '</span></a></li>';
+      }).join('') + '</ul></div>';
+  }
   function renderNav(route) {
-    var types = state.tables.instrumentTypes;
-    var inst = state.inst;
-    var shown = types.filter(function (g) { return inst === 'all' || g.id === inst; });
-    var seen = {}, items = [];
-    shown.forEach(function (g) {
-      g.tables.forEach(function (t) {
-        var key = t.name + '|' + (t.code || '');
-        if (seen[key]) return; seen[key] = 1;
-        items.push(t);
-      });
+    var doc = state.pagesDoc || {};
+    var pages = state.pages.map(function (pg) {
+      return { name: pg.name, href: pg.key + '--' + stepsFor(state.calcs[pg.key])[0].key, on: route.calc === pg.key };
     });
-    var live = 0;
-    var list = items.map(function (t) {
-      if (t.guide) {
-        live++;
-        var on = route.calc === t.guide;
-        return '<li><a class="nav-item' + (on ? ' on' : '') + '" href="#' + esc(t.guide) + '--what"' + (on ? ' aria-current="page"' : '') + '><span>' + esc(t.name) + '</span><span class="nav-badge">Guide</span></a></li>';
-      }
-      return '<li><span class="nav-item" aria-disabled="true" title="Guide coming later"><span>' + esc(t.name) + '</span><span class="sr-only"> (guide coming later)</span></span></li>';
-    }).join('');
-    var options = '<option value="all">All instrument types</option>' + types.map(function (g) {
-      return '<option value="' + esc(g.id) + '"' + (g.id === inst ? ' selected' : '') + '>' + esc(g.name) + '</option>';
-    }).join('');
-    var note = shown.length === 1 && shown[0].note ? '<div class="nav-note">' + esc(shown[0].note) + '</div>' : '';
-    var n = items.length;
-    var pages = state.pages;
-    var pagesLabel = (state.pagesDoc || {}).pagesLabel;
-    var pageList = pages.length ? '<div class="nav-pages">' + (pagesLabel ? '<div class="eyebrow">' + esc(pagesLabel) + '</div>' : '') +
-      '<ul class="nav-list">' + pages.map(function (pg) {
-        var on = route.calc === pg.key;
-        var first = stepsFor(state.calcs[pg.key])[0].key;
-        return '<li><a class="nav-item' + (on ? ' on' : '') + '" href="#' + esc(pg.key) + '--' + esc(first) + '"' + (on ? ' aria-current="page"' : '') + '><span>' + esc(pg.name) + '</span></a></li>';
-      }).join('') + '</ul></div>' : '';
-    // the assumption-table list and its instrument filter show only while assumption-tables.json lists a table
-    var tablesNav = n ?
-        '<div class="nav-filter"><label class="eyebrow" for="inst">Instrument type</label>' +
-          '<select id="inst">' + options + '</select>' +
-          '<span class="nav-count">' + n + (n === 1 ? ' assumption table' : ' assumption tables') + (live ? ' · ' + live + ' with a guide' : '') + '</span></div>' +
-        '<details class="nav-tables" id="nav-tables"' + (navOpen() ? ' open' : '') + '><summary>Assumption tables</summary>' +
-        '<ul class="nav-list">' + list + '</ul>' + note + '</details>' +
-        '<p class="nav-foot">Every table is entered per scenario (' + esc(state.tables.scenarios.join(', ')) + '). Each guide follows the same steps.</p>' : '';
+    var refs = (doc.reference || []).filter(function (r) { return state.calcs[r.guide]; }).map(function (r) {
+      return { name: r.name, href: r.guide, on: route.calc === r.guide };
+    });
     $nav.innerHTML =
       '<nav class="nav" aria-label="Guide pages">' +
         '<a class="nav-q' + (route.page === 'queries' ? ' on' : '') + '" href="#queries">' + icon('db') + '<span class="grow">Snowflake queries</span><span aria-hidden="true">›</span></a>' +
-        pageList + navReference(route) + tablesNav +
+        navGroup(doc.pagesLabel, pages) + navGroup(doc.referenceLabel, refs) +
       '</nav>';
-    if (!n) return;
-    document.getElementById('inst').addEventListener('change', function (e) {
-      state.inst = e.target.value;
-      state.navOpen = true;
-      renderNav(route);
-    });
-    document.getElementById('nav-tables').addEventListener('toggle', function (e) {
-      state.navOpen = e.target.open;
-    });
-  }
-  // reference pages (e.g. the Dictionary), listed under referenceLabel in assumption-tables.json
-  function navReference(route) {
-    var refs = state.tables.reference || [];
-    if (!refs.length) return '';
-    return '<div class="nav-pages">' + (state.tables.referenceLabel ? '<div class="eyebrow">' + esc(state.tables.referenceLabel) + '</div>' : '') +
-      '<ul class="nav-list">' + refs.map(function (pg) {
-        var on = route.calc === pg.guide;
-        return '<li><a class="nav-item' + (on ? ' on' : '') + '" href="#' + esc(pg.guide) + '"' + (on ? ' aria-current="page"' : '') + '><span>' + esc(pg.name) + '</span></a></li>';
-      }).join('') + '</ul></div>';
-  }
-  // open on wide screens; on phones closed until the user opens it
-  function navOpen() {
-    if (typeof state.navOpen === 'boolean') return state.navOpen;
-    return !window.matchMedia('(max-width: 760px)').matches;
   }
 
   /* ---------- query list ---------- */
@@ -304,13 +233,7 @@
       (d.intro ? '<p class="p">' + esc(d.intro) + '</p>' : '') + tableList() + '</section>';
   }
   function workspaceUrl() {
-    if (state.queries.workspaceUrl) return state.queries.workspaceUrl;
-    var ids = Object.keys(state.calcs);
-    for (var i = 0; i < ids.length; i++) {
-      var sf = (state.calcs[ids[i]].steps || {}).snowflake;
-      if (sf && sf.workspaceUrl) return sf.workspaceUrl;
-    }
-    return 'https://app.snowflake.com/';
+    return state.queries.workspaceUrl || 'https://app.snowflake.com/';
   }
   function refreshQueryLists() {
     Array.prototype.forEach.call(document.querySelectorAll('.ql'), function (el) {
@@ -379,7 +302,7 @@
   });
   function alertless(msg) { console.warn(msg); }
 
-  /* ---------- shared step chrome ---------- */
+  /* ---------- tab bar and pager ---------- */
   function stepTabs(calc, idx) {
     return '<nav class="tabs" aria-label="Steps">' + stepsFor(calc).map(function (s, i) {
       var on = i === idx;
@@ -395,93 +318,10 @@
     var next = idx < steps.length - 1 ? '<a class="btn btn-primary" href="#' + esc(calc.id) + '--' + steps[idx + 1].key + '">NEXT STEP →</a>' : '<span></span>';
     return '<div class="pager">' + prev + next + '</div>';
   }
-  function testRail(calc) {
-    return '<aside class="rail" aria-label="How to test this calculation">' +
-      '<div class="rail-head"><div class="h2">How to test it</div><div>The same check in ILST, Snowflake and Excel</div></div>' +
-      '<ol>' + (calc.howToTest || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
-      ((calc.ifNoTie || []).length ? '<div class="rail-tie"><div class="eyebrow">If something doesn\'t tie</div><ul>' +
-        calc.ifNoTie.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
-    '</aside>';
-  }
-  var SUBTITLES = {
-    'what': 'What it is, why ILST applies it, and exactly how it is calculated.',
-    'input': 'Where it is entered in ILST, and how to read the table.',
-    'result': 'Where it shows up in a run\'s results, and what to check there.',
-    'snowflake': 'Where the inputs and results sit in Snowflake, with queries to see them for any environment.',
-    'excel-inputs': 'Where it and the positions it applies to are in the Excel worked example.',
-    'excel-results': 'Where its results are in the Excel worked example, and how each cell is worked out.',
-    'trace': 'One account from its starting balance to the end of the horizon.'
-  };
-
-  /* ---------- step bodies ---------- */
+  /* ---------- tab parts ---------- */
   var QUERIES_INTRO = 'Every query runs as copied against Demo Acme dev (project 401, Idiosyncratic). For another environment or project, change the role, warehouse, database and the values in the params block at the top.';
   var XL_CAPTION = 'Screenshot from the Excel worked example (Demo Acme, Idiosyncratic). Your own values will differ.';
 
-  var bodies = {
-    'what': function (c) {
-      var w = c.steps.what;
-      var flow = w.flow.map(function (f, i) {
-        var last = i === w.flow.length - 1;
-        return (i ? '<span class="flow-arrow" aria-hidden="true">→</span>' : '') +
-          '<div class="flow-box' + (last ? ' last' : '') + '"><span class="eyebrow">' + esc(f.label) + '</span><span class="flow-title">' + esc(f.title) + '</span><span class="flow-detail">' + esc(f.detail) + '</span></div>';
-      }).join('');
-      return '<section class="plain">' + h2('In plain language') + '<p>' + esc(w.plainLanguage) + '</p></section>' +
-        h2('How it flows') + '<div class="flow">' + flow + '</div>' +
-        (w.trace ? h2(w.trace.title) + (w.trace.text ? '<p class="p">' + esc(w.trace.text) + '</p>' : '') +
-          rulesTable(w.trace.columns, w.trace.rows, w.trace.widths) : '') +
-        h2('The formula') + '<div class="formula">' + w.formula.map(formulaLine).join('') + '</div>' +
-        h2('Which positions count as eligible') +
-        rulesTable(['INVESTMENTS field', 'Must be', 'If not'], w.eligibility.map(function (r) { return [r.field, r.mustBe, r.ifNot]; }), ['28%', '22%', '50%']) +
-        '<div class="example"><div class="eyebrow">Example · illustration only</div><p>' + esc(w.example) + '</p></div>' +
-        h2('Key terms') + rulesTable(['Term', 'Meaning'], w.terms.map(function (t) { return [t.term, t.meaning]; }), ['28%', '72%']) +
-        (w.rules ? h2('Rules ILST applies') + '<ul class="check-list">' + w.rules.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
-        (w.regulatory ? h2('Regulatory basis (Reg YY)') + rulesTable(['Section', 'What it requires and how the haircut meets it'], w.regulatory, ['24%', '76%']) : '') +
-        sourcesBlock(c);
-    },
-    'input': function (c) {
-      var s = c.steps.ilstInput;
-      var path = s.path.map(function (p, i) {
-        return i === s.path.length - 1 ? '<span class="here">' + esc(p) + '</span>' : esc(p);
-      }).join(' › ');
-      return '<div class="crumb">' + path + '</div>' +
-        shot(s.screenshot, 'ILST Assumption tables screen, ' + s.path.slice(-2).join(', '), s.markers, 'Screenshot from ILST. The values shown are one bank\'s setup; yours may differ.') +
-        markerLegend(s.markers) +
-        (s.feeds ? h2('What feeds it') + '<p class="p">' + esc(s.feeds) + '</p>' : '');
-    },
-    'result': function (c) {
-      var r = c.steps.ilstResult;
-      var screens = r.screens.map(function (sc, i) {
-        var out = h2(letter(i) + ' · ' + sc.path.join(' › '), 'empyrean');
-        out += sc.screenshot ? shot(sc.screenshot, 'ILST ' + sc.path.join(' › '), sc.markers, sc.caption || 'Screenshot from ILST.') + (sc.markers ? markerLegend(sc.markers) : '') : slot(sc.path);
-        if (sc.columns) out += rulesTable(['Column', 'What it shows'], sc.columns, ['28%', '72%']);
-        if (sc.text) out += '<p class="p">' + esc(sc.text) + '</p>';
-        return out;
-      }).join('');
-      return screens + h2('What to check') + '<ul class="check-list">' + r.checks.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
-    },
-    'snowflake': function (c) {
-      var s = c.steps.snowflake;
-      return '<div class="callout"><p>Open the ILST workspace in Snowflake, set the role, warehouse and database for the environment you are testing, then run the queries below.</p>' +
-          '<a class="btn btn-primary" href="' + esc(s.workspaceUrl) + '" target="_blank" rel="noopener">OPEN IN SNOWFLAKE ↗</a></div>' +
-        shot(s.screenshot, 'Snowflake worksheet header with the role, warehouse and database pickers', s.markers, 'Screenshot from Snowflake, dev environment.') +
-        markerLegend(s.markers) +
-        h2('Helpful queries', 'snowflake') +
-        '<p class="p">' + esc(s.queriesIntro || QUERIES_INTRO) + ' <a href="#queries">See all Snowflake queries</a>.</p>' +
-        queryList({ scope: s.queryGroup, search: false }) +
-        (s.placeholderNote ? '<div class="notice">' + esc(s.placeholderNote) + ' Run the <b>Setup</b> queries first to confirm the names.</div>' : '') +
-        tablesSection();
-    },
-    'excel-inputs': function (c) {
-      return workbookCallout(c, 'Open <b>' + esc((c.excelWorkbook || {}).name || 'the Excel worked example') + '</b>. Blue text on a yellow cell is an input you can change; everything else recalculates from it.') +
-        excelBlocks(c.steps.excelInput);
-    },
-    'excel-results': function (c) {
-      return workbookCallout(c, 'Open <b>' + esc((c.excelWorkbook || {}).name || 'the Excel worked example') + '</b> and go to the sheet and range named in each section below.') +
-        excelBlocks(c.steps.excelResult);
-    },
-    // fixed four-part layout: starting point, assumptions applied, daily walk, Excel tie-out
-    'trace': function (c) { return partsBody(c.steps.trace); }
-  };
   // A part with a `type` is one of the four every tab has, in this order:
   //   explain   { text | paras, formula, table, listTitle, list, example, after }
   //   ilst      { path, text, shots: [{ src, alt, caption, markers }], pending: { path, text }, table, after }
@@ -534,27 +374,16 @@
           tableList(p.tables) : '');
     }
   };
-  // numbered parts: typed (above) or free-form with text, a params box, a table and a query list; used by steps.trace and by tabs
+  // numbered typed parts (above), then the tab's notes
   function partsBody(t) {
     var parts = t.parts.map(function (p, i) {
-      if (p.type) {
-        var body = PART_BODIES[p.type](p);
-        if (p.after && p.type !== 'snowflake' && p.type !== 'explain') body += '<p class="p">' + esc(p.after) + '</p>';
-        if (p.link) body += '<p class="p"><a href="' + esc(p.link.href) + '">' + esc(p.link.text) + '</a></p>';
-        return '<section class="part part-' + esc(p.type) + '">' + h2((i + 1) + ' · ' + (p.title || PART_TITLES[p.type]), PART_ICONS[p.type]) + body + '</section>';
-      }
-      var out = h2((i + 1) + ' · ' + p.title, p.icon);
-      if (p.text) out += '<p class="p">' + esc(p.text) + '</p>';
-      if (p.set) out += paramsBox(p.set, p.queries);
-      if (p.table) out += rulesTable(p.table.columns, p.table.rows, p.table.widths);
-      if (p.items) out += excelItems(p.items, p.notPictured);
-      if (p.after) out += '<p class="p">' + esc(p.after) + '</p>';
-      if (p.queries) out += queryList({ scope: 'all', search: false, ids: p.queries });
-      return out;
+      var body = PART_BODIES[p.type](p);
+      if (p.after && p.type !== 'snowflake' && p.type !== 'explain') body += '<p class="p">' + esc(p.after) + '</p>';
+      if (p.link) body += '<p class="p"><a href="' + esc(p.link.href) + '">' + esc(p.link.text) + '</a></p>';
+      return '<section class="part part-' + esc(p.type) + '">' + h2((i + 1) + ' · ' + (p.title || PART_TITLES[p.type]), PART_ICONS[p.type]) + body + '</section>';
     }).join('');
     var notes = (t.notes || []).map(function (n) { return h2(n.title) + '<p class="p">' + esc(n.text) + '</p>'; }).join('');
-    return (t.intro ? '<section class="plain">' + h2(t.introTitle || 'The account') + '<p>' + esc(t.intro) + '</p></section>' : '') +
-      parts + notes;
+    return parts + notes;
   }
   // The stored query's top section (comments, USE lines, the whole params CTE through its closing "),")
   // with the value on each "<value> AS <name>" line replaced where `values` names it.
@@ -615,17 +444,6 @@
       (set.where ? '<span class="params-where">' + esc(set.where) + '</span>' : '') + '</div>' +
       blocks + legend + '</div>';
   }
-  function sourcesBlock(c) {
-    if (!c.sources) return '';
-    return '<div class="sources"><div class="eyebrow">Sources' + (c.sourcesNote ? ' · ' + esc(c.sourcesNote) : '') + '</div><ul>' +
-      c.sources.map(function (s) { return '<li><code>' + esc(s.doc) + '</code>' + (s.where ? ' · ' + esc(s.where) : '') + '</li>'; }).join('') + '</ul></div>';
-  }
-  function workbookCallout(c, text) {
-    var wb = c.excelWorkbook;
-    if (!wb) return '<p class="p">' + text + '</p>';
-    return '<div class="callout"><p>' + text + '</p>' +
-      '<a class="btn btn-primary" href="' + esc(wb.href) + '" download="' + esc(wb.name) + '">' + icon('xls') + 'OPEN THE EXCEL WORKBOOK</a></div>';
-  }
   // Excel screenshots, each beside a table of only the cells it shows: { image, alt, caption, cells: [{ cell, holds }] };
   // cells cited but not in any screenshot go in a final Not pictured table
   function cellTable(cells) {
@@ -644,37 +462,24 @@
     }).join('') +
       ((notPictured || []).length ? '<h3 class="h3">Not pictured</h3>' + cellTable(notPictured) : '');
   }
-  function excelBlocks(list) {
-    return list.map(function (b, i) {
-      var out = h2(letter(i) + ' · ' + b.title + ' · ' + b.sheet + '!' + b.range, 'excel');
-      out += excelItems([{ image: b.image, alt: 'Excel ' + b.sheet + ' ' + b.range + ': ' + b.title, cells: b.cells }], b.notPictured);
-      if (b.text) out += '<p class="p">' + esc(b.text) + '</p>';
-      if (b.note) out += '<p class="p">' + esc(b.note) + '</p>';
-      return out;
-    }).join('');
-  }
-
   /* ---------- pages ---------- */
-  function renderStep(calc, stepKey) {
+  function renderPage(calc, tabKey) {
     var steps = stepsFor(calc);
-    var idx = steps.map(function (s) { return s.key; }).indexOf(stepKey);
+    var idx = steps.map(function (s) { return s.key; }).indexOf(tabKey);
     if (idx < 0) idx = 0;
     var s = steps[idx];
-    var inst = instrumentOf(calc);
-    $title.textContent = (inst ? inst + ' › ' : '') + calc.name;
+    $title.textContent = calc.name;
     $step.hidden = false;
-    $step.textContent = (calc.stepWord || 'Step') + ' ' + (idx + 1) + ' of ' + steps.length;
+    $step.textContent = (calc.stepWord || 'Tab') + ' ' + (idx + 1) + ' of ' + steps.length;
     document.title = calc.name + ' · ' + (idx + 1) + ' ' + s.title + ' · ILST Calculation Guide';
-    var subtitle = s.tab ? s.tab.subtitle : ((s.needs && calc.steps[s.needs].subtitle) || SUBTITLES[s.key]);
     $body.innerHTML =
       '<main class="main" id="main">' +
         '<div class="main-head"><div class="eyebrow">' + esc(calc.title) + '</div>' +
-          '<h1' + (s.icon ? ' class="h1-ico"' : '') + '>' + icon(s.icon) + '<span>' + (idx + 1) + ' · ' + esc(s.title) + '</span></h1><p>' + esc(subtitle || '') + '</p>' +
-          (s.tab && s.tab.summary ? '<p class="lead">' + esc(s.tab.summary) + '</p>' : '') + '</div>' +
+          '<h1' + (s.icon ? ' class="h1-ico"' : '') + '>' + icon(s.icon) + '<span>' + (idx + 1) + ' · ' + esc(s.title) + '</span></h1><p>' + esc(s.tab.subtitle || '') + '</p>' +
+          (s.tab.summary ? '<p class="lead">' + esc(s.tab.summary) + '</p>' : '') + '</div>' +
         stepTabs(calc, idx) +
-        '<div class="main-body">' + (s.tab ? partsBody(s.tab) : bodies[s.key](calc)) + pager(calc, idx) + '</div>' +
-      '</main>' +
-      (calc.howToTest ? '<div class="col-rail">' + testRail(calc) + '</div>' : '');
+        '<div class="main-body">' + partsBody(s.tab) + pager(calc, idx) + '</div>' +
+      '</main>';
   }
   function renderQueries() {
     $title.textContent = 'Snowflake queries';
@@ -697,18 +502,19 @@
   }
 
   function parseRoute() {
-    // plain #name routes: #queries, #<calc-id>--<step>
+    // plain #name routes: #queries, #<page-key>--<tab>, #<reference-id>(--<anchor>)
     var h = (location.hash || '').replace(/^#\/?/, '');
     if (h === 'queries') return { page: 'queries' };
     var i = h.lastIndexOf('--');
     var calc = i > -1 ? h.slice(0, i) : h;
-    var step = i > -1 ? h.slice(i + 2) : 'what';
+    var step = i > -1 ? h.slice(i + 2) : '';
     if (calc && state.calcs[calc]) return { page: 'step', calc: calc, step: step };
     return null;
   }
-  // the first product group page's first tab, else the first calculation's first step
+  // the first product group page's first tab; any route that matches no page lands here
   function firstRoute() {
-    var id = state.pages.length ? state.pages[0].key : Object.keys(state.calcs)[0];
+    if (!state.pages.length) return 'queries';
+    var id = state.pages[0].key;
     return id + '--' + stepsFor(state.calcs[id])[0].key;
   }
 
@@ -731,11 +537,11 @@
     var calc = state.calcs[route.calc];
     if (route.page === 'queries') renderQueries();
     else if (calc.kind) return renderKind(calc, route.step);
-    else renderStep(calc, route.step);
+    else renderPage(calc, route.step);
     window.scrollTo(0, 0);
     measureChrome();
   }
-  // the frozen header's and tab bar's heights, for the sticky tab bar, the rail and scroll-margin-top in guide.css;
+  // the frozen header's and tab bar's heights, for the sticky tab bar and scroll-margin-top in guide.css;
   // remeasured when the web font lands or the header wraps, then the active tab is brought into the bar's view
   function measureChrome() {
     var root = document.documentElement.style;
@@ -804,25 +610,19 @@
       g.tables.push(t);
     });
   }
-  Promise.all([getJSON('content/assumption-tables.json'), getJSON('content/queries.json'),
-               optional('content/tables.json'), optional('content/pages.json')])
+  Promise.all([getJSON('content/queries.json'), optional('content/tables.json'), getJSON('content/pages.json')])
     .then(function (res) {
-      state.tables = res[0];
-      state.queries = res[1];
-      state.tableDoc = res[2];
-      state.pagesDoc = res[3] || { pages: [] };
-      var ids = [];
-      state.tables.instrumentTypes.forEach(function (g) {
-        g.tables.forEach(function (t) { if (t.guide && ids.indexOf(t.guide) < 0) ids.push(t.guide); });
-      });
-      (state.tables.reference || []).forEach(function (pg) { if (pg.guide && ids.indexOf(pg.guide) < 0) ids.push(pg.guide); });
+      state.queries = res[0];
+      state.tableDoc = res[1];
+      state.pagesDoc = res[2];
+      var ids = (state.pagesDoc.reference || []).map(function (r) { return r.guide; });
       return Promise.all([
-        Promise.all(ids.map(function (id) { return getJSON('content/' + id + '.json'); })),
+        Promise.all(ids.map(function (id) { return optional('content/' + id + '.json'); })),
         Promise.all((state.pagesDoc.pages || []).map(loadPage))
       ]);
     })
     .then(function (res) {
-      res[0].forEach(function (c) { state.calcs[c.id] = c; });
+      res[0].forEach(function (c) { if (c) state.calcs[c.id] = c; });
       res[1].forEach(function (p) {
         if (!p) return;
         var c = p.calc;
