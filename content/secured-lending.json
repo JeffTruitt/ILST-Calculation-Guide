@@ -1,0 +1,471 @@
+{
+  "id": "secured-lending",
+  "name": "Secured lending",
+  "title": "Secured lending · by product group",
+  "stepWord": "Tab",
+  "tabs": [
+    {
+      "key": "positions",
+      "label": "Positions",
+      "title": "Positions",
+      "kind": "position",
+      "subtitle": "What secured lending is in ILST, which account holds it, and the one reverse repo on it at the as-of date. The Roll tab is the assumption that decides whether its cash comes back.",
+      "summary": "Secured lending is cash the bank has lent out for a short time against securities it holds as security, usually a reverse repo. When the loan ends the cash comes back to the bank, unless the bank chooses to lend it again. Demo Acme has one 100 million reverse repo that ends on the first day.",
+      "parts": [
+        {
+          "type": "explain",
+          "title": "What secured lending is",
+          "paras": [
+            "In ILST a secured lending position is one on a Secured lending leaf: a leaf whose product group is Secured lending (PRODUCTGROUPID = 12 in REF_SACCOUNTSETUP). It is an asset: the bank lends cash and takes securities in as collateral. The collateral belongs to the counterparty and goes back to it when the cash is repaid, so it is never in the bank's buffer. Positions come in with the other positions (VW_ILST_OTHER_POSITION_FACT): CURR_FACE is the cash lent and MATURITY_DATE the day it comes back.",
+            "The calc engine pays the cash back, principal and interest, on the maturity date. The one assumption on this product group, the roll % at maturity (next tab), says how much of it the bank lends again straight away.",
+            "In Demo Acme (project 401, setup version 1103) one leaf has the Secured lending product group, with one position. The workbook lists it on its Secured Funding tab with the borrowings; ILST keeps it in its own product group. This is an example: your chart of accounts has its own leaves."
+          ],
+          "table": {
+            "columns": [
+              "Account",
+              "Leaf",
+              "Title",
+              "Position (as of 2026-09-30)",
+              "Cash lent"
+            ],
+            "rows": [
+              [
+                "14100",
+                "SF_REVREPO_AGY",
+                "Reverse repo lent against agency MBS",
+                "RREPO001: reverse repo at 4.20%, 29 Sep to 1 Oct 2026, collateral agency MBS worth 102M",
+                "100.0M"
+              ]
+            ],
+            "widths": [
+              "10%",
+              "18%",
+              "22%",
+              "36%",
+              "14%"
+            ]
+          },
+          "after": "Day 1 is Thursday 1 October 2026, a business day, so the cash comes back on day 1 in every scenario."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Project",
+            "Step 1 - Data",
+            "By chart"
+          ],
+          "text": "On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree with the number of records and balance on each account; choose SF_REVREPO_AGY to see its record, and Export records for a CSV. Which leaves are secured lending is set in Assumption Library › Chart of accounts › Accounts: the Product Group column, in the setup version the project uses, says Secured lending for 14100.",
+          "pending": {
+            "path": [
+              "Project",
+              "Step 1 - Data",
+              "By chart"
+            ],
+            "text": "Step 1 - Data, By chart with the reverse repo account expanded and SF_REVREPO_AGY selected (1 record, 100M); and Assumption Library › Chart of accounts › Accounts, Version 3, filtered to account 14100 with the Product Group column."
+          },
+          "capture": {
+            "menuPath": [
+              "Project",
+              "Step 1 - Data",
+              "By chart"
+            ],
+            "what": "Step 1 - Data, By chart with the reverse repo account expanded and SF_REVREPO_AGY selected (1 record, 100M); and Assumption Library › Chart of accounts › Accounts, Version 3, filtered to account 14100 with the Product Group column.",
+            "crop": "The segment tree and the selected leaf's totals panel; the Accounts grid row for 14100 with the Product Group column."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook has the reverse repo on the Data Input tab, and the Secured Funding tab copies it with the borrowings.",
+          "items": [
+            {
+              "image": "assets/img/secured-lending-xl-positions.png",
+              "alt": "Excel Data Input A14:AB23 (other rows and unused columns hidden): the reverse repo RREPO001 with account, leaf, face, coupon, dates, amortization, collateral class and line of business",
+              "caption": "Data Input, row 23 (the other positions and unused columns are hidden).",
+              "cells": [
+                {
+                  "cell": "Data Input!A23:C23",
+                  "holds": "SecID, AccountNum and leaf: RREPO001 on 14100 SF_REVREPO_AGY."
+                },
+                {
+                  "cell": "Data Input!G23",
+                  "holds": "CurrFace: 100.0 ($M), the cash lent."
+                },
+                {
+                  "cell": "Data Input!J23:K23",
+                  "holds": "IssueDate 2026-09-29 and MaturityDate 2026-10-01."
+                },
+                {
+                  "cell": "Data Input!Q23",
+                  "holds": "CollateralClass: Level 2A - Agency MBS. Snowflake carries the class code G-2-Q and the collateral value, 102M, which the workbook doesn't show."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/secured-lending-xl-chart.png",
+              "alt": "Excel Data Input A75:I101: the chart of accounts, every leaf with its account number, name, tree levels, product tab and facility type",
+              "caption": "Data Input, the chart of accounts.",
+              "cells": [
+                {
+                  "cell": "Data Input!A94:C94",
+                  "holds": "14100 SF_REVREPO_AGY, Reverse repo lent against agency MBS."
+                },
+                {
+                  "cell": "Data Input!D94:F94",
+                  "holds": "Tree level Secured funding, Reverse repo, product tab Secured Funding: the workbook files it with the borrowings, ILST in Secured lending."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/secured-lending-xl-aggregation.png",
+              "alt": "Excel Secured Funding A28:G32: the secured funding positions and the reverse repo",
+              "caption": "Secured Funding tab, positions.",
+              "cells": [
+                {
+                  "cell": "Secured Funding!A32:G32",
+                  "holds": "The tab's copy of RREPO001: 14100, SF_REVREPO_AGY, 100.0, 2026-09-29 to 2026-10-01, Level 2A - Agency MBS."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query P1 lists every position on a Secured lending leaf at the as-of date in params, from the project's position load: the leaf, account number and title, SEC_ID, product type, the cash lent, coupon, start and maturity dates, the collateral class and value, and the counterparty. Set leaf or sec_id in params to narrow it; NULL shows all.",
+          "query": "secured-lending-positions",
+          "after": "Default rows (Demo Acme, as of 2026-09-30): 1. RREPO001, Reverse Repo, 100,000,000 at 4.2%, 2026-09-29 to 2026-10-01, collateral G-2-Q worth 102,000,000, counterparty type Bank, treasury control False.",
+          "tables": [
+            "PROJECT",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LEAF",
+            "VW_ILST_OTHER_POSITION_FACT"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "Assumptions found but not documented",
+          "text": "None. ILST links one assumption table to this product group (REF_ASSUMPTION_PRODUCT_GROUP: ILST_SECURED_ROLL), and it has its own tab. The same table also rolls secured funding, on the Secured funding page."
+        },
+        {
+          "title": "Sources",
+          "text": "Product group: REF_ASSUMPTION_PRODUCT_GROUP and ILST's product group list (Secured lending, 12). Excel: 06-assumptions/examples/ilst-mvp-worked-example.xlsx, Data Input!A14:AB23 and A75:I101, Secured Funding!A28:G32. Snowflake, Demo Acme dev, project 401, setup version 1103 (Version 3) and run c7281bd1-e9ca-44bd-97ab-caa8e2bfeea7, queried 29 Dec 2026."
+        }
+      ]
+    },
+    {
+      "key": "roll",
+      "label": "Roll at maturity",
+      "title": "Roll % at maturity",
+      "kind": "assumption",
+      "subtitle": "ILST_SECURED_ROLL: the share of a maturing reverse repo the bank lends again instead of keeping the cash.",
+      "summary": "When a reverse repo ends, the bank can take its cash back or lend it out again. The roll percentage is the share it lends again. In Demo Acme the bank lends it all again in normal times, but keeps the full 100 million in every stress, so the cash comes back on day one.",
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "The roll % at maturity (assumption table ILST_SECURED_ROLL, Roll % at maturity in ILST) is entered per leaf and scenario on day keys. A key holds from its day until the day before the next key (LOW interpolation), and the value is a per-period % of whatever matures that day. ILST applies it once, on the maturity date: the calc engine books the cash back as PRINCIPAL and INTEREST inflows, and ILST books the part lent again as a ROLL outflow on the same day. The cash kept is the principal times (1 − roll %).",
+            "For secured funding the same table works the other way round: there a roll is a new borrowing, cash in. In Demo Acme (Version 3, which the latest run used) the reverse repo has one key, day 1:"
+          ],
+          "formula": [
+            "Cash kept on the maturity day = principal × (1 − roll %)"
+          ],
+          "table": {
+            "columns": [
+              "Leaf, roll % from day 1",
+              "Base",
+              "Market-wide",
+              "Idiosyncratic",
+              "Combined"
+            ],
+            "rows": [
+              [
+                "SF_REVREPO_AGY (100M, matures day 1)",
+                "100%",
+                "0%",
+                "0%",
+                "0%"
+              ]
+            ],
+            "widths": [
+              "36%",
+              "16%",
+              "16%",
+              "16%",
+              "16%"
+            ]
+          },
+          "example": "Run c7281bd1, day 1 (1 October): in every scenario the calc engine brings back 100M principal and 23,333 interest (100M × 4.2% × 2 days / 360). In Base the run also writes a ROLL outflow of 100M, so only the interest stays. In Market-wide, Idiosyncratic and Combined nothing is rolled and the 100M stays with the bank: the workbook's 100.0 reverse repo cash back and 0 re-lent (Secured Funding!B65 and B66)."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Assumption tables",
+            "Behaviour by Product",
+            "Product group: Secured lending",
+            "Roll % at maturity"
+          ],
+          "text": "In the setup version, Assumption tables lists each table by its display name; Roll % at maturity is ILST_SECURED_ROLL, set up with daily keys, LOW interpolation and per-period accumulation, in %. Daily-key tables show one row per leaf and key day, with a column per scenario. Check the version picker at the top right: a run uses the version the project points to.",
+          "pending": {
+            "path": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Secured lending",
+              "Roll % at maturity"
+            ],
+            "text": "Behaviour by Product, Product group: Secured lending, Roll % at maturity, Version 3: SF_REVREPO_AGY at key day 1, Base 100% and the other scenarios 0%."
+          },
+          "capture": {
+            "menuPath": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Secured lending",
+              "Roll % at maturity"
+            ],
+            "what": "Behaviour by Product, Product group: Secured lending, Roll % at maturity, Version 3: SF_REVREPO_AGY at key day 1, Base 100% and the other scenarios 0%.",
+            "crop": "The table title, settings and the SF_REVREPO_AGY row with the key day and four scenario columns; leave out the navigation."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook works one scenario (Idiosyncratic). The Secured Funding tab has the roll table for all three leaves and what ILST applies.",
+          "items": [
+            {
+              "image": "assets/img/secured-lending-xl-roll.png",
+              "alt": "Excel Secured Funding A9:E23: the roll % table ILST_SECURED_ROLL with its settings, the values by leaf and day key for Base and Idiosyncratic, and the release destinations",
+              "caption": "Secured Funding tab, the roll table.",
+              "cells": [
+                {
+                  "cell": "Secured Funding!A9:E11",
+                  "holds": "Roll % at maturity, table ILST_SECURED_ROLL, mechanic M2: daily keys, LOW, per period, %."
+                },
+                {
+                  "cell": "Secured Funding!A16:E16",
+                  "holds": "SF_REVREPO_AGY: Base 100.0%, Idiosyncratic 0.0%, applied 0.0%."
+                },
+                {
+                  "cell": "Secured Funding!A23:B23",
+                  "holds": "No release destination: the collateral goes back to the counterparty."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/secured-lending-xl-flows.png",
+              "alt": "Excel Secured Funding A58:G78: what ILST applies to secured funding and the reverse repo, cumulative to each horizon, and the key totals",
+              "caption": "Secured Funding tab, what ILST applies and the key totals.",
+              "cells": [
+                {
+                  "cell": "Secured Funding!A65:G65",
+                  "holds": "Reverse repo cash back (in): 100.0 from overnight."
+                },
+                {
+                  "cell": "Secured Funding!A66:G66",
+                  "holds": "Reverse repo re-lent (out): nothing, because Idiosyncratic rolls 0%."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query A1 shows the roll table on each Secured lending leaf for each version, scenario and key day, with what the latest finished run did with it: the day the position matured, the cash that came back, the cash lent again (ROLL) and the cash kept. scenario_name and version_name come first in every row. Set them in params by name, such as 'Idiosyncratic' or 'Version 3'; NULL shows all. Set product_group to NULL to see the secured funding rows of the same table.",
+          "query": "secured-lending-a-roll",
+          "after": "Default rows: 8 (2 versions × 4 scenarios × 1 leaf × 1 key day). On Version 3, Base has MATURING_IN_RUN 100,000,000, ROLLED_IN_RUN 100,000,000 and CASH_KEPT_IN_RUN 0; the other three scenarios keep all 100,000,000. Version 2 has the same values but no run, so its run columns are empty.",
+          "tables": [
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LOOKUP_DATA",
+            "PROJECT_RUN",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 2.3 (M2). Excel: 06-assumptions/examples/ilst-mvp-worked-example.xlsx, Secured Funding!A9:E23 and A58:G78. Snowflake, Demo Acme dev, project 401, setup version 1103 (Version 3) and run c7281bd1-e9ca-44bd-97ab-caa8e2bfeea7, queried 29 Dec 2026: VW_SETUP_LOOKUP_DATA for ILST_SECURED_ROLL, RES_LEAF_DAILY lines PRINCIPAL, INTEREST and ROLL."
+        }
+      ]
+    },
+    {
+      "key": "results",
+      "label": "Results",
+      "title": "Results",
+      "kind": "results",
+      "subtitle": "What run c7281bd1 (project 401, Version 3) produced for the Secured lending leaf: the cash back and the cash lent again.",
+      "summary": "The reverse repo's 100 million comes back to the bank on the first day. In every stress the bank keeps it, which adds 100 million to its cash coming in from day one. In normal times it lends the money out again, so only the interest stays.",
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "The run writes the cash back to RES_LEAF_DAILY as inflow lines PRINCIPAL and INTEREST (PRODUCT 'ce', the calc engine) and the cash lent again as an outflow line ROLL (PRODUCT 'secured_lending'), one row per scenario, leaf, day and line. They go into the run's daily inflows and outflows (RES_DAILY), the horizons (RES_HORIZON) and the summary (RES_SUMMARY).",
+            "Run c7281bd1, all on day 1 and unchanged to 1 year:"
+          ],
+          "table": {
+            "columns": [
+              "Scenario",
+              "Principal back (in)",
+              "Interest (in)",
+              "Lent again (out)",
+              "Net cash in"
+            ],
+            "rows": [
+              [
+                "Base",
+                "100.0M",
+                "23,333",
+                "100.0M",
+                "23,333"
+              ],
+              [
+                "Market-wide",
+                "100.0M",
+                "23,333",
+                "0",
+                "100.0M"
+              ],
+              [
+                "Idiosyncratic",
+                "100.0M",
+                "23,333",
+                "0",
+                "100.0M"
+              ],
+              [
+                "Combined",
+                "100.0M",
+                "23,333",
+                "0",
+                "100.0M"
+              ]
+            ],
+            "widths": [
+              "20%",
+              "20%",
+              "18%",
+              "20%",
+              "22%"
+            ]
+          },
+          "after": "Idiosyncratic ties to the workbook at every horizon: reverse repo cash back 100.0 from overnight and nothing re-lent (Secured Funding!B65:G66, Results!A100). The workbook leaves out the 23,333 of interest."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Project",
+            "Step 4 - Results",
+            "Overview"
+          ],
+          "text": "Step 4 - Results shows the headline results by scenario: resources, net outflows, the ratio, surplus and survival horizon. The reverse repo's cash back is inside the inflows that net outflows are worked from. No results screen yet shows flows by leaf or line, so the flows on this tab are visible only in Snowflake and Excel.",
+          "pending": {
+            "path": [
+              "Project",
+              "Step 4 - Results",
+              "Overview"
+            ],
+            "text": "Step 4 - Results, Overview, run c7281bd1 (Version 3), Idiosyncratic chosen: the headline tiles and Ratio by horizon, to show where the reverse repo inflow ends up."
+          },
+          "capture": {
+            "menuPath": [
+              "Project",
+              "Step 4 - Results",
+              "Overview"
+            ],
+            "what": "Step 4 - Results, Overview, run c7281bd1 (Version 3), Idiosyncratic chosen: the headline tiles and Ratio by horizon, to show where the reverse repo inflow ends up.",
+            "crop": "The headline tiles and the Ratio by horizon table; no leaf-level view exists to capture."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The Secured Funding tab works the reverse repo out day by day and adds it up by horizon; the Results tab carries it into the bank's inflows.",
+          "items": [
+            {
+              "image": "assets/img/secured-lending-xl-daily.png",
+              "alt": "Excel Secured Funding A96:M100 (secured funding columns hidden): the reverse repo daily detail for days 0 to 3",
+              "caption": "Secured Funding tab, daily detail for the reverse repo, days 0 to 3 (the secured funding columns are hidden).",
+              "cells": [
+                {
+                  "cell": "Secured Funding!E98",
+                  "holds": "Day 1: the calc engine matures the reverse repo, 100.0."
+                },
+                {
+                  "cell": "Secured Funding!K98:M98",
+                  "holds": "Day 1: cash back 100.0, re-lent 0, net outflow (100.0), cash in."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/secured-lending-xl-flows.png",
+              "alt": "Excel Secured Funding A58:G78: what ILST applies to secured funding and the reverse repo, cumulative to each horizon, and the key totals",
+              "caption": "Secured Funding tab, by horizon and the key totals.",
+              "cells": [
+                {
+                  "cell": "Secured Funding!A76:G76",
+                  "holds": "Key total reverse repo re-lent (out): nothing at any horizon."
+                },
+                {
+                  "cell": "Secured Funding!A77:G77",
+                  "holds": "Key total reverse repo cash back (in): 100.0 from overnight, which feeds the Institution tab."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/secured-lending-xl-results-flows.png",
+              "alt": "Excel Results A71:I103 (rows 72 to 80 hidden): outflows and inflows by horizon, with the reverse repo net of re-lent",
+              "caption": "Results tab, outflows and inflows by horizon.",
+              "cells": [
+                {
+                  "cell": "Results!A100:I100",
+                  "holds": "Reverse repo (net of re-lent): balance 100, 100 in from overnight to 1 year, 100% of it."
+                },
+                {
+                  "cell": "Results!A102:H102",
+                  "holds": "Total inflows the reverse repo is part of: 100.6 overnight, 148.0 by 30 days."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/secured-lending-xl-results-datacheck.png",
+              "alt": "Excel Results A9:G29 (some rows hidden): positions and balance by leaf, with undrawn and excluded amounts",
+              "caption": "Results tab, the data check by leaf.",
+              "cells": [
+                {
+                  "cell": "Results!A28:G28",
+                  "holds": "SF_REVREPO_AGY: one position, balance 100, account 14100."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Two queries on the latest finished run (set version_name to pick the latest run on a version). R1 adds each line up to each horizon, with the workbook row beside the Idiosyncratic rows. R2 lists the same flows day by day with the calendar date and the workbook's daily row. Both start with project_id, scenario_name and version_name in params, and show the version and scenario names first.",
+          "queries": [
+            "secured-lending-r-horizon",
+            "secured-lending-r-daily"
+          ],
+          "after": "Default rows: R1 9 and R2 9 (4 scenarios × PRINCIPAL and INTEREST, plus Base's ROLL). Every flow is on day 1, so R1's horizons are all the same.",
+          "tables": [
+            "PROJECT",
+            "PROJECT_RUN",
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "REF_SACCOUNTSETUP",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "Excel: 06-assumptions/examples/ilst-mvp-worked-example.xlsx, Secured Funding!A58:G78 and A96:M100, Results!A9:G29 and A71:I103. Snowflake, Demo Acme dev, project 401, setup version 1103 (Version 3) and run c7281bd1-e9ca-44bd-97ab-caa8e2bfeea7, queried 29 Dec 2026: RES_LEAF_DAILY for the Secured lending leaf."
+        }
+      ]
+    }
+  ]
+}
