@@ -12,6 +12,7 @@
 
 
 .ovw-rep a{color:#2f6690;text-decoration:none}.ovw-rep a:hover{color:#1a2942;text-decoration:underline}
+.ovw-main .btn-primary.done{background:var(--ok);border-color:var(--ok)}
 .ovw-main .rp{width:100%;min-width:980px;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;color:#424242}
 .ovw-main .rp th,.ovw-main .rp td{padding:6px 10px;border-bottom:1px solid #eaeced;text-align:center;font-weight:400}
 .ovw-main .rp th[scope=row]{text-align:left}

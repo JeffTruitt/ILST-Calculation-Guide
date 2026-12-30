@@ -24,15 +24,20 @@
     var sec = t.closest('section'), pre = sec && sec.querySelector('[data-ovw-sql]');
     if (!pre) return;
     if (t.hasAttribute('data-ovw-toggle')) {
-      pre.hidden = !pre.hidden; t.textContent = pre.hidden ? 'Show SQL' : 'Hide SQL'; return;
+      pre.hidden = !pre.hidden; t.textContent = pre.hidden ? 'SHOW SQL' : 'HIDE SQL';
+      t.setAttribute('aria-expanded', String(!pre.hidden)); return;
     }
-    var label = function (txt) { t.textContent = txt; setTimeout(function () { t.textContent = 'Copy SQL'; }, 2500); };
+    var label = function (txt, ok) {
+      t.textContent = txt; t.classList.toggle('done', !!ok);
+      clearTimeout(t._ovwT);
+      t._ovwT = setTimeout(function () { t.textContent = 'COPY SQL'; t.classList.remove('done'); }, 2500);
+    };
     var fallback = function () {
       var r = document.createRange(); r.selectNodeContents(pre);
       var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-      try { label(document.execCommand('copy') ? 'Copied' : 'Press Ctrl+C'); } catch (err) { label('Press Ctrl+C'); }
+      try { if (document.execCommand('copy')) label('COPIED', true); else label('PRESS CTRL+C'); } catch (err) { label('PRESS CTRL+C'); }
     };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pre.textContent).then(function () { label('Copied'); }, fallback);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pre.textContent).then(function () { label('COPIED', true); }, fallback);
     else fallback();
   });
 
