@@ -76,6 +76,15 @@
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.REF_ASSUMPTION_PRODUCT_GROUP LIMIT 100;"
         },
         {
+          "name": "LOOKUP_SETUP",
+          "schema": "APP_ILST_DATA",
+          "kind": "Table",
+          "row": "One row per assumption table and setup version.",
+          "columns": "ID, NAME, MNEMONIC (ILST_HAIRCUT, ILST_RENEW and the other tables), DESCRIPTION, RESULTTYPE, DATATABLETYPE, INTERVALTYPE, INTERPOLATION, ACCUMULATION, UNIT, VERSION_ID",
+          "use": "The list of assumption tables in each setup version, with how each one is read: its unit, whether it is keyed by day, and whether values accumulate or apply per period. A table missing here doesn't exist in that version.",
+          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.LOOKUP_SETUP LIMIT 100;"
+        },
+        {
           "name": "VW_SETUP_LOOKUP_DATA",
           "schema": "APP_ILST_DATA",
           "kind": "View",
