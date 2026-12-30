@@ -1,0 +1,1025 @@
+{
+  "id": "loans",
+  "name": "Loans",
+  "title": "Loans · by product group",
+  "stepWord": "Tab",
+  "tabs": [
+    {
+      "key": "positions",
+      "label": "Positions",
+      "title": "Positions",
+      "kind": "position",
+      "subtitle": "What a loan is in ILST, which accounts hold loans, and every loan on them at the as-of date. The other tabs are the input assumptions that change the cash these loans produce.",
+      "summary": "These are the loans the bank has made on the as-of date: business term loans, home mortgages and commercial real estate loans, grouped by the account each one sits in. Their scheduled repayments and interest are cash coming in. The other tabs decide how much of that cash the bank counts and how much it lends straight back out.",
+      "parts": [
+        {
+          "type": "explain",
+          "title": "What a loan is",
+          "paras": [
+            "In ILST a loan is any position on a Loans leaf. A leaf is an account at the bottom of the chart of accounts, with no accounts under it, and every account has a product group: a fixed system list that tells ILST which assumption tables and mechanics the account can use. A leaf whose product group is Loans (PRODUCTGROUPID = 3 in REF_SACCOUNTSETUP) holds loans. Each position is placed on a leaf by its account number (ILST_ACCOUNT_NUM). The accounts above those leaves (Loans, Commercial, Consumer and so on) carry the same product group, because accounts inherit it from their parent, but they hold no positions: they only add results up.",
+            "The calc engine turns each loan's terms (face, coupon, maturity and amortization) into scheduled principal and interest, applying the prepayment speed on the way. ILST then applies its loan assumptions to those cash flows, in this order: the inflow haircut, the rollover (cash re-lent), and loan growth. Each loan's flows land on its own leaf's results.",
+            "In Demo Acme (project 401, setup version 1103) four leaves have the Loans product group. The mortgage pipeline leaf sits under Commitments in the tree but still carries the Loans product group. This is an example: your chart of accounts has its own leaves."
+          ],
+          "table": {
+            "columns": [
+              "Account",
+              "Leaf",
+              "Title",
+              "Sits under",
+              "Positions (as of 2026-09-30)"
+            ],
+            "rows": [
+              [
+                "13100",
+                "LN_CI_TERM",
+                "C&I term loans",
+                "Loans › Commercial › C&I",
+                "2: LN001 20.0M and LN004 10.0M, both bullets maturing 2026-10-20"
+              ],
+              [
+                "13200",
+                "LN_RESI_MTG",
+                "Residential mortgages",
+                "Loans › Consumer › Residential mortgage",
+                "1: LN002 1,282.5M, level pay to 2036, pledged to the FHLB (FHLB001)"
+              ],
+              [
+                "13300",
+                "LN_CRE",
+                "Commercial real estate",
+                "Loans › Commercial › CRE",
+                "1: LN003 25.0M bullet maturing 2026-10-15, non-performing"
+              ],
+              [
+                "13400",
+                "LN_PIPELINE_MTG",
+                "Mortgage pipeline (committed)",
+                "Off balance sheet › Commitments › Mortgage pipeline",
+                "None"
+              ]
+            ],
+            "widths": [
+              "10%",
+              "18%",
+              "20%",
+              "24%",
+              "28%"
+            ]
+          },
+          "after": "LN_PIPELINE_MTG has no positions: the committed mortgage pipeline is a known future flow entered on the project, not a loan yet. In this run it is entered on the OTH_TAX leaf, so it shows on the Other known flows page, not here."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Project",
+            "Step 1 - Data",
+            "By chart"
+          ],
+          "text": "The positions come from the bank's position file for the project's as-of date. On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree with the number of records and balance on each account; choose a Loans leaf to see its records and totals, and Export records for a CSV of its positions. It doesn't show a loan's coupon, amortization or performing flag. Which leaves hold loans is set in Assumption Library › Chart of accounts › Accounts: in the setup version the project uses, the Product Group column says Loans for the four 13xxx leaves and the accounts above them.",
+          "pending": {
+            "path": [
+              "Project",
+              "Step 1 - Data",
+              "By chart"
+            ],
+            "text": "Step 1 - Data, By chart with Loans expanded to its leaves and LN_RESI_MTG selected (1 record, 1,282.5M); and Assumption Library › Chart of accounts › Accounts, Version 3, filtered to the Loans rows with the Product Group column visible."
+          },
+          "capture": {
+            "menuPath": [
+              "Project",
+              "Step 1 - Data",
+              "By chart"
+            ],
+            "what": "Step 1 - Data, By chart with Loans expanded to its leaves and LN_RESI_MTG selected (1 record, 1,282.5M); and Assumption Library › Chart of accounts › Accounts, Version 3, filtered to the Loans rows with the Product Group column visible.",
+            "crop": "The segment tree with Loans expanded and the selected leaf's totals panel; for the Accounts tab, the grid rows for accounts 104000-104210 and 13100-13400 with the Product Group column."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook has the chart of accounts and the positions on the Data Input tab, and the Loans tab copies the four loans and adds them up by leaf.",
+          "items": [
+            {
+              "image": "assets/img/loans-xl-positions.png",
+              "alt": "Excel Data Input A14:AA27 (other rows and unused columns hidden): the four loan positions with account, leaf, face, coupon, dates, amortization, unencumbered, facility pledged, pledged-to and performing",
+              "caption": "Data Input, rows 24 to 27 (the other positions and unused columns are hidden).",
+              "cells": [
+                {
+                  "cell": "Data Input!A24:C27",
+                  "holds": "SecID, AccountNum and the leaf: LN001 and LN004 on 13100 LN_CI_TERM, LN002 on 13200 LN_RESI_MTG, LN003 on 13300 LN_CRE."
+                },
+                {
+                  "cell": "Data Input!G24:K27",
+                  "holds": "CurrFace ($M), coupon, issue and maturity dates: 20.0 and 10.0 maturing 2026-10-20, 1,282.5 to 2036-09-30, 25.0 maturing 2026-10-15."
+                },
+                {
+                  "cell": "Data Input!N24:N27",
+                  "holds": "AmortCode: Bullet, except the mortgage pool (Level pay)."
+                },
+                {
+                  "cell": "Data Input!S26:T26, W26",
+                  "holds": "The mortgage pool is not unencumbered: it is pledged to the FHLB facility FHLB001."
+                },
+                {
+                  "cell": "Data Input!AA24:AA27",
+                  "holds": "PerformingIndicator: No on LN003, the CRE loan."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/loans-xl-chart.png",
+              "alt": "Excel Data Input A75:I101: the chart of accounts, every leaf with its account number, name, tree levels and product tab",
+              "caption": "Data Input, the chart of accounts.",
+              "cells": [
+                {
+                  "cell": "Data Input!A81:C84",
+                  "holds": "The four Loans leaves: 13100 LN_CI_TERM, 13200 LN_RESI_MTG, 13300 LN_CRE and 13400 LN_PIPELINE_MTG."
+                },
+                {
+                  "cell": "Data Input!D81:F84",
+                  "holds": "Tree levels and Product tab: Loans for all four (the pipeline sits under Pipeline in the tree)."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/loans-xl-aggregation.png",
+              "alt": "Excel Loans A52:I61: the four loans copied from Data Input and the balance by leaf, with the performing balance",
+              "caption": "Loans tab, positions and the balance by leaf.",
+              "cells": [
+                {
+                  "cell": "Loans!A53:I56",
+                  "holds": "The Loans tab's copy of the four loans."
+                },
+                {
+                  "cell": "Loans!B59:D61",
+                  "holds": "Positions, balance and performing balance by leaf: 30.0, 1,282.5 and 25.0, with the CRE loan's performing balance 0."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query P1 lists every position on a Loans leaf at the as-of date in params, from the project's position load: the leaf, account number and title, SEC_ID, face, coupon, issue and maturity dates, amortization code, market value, the performing flag, the pledge fields and the collateral class. A Loans leaf with no positions shows one row with SEC_ID blank. Set leaf or sec_id in params to narrow it; NULL shows all.",
+          "query": "loans-positions",
+          "after": "Default rows (Demo Acme, as of 2026-09-30): 5. LN001 and LN004 on C&I, LN002 on residential mortgages (AMORT_CODE 1, UNENCUMBERED false, PLEDGED_TO_FUNDING_ID FHLB001), LN003 on CRE (PERFORMING_INDICATOR false, MARKET_VALUE blank), and one empty row for LN_PIPELINE_MTG.",
+          "tables": [
+            "PROJECT",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LEAF",
+            "VW_ILST_LOAN_POSITION_FACT"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "Assumptions found but not documented",
+          "text": "Three more loan inputs exist in Demo Acme but don't change the Loans results in run c7281bd1, so they have no tab here. FHLB collateral haircut (ILST_FHLB_HAIRCUT) is entered on LN_RESI_MTG at 28%, 32%, 30% and 35% (Base, Market-wide, Idiosyncratic, Combined); it sizes FHLB borrowing capacity, which belongs to the Contingent capacity page, and the run reports no FHLB inventory in its walk (RUN_DIAGNOSTIC walk_inventory_missing for CAP_FHLB). Rollover on LN_PIPELINE_MTG is entered at 0% and the leaf has no positions. The non-performing exclusion the catalog describes (M5) isn't applied: LN003 is flagged non-performing but the run still receives its 25.0M on day 15 (and re-lends it), where the Excel worked example excludes it (Loans!D97)."
+        },
+        {
+          "title": "Sources",
+          "text": "Product group on the chart of accounts: 04-data-architecture/ilst-product-groupings.md (its numbering differs; Snowflake's REF_ASSUMPTION_PRODUCT_GROUP and ILST's product group list put Loans at 3). Loan mechanics: 06-assumptions/mvp-assumption-catalog.md § 4.3. Chart of accounts and positions in Excel: 06-assumptions/examples/ilst-mvp-worked-example.xlsx, Data Input!A75:I101 and A14:AA27, Loans!A52:I61. Leaves and positions: Snowflake, Demo Acme dev, project 401, setup version 1103 (Version 3) and run c7281bd1-e9ca-44bd-97ab-caa8e2bfeea7, queried 29 Dec 2026."
+        }
+      ]
+    },
+    {
+      "key": "inflow-haircut",
+      "label": "Inflow haircut",
+      "title": "Inflow haircut",
+      "kind": "assumption",
+      "subtitle": "ILST_INFLOW_HC: the share of each loan payment the bank assumes it does not receive in the scenario.",
+      "summary": "Not every loan payment arrives on time in a stress. The inflow haircut takes a percentage off each principal and interest payment the bank expects, so only the rest counts as cash coming in. In Demo Acme it applies to the home mortgages and rises with the severity of the scenario.",
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "The calc engine produces each loan's scheduled principal and interest. ILST then takes the inflow haircut off every payment: the haircut amount is written as its own outflow line (INFLOW_HC) on the leaf, so the net inflow is the payment less the haircut. It is the first assumption ILST applies to loan cash flows, before rollover and growth.",
+            "In Demo Acme the table is Inflow haircut (ILST_INFLOW_HC): interval None (one value per leaf), interpolation LOW, accumulation Per period, unit %. One value per leaf and scenario, used on every payment."
+          ],
+          "formula": [
+            "INFLOW_HC on a day = haircut % × (principal + interest received that day)",
+            "Net loan inflow = principal + interest − INFLOW_HC"
+          ],
+          "table": {
+            "columns": [
+              "Leaf",
+              "Base",
+              "Market-wide",
+              "Idiosyncratic",
+              "Combined"
+            ],
+            "rows": [
+              [
+                "LN_RESI_MTG",
+                "2%",
+                "5%",
+                "10%",
+                "12%"
+              ],
+              [
+                "LN_CI_TERM",
+                "0%",
+                "0%",
+                "0%",
+                "0%"
+              ],
+              [
+                "LN_CRE",
+                "0%",
+                "0%",
+                "0%",
+                "0%"
+              ],
+              [
+                "LN_PIPELINE_MTG",
+                "0%",
+                "0%",
+                "0%",
+                "0%"
+              ]
+            ],
+            "widths": [
+              "28%",
+              "18%",
+              "18%",
+              "18%",
+              "18%"
+            ]
+          },
+          "example": "Run c7281bd1, residential mortgages: the pool pays 232.3M of principal and interest over the year in every scenario. The INFLOW_HC line takes 4.6M in Base, 11.6M in Market-wide, 23.2M in Idiosyncratic and 27.9M in Combined, exactly 2%, 5%, 10% and 12% of it. On day 30 in Idiosyncratic the first payment is 13.05M principal plus 6.95M interest, and the haircut is 2.0M, the same 2.0 as the workbook's 30-day haircut (Loans!D101). C&I and CRE are at 0%, so the run writes no haircut on them."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Assumption tables",
+            "Behaviour by Product",
+            "Product group: Loans",
+            "Inflow haircut"
+          ],
+          "text": "One row per Loans leaf and one column per scenario. Check the version picker at the top right: assumption sets are versioned, and a run uses the version the project points to.",
+          "pending": {
+            "path": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Loans",
+              "Inflow haircut"
+            ],
+            "text": "Behaviour by Product, Product group: Loans, the Inflow haircut tab, Version 3: the four Loans leaves with 2%, 5%, 10% and 12% on residential mortgages."
+          },
+          "capture": {
+            "menuPath": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Loans",
+              "Inflow haircut"
+            ],
+            "what": "Behaviour by Product, Product group: Loans, the Inflow haircut tab, Version 3: the four Loans leaves with 2%, 5%, 10% and 12% on residential mortgages.",
+            "crop": "The tab strip and the grid with the four leaf rows and the four scenario columns."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook works one scenario (Idiosyncratic). Its Loans tab has the haircut table and the 30-day and later totals with the haircut removed.",
+          "items": [
+            {
+              "image": "assets/img/loans-xl-tables-1.png",
+              "alt": "Excel Loans A9:E27: the prepayment speed table and the inflow haircut table with table settings and values by leaf for Base and Idiosyncratic",
+              "caption": "Loans tab, the prepayment speed and inflow haircut tables.",
+              "cells": [
+                {
+                  "cell": "Loans!A19:E21",
+                  "holds": "Inflow haircut, table ILST_INFLOW_HC, mechanic M2: interval None, interpolation LOW, per period, %."
+                },
+                {
+                  "cell": "Loans!A23:E25",
+                  "holds": "The values by leaf: LN_RESI_MTG 2.0% Base and 10.0% Idiosyncratic; C&I and CRE 0%. Applied (column E) is the Idiosyncratic value."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/loans-xl-flows.png",
+              "alt": "Excel Loans A85:G109: the calc-engine loan cash flows, what ILST applies, and the key totals by horizon",
+              "caption": "Loans tab, cash flows and what ILST applies, cumulative by horizon.",
+              "cells": [
+                {
+                  "cell": "Loans!A98:G98",
+                  "holds": "Inflow after haircut: 48.0 at 30 days, 241.9 at 1 year."
+                },
+                {
+                  "cell": "Loans!A101:G101",
+                  "holds": "Haircut removed: 2.0 at 30 days, the same as the run's INFLOW_HC to day 30 in Idiosyncratic."
+                }
+              ]
+            }
+          ],
+          "notPictured": [
+            {
+              "cell": "Loans!I133:I497",
+              "holds": "Inflow after haircut, day by day (the daily detail; the first 30 days are on the Results tab)."
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query A1 shows the table as entered for each version and scenario, and beside it what the latest finished run wrote. scenario_name and version_name come first in every row. Set them in params by name, such as 'Idiosyncratic' or 'Version 3'; NULL shows all. leaf and account_num narrow it the same way. HAIRCUT_RATE_IN_RUN divides the run's INFLOW_HC line by the principal and interest it received on the same leaf.",
+          "query": "loans-a-inflow-hc",
+          "after": "Default rows: 32 (2 versions × 4 scenarios × 4 Loans leaves). The run columns are filled on Version 3, the version run c7281bd1 used; HAIRCUT_RATE_IN_RUN equals the value entered on every residential mortgage row.",
+          "tables": [
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LOOKUP_DATA",
+            "PROJECT_RUN",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 4.3 (order: inflow haircut, then rollover, then growth). Excel: 06-assumptions/examples/ilst-mvp-worked-example.xlsx, Loans!A19:E27 and A85:G109. Snowflake, Demo Acme dev, project 401, setup version 1103 (Version 3) and run c7281bd1-e9ca-44bd-97ab-caa8e2bfeea7, queried 29 Dec 2026: VW_SETUP_LOOKUP_DATA and LOOKUP_SETUP for ILST_INFLOW_HC, RES_LEAF_DAILY lines PRINCIPAL, INTEREST and INFLOW_HC."
+        }
+      ]
+    },
+    {
+      "key": "rollover",
+      "label": "Rollover: % re-lent",
+      "title": "Rollover: % re-lent",
+      "kind": "assumption",
+      "subtitle": "ILST_LOAN_ROLLOVER: the share of loan principal coming back that the bank lends straight out again.",
+      "summary": "When a loan is repaid, a bank usually lends the money out again to keep its customers. The rollover rate says how much of the principal coming back is re-lent, and that re-lent cash is a use of cash, not money the bank can keep. In Demo Acme the business loans are fully re-lent in every scenario.",
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "ILST multiplies the principal a loan returns by the rollover rate and writes the result as an outflow line (ROLLOVER) on the same leaf and day. Interest is not re-lent. A rate of 100% means every dollar that matures goes back out; 0% means the bank keeps it all.",
+            "In Demo Acme the table is Rollover: % re-lent (ILST_LOAN_ROLLOVER): interval None (one value per leaf), interpolation LOW, accumulation Per period, unit %."
+          ],
+          "formula": [
+            "ROLLOVER on a day = rollover % × principal received that day"
+          ],
+          "table": {
+            "columns": [
+              "Leaf",
+              "Base",
+              "Market-wide",
+              "Idiosyncratic",
+              "Combined"
+            ],
+            "rows": [
+              [
+                "LN_CI_TERM",
+                "100%",
+                "100%",
+                "100%",
+                "100%"
+              ],
+              [
+                "LN_CRE",
+                "100%",
+                "100%",
+                "100%",
+                "100%"
+              ],
+              [
+                "LN_RESI_MTG",
+                "100%",
+                "50%",
+                "0%",
+                "0%"
+              ],
+              [
+                "LN_PIPELINE_MTG",
+                "0%",
+                "0%",
+                "0%",
+                "0%"
+              ]
+            ],
+            "widths": [
+              "28%",
+              "18%",
+              "18%",
+              "18%",
+              "18%"
+            ]
+          },
+          "example": "Run c7281bd1: the two C&I loans mature on day 20 (2026-10-20) and pay 30.0M of principal; the ROLLOVER line re-lends 30.0M the same day in every scenario. The CRE loan pays 25.0M on day 15 and 25.0M is re-lent. So the business loans add no cash: what comes in goes straight back out. The workbook shows the same 30.0 re-lent by 30 days (Loans!D99)."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Assumption tables",
+            "Behaviour by Product",
+            "Product group: Loans",
+            "Rollover: % re-lent"
+          ],
+          "text": "One row per Loans leaf and one column per scenario, for the version the project uses.",
+          "pending": {
+            "path": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Loans",
+              "Rollover: % re-lent"
+            ],
+            "text": "Behaviour by Product, Product group: Loans, the Rollover: % re-lent tab, Version 3: 100% on C&I and CRE in every scenario, and 100%, 50%, 0%, 0% on residential mortgages."
+          },
+          "capture": {
+            "menuPath": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Loans",
+              "Rollover: % re-lent"
+            ],
+            "what": "Behaviour by Product, Product group: Loans, the Rollover: % re-lent tab, Version 3: 100% on C&I and CRE in every scenario, and 100%, 50%, 0%, 0% on residential mortgages.",
+            "crop": "The tab strip and the grid with the four leaf rows and the four scenario columns."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The Loans tab has the rollover table and the re-lent totals.",
+          "items": [
+            {
+              "image": "assets/img/loans-xl-tables-2.png",
+              "alt": "Excel Loans A29:E47: the rollover table and the loan growth table with settings and values for Base and Idiosyncratic",
+              "caption": "Loans tab, the rollover and loan growth tables.",
+              "cells": [
+                {
+                  "cell": "Loans!A29:E31",
+                  "holds": "Rollover: % re-lent, table ILST_LOAN_ROLLOVER, mechanic M2: interval None, LOW, per period, %."
+                },
+                {
+                  "cell": "Loans!A33:E35",
+                  "holds": "LN_RESI_MTG 100% Base and 0% Idiosyncratic; LN_CI_TERM and LN_CRE 100% in both."
+                },
+                {
+                  "cell": "Loans!A37",
+                  "holds": "The workbook's note: one rate per leaf, applied to total principal returned, scheduled, prepaid and maturing alike."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/loans-xl-flows.png",
+              "alt": "Excel Loans A85:G109: the calc-engine loan cash flows, what ILST applies, and the key totals by horizon",
+              "caption": "Loans tab, cash flows and what ILST applies, cumulative by horizon.",
+              "cells": [
+                {
+                  "cell": "Loans!A89:G89",
+                  "holds": "C&I maturities: 30.0 by 30 days."
+                },
+                {
+                  "cell": "Loans!A99:G99",
+                  "holds": "Rollover use (re-lent): 30.0 by 30 days, the C&I principal."
+                },
+                {
+                  "cell": "Loans!A97:G97",
+                  "holds": "Non-performing excluded: the workbook drops the 25.0 CRE maturity before rollover, so it re-lends only the C&I 30.0."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query A2 shows the table as entered for each version and scenario, and beside it what the latest finished run wrote. scenario_name and version_name come first in every row. Set them in params by name, such as 'Idiosyncratic' or 'Version 3'; NULL shows all. leaf and account_num narrow it the same way. RELENT_RATE_IN_RUN divides the run's ROLLOVER line by the principal received on the same leaf; RELENT_DAY is the first day re-lent.",
+          "query": "loans-a-rollover",
+          "after": "Default rows: 32 (2 versions × 4 scenarios × 4 Loans leaves). On Version 3, C&I and CRE show RELENT_RATE_IN_RUN 1.0 (days 20 and 15). Residential mortgages show 0 in every scenario, even where 100% or 50% is entered: see the notes.",
+          "tables": [
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LOOKUP_DATA",
+            "PROJECT_RUN",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "What the run does differently from the workbook",
+          "text": "Two differences, both visible in A2. First, the run writes no ROLLOVER line on residential mortgages in any scenario, although Base has 100% and Market-wide 50%; the workbook's note (Loans!A37) says the rate applies to scheduled and prepaid principal too. In the run it only re-lends the bullet maturities (C&I and CRE). Second, the run re-lends the non-performing CRE loan's 25.0M on day 15, where the workbook excludes it first (Loans!D97), so the workbook's re-lent total is 30.0 and the run's is 55.0. The CRE inflow and its re-lending net to zero, so neither changes the run's net cash."
+        },
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 4.3. Excel: 06-assumptions/examples/ilst-mvp-worked-example.xlsx, Loans!A29:E37 and A85:G109. Snowflake, Demo Acme dev, project 401, setup version 1103 (Version 3) and run c7281bd1-e9ca-44bd-97ab-caa8e2bfeea7, queried 29 Dec 2026: VW_SETUP_LOOKUP_DATA for ILST_LOAN_ROLLOVER, RES_LEAF_DAILY lines PRINCIPAL and ROLLOVER."
+        }
+      ]
+    },
+    {
+      "key": "prepayment",
+      "label": "Prepayment speed",
+      "title": "Prepayment speed",
+      "kind": "assumption",
+      "subtitle": "ILST_PREPAY: how fast borrowers pay their mortgages off early, as an annual rate (CPR).",
+      "summary": "Homeowners pay off mortgages early when they move or refinance, so more principal comes back each month than the schedule says. The prepayment speed is that extra, as a yearly rate. In Demo Acme it is 5% a year on the home mortgages, the same in every scenario.",
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "Unlike the other loan assumptions, the prepayment speed is used by the calc engine, not applied by ILST afterwards: the engine converts the annual rate (CPR) into a monthly rate (SMM) and adds the prepayment to each month's scheduled principal. The run therefore stores scheduled and prepaid principal together as one PRINCIPAL line; there is no separate prepayment line to look at.",
+            "In Demo Acme the table is Prepayment speed (ILST_PREPAY): interval None (one value per leaf), interpolation LINEAR, accumulation Per period, unit CPR. The table also keys the agency MBS leaf (SEC_AGY_MBS)."
+          ],
+          "formula": [
+            "SMM = 1 − (1 − CPR)^(1/12)",
+            "Prepayment in a month = SMM × (balance after scheduled principal)"
+          ],
+          "table": {
+            "columns": [
+              "Leaf",
+              "Base",
+              "Market-wide",
+              "Idiosyncratic",
+              "Combined"
+            ],
+            "rows": [
+              [
+                "LN_RESI_MTG",
+                "5% CPR",
+                "5% CPR",
+                "5% CPR",
+                "5% CPR"
+              ],
+              [
+                "LN_CI_TERM, LN_CRE, LN_PIPELINE_MTG",
+                "0",
+                "0",
+                "0",
+                "0"
+              ]
+            ],
+            "widths": [
+              "36%",
+              "16%",
+              "16%",
+              "16%",
+              "16%"
+            ]
+          },
+          "example": "5% CPR is an SMM of 0.4265% a month. In run c7281bd1 the mortgage pool's first payment, on day 30, has 13.05M of principal: 7.62M scheduled plus 5.44M prepaid, the same split as the workbook's first month (Loans!D71 and F71). Without the prepayment speed the principal would be 7.62M. Over the year the pool returns 153.6M of principal in every scenario, because the speed is the same in all four."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Assumption tables",
+            "Behaviour by Product",
+            "Product group: Loans",
+            "Prepayment speed"
+          ],
+          "text": "One row per leaf the table keys and one column per scenario, for the version the project uses.",
+          "pending": {
+            "path": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Loans",
+              "Prepayment speed"
+            ],
+            "text": "Behaviour by Product, Product group: Loans, the Prepayment speed tab, Version 3: 5% on residential mortgages in every scenario."
+          },
+          "capture": {
+            "menuPath": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Loans",
+              "Prepayment speed"
+            ],
+            "what": "Behaviour by Product, Product group: Loans, the Prepayment speed tab, Version 3: 5% on residential mortgages in every scenario.",
+            "crop": "The tab strip and the grid with the leaf rows and the four scenario columns."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The Loans tab has the prepayment table and the mortgage payment schedule, month by month, with the prepayment split out.",
+          "items": [
+            {
+              "image": "assets/img/loans-xl-tables-1.png",
+              "alt": "Excel Loans A9:E27: the prepayment speed table and the inflow haircut table with table settings and values by leaf for Base and Idiosyncratic",
+              "caption": "Loans tab, the prepayment speed table.",
+              "cells": [
+                {
+                  "cell": "Loans!A9:E11",
+                  "holds": "Prepayment speed, table ILST_PREPAY, mechanic M1 (calc engine): interval None, LINEAR, per period, CPR."
+                },
+                {
+                  "cell": "Loans!A13:E13",
+                  "holds": "LN_RESI_MTG: 5.0% Base; Idiosyncratic blank, so it inherits Base (Applied 5.0%)."
+                },
+                {
+                  "cell": "Loans!E17",
+                  "holds": "The monthly rate (SMM) used: 0.4265%."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/loans-xl-mortgage.png",
+              "alt": "Excel Loans A68:G74: the mortgage pool inputs and the first four monthly payments split into scheduled principal, interest and prepayment",
+              "caption": "Loans tab, the mortgage payment schedule.",
+              "cells": [
+                {
+                  "cell": "Loans!B69:E69",
+                  "holds": "The pool: 1,282.5 balance, 0.5417% monthly rate, 120 months left, 0.4265% SMM."
+                },
+                {
+                  "cell": "Loans!D71:G71",
+                  "holds": "Month 1 (days 1-30): 7.6 scheduled principal, 6.9 interest, 5.4 prepayment, 20.0 in total."
+                }
+              ]
+            }
+          ],
+          "notPictured": [
+            {
+              "cell": "Loans!A75:G83",
+              "holds": "Months 5 to 13 of the payment schedule."
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query A3 shows the table as entered for each version and scenario, and beside it what the latest finished run wrote. scenario_name and version_name come first in every row. Set them in params by name, such as 'Idiosyncratic' or 'Version 3'; NULL shows all. leaf and account_num narrow it the same way. MONTHLY_RATE_SMM converts the CPR entered. The run columns are the principal it received to day 30 and to day 365. product_group defaults to 'Loans'; set it to NULL to see the agency MBS row too.",
+          "query": "loans-a-prepay",
+          "after": "Default rows: 32 (2 versions × 4 scenarios × 4 Loans leaves). On Version 3, LN_RESI_MTG shows CPR 0.05, SMM 0.004265, principal 13,053,441 to day 30 and 153,577,185 to day 365 in every scenario.",
+          "tables": [
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LOOKUP_DATA",
+            "PROJECT_RUN",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 4.3; 06-assumptions/decision-loan-cash-flows-generated-in-ilst.md. Excel: 06-assumptions/examples/ilst-mvp-worked-example.xlsx, Loans!A9:E17 and A68:G83. Snowflake, Demo Acme dev, project 401, setup version 1103 (Version 3) and run c7281bd1-e9ca-44bd-97ab-caa8e2bfeea7, queried 29 Dec 2026: VW_SETUP_LOOKUP_DATA for ILST_PREPAY, RES_LEAF_DAILY line PRINCIPAL."
+        }
+      ]
+    },
+    {
+      "key": "loan-growth",
+      "label": "Loan growth",
+      "title": "Loan growth",
+      "kind": "assumption",
+      "subtitle": "ILST_LOAN_GROWTH: new lending the business plans to do, a cumulative dollar amount by day.",
+      "summary": "Banks plan to grow their loan book, and every new loan is cash going out the door. Loan growth is that planned new lending, entered as a running total by date. In Demo Acme the business loans grow by up to 300 million over the year, starting after day 90, and by less in the stress scenarios.",
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "ILST reads the growth table as a cumulative dollar amount on each key day, fills the days between the keys by straight-line interpolation, and writes each day's increase as an outflow line (LOAN_GROWTH) on the leaf. It is the last loan assumption ILST applies, after the haircut and rollover.",
+            "In Demo Acme the table is Loan growth (ILST_LOAN_GROWTH): interval Daily keys, interpolation LINEAR, accumulation Cumulative, unit $. Demo Acme keys LN_CI_TERM only, on days 1, 90 and 365; the other Loans leaves are 0."
+          ],
+          "formula": [
+            "Cumulative growth on day d = straight line between the key days around d",
+            "LOAN_GROWTH on day d = cumulative growth on d − cumulative growth on the previous day written"
+          ],
+          "table": {
+            "columns": [
+              "LN_CI_TERM, key day",
+              "Base",
+              "Market-wide",
+              "Idiosyncratic",
+              "Combined"
+            ],
+            "rows": [
+              [
+                "1",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "90",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "365",
+                "300.0M",
+                "250.0M",
+                "230.0M",
+                "200.0M"
+              ]
+            ],
+            "widths": [
+              "28%",
+              "18%",
+              "18%",
+              "18%",
+              "18%"
+            ]
+          },
+          "example": "Run c7281bd1, Idiosyncratic: nothing until day 90, then LOAN_GROWTH outflows on business days from day 91, reaching 75.3M by day 180 and 230.0M by day 365, the same as the workbook's 75.3 and 230.0 (Loans!F100:G100). Base reaches 300.0M, Market-wide 250.0M and Combined 200.0M."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Assumption tables",
+            "Behaviour by Product",
+            "Product group: Loans",
+            "Loan growth"
+          ],
+          "text": "Daily-key tables show one row per leaf and key day, with a column per scenario. Check the version picker at the top right.",
+          "pending": {
+            "path": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Loans",
+              "Loan growth"
+            ],
+            "text": "Behaviour by Product, Product group: Loans, the Loan growth tab, Version 3: LN_CI_TERM with keys 1, 90 and 365 and 300, 250, 230 and 200 million on day 365."
+          },
+          "capture": {
+            "menuPath": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Loans",
+              "Loan growth"
+            ],
+            "what": "Behaviour by Product, Product group: Loans, the Loan growth tab, Version 3: LN_CI_TERM with keys 1, 90 and 365 and 300, 250, 230 and 200 million on day 365.",
+            "crop": "The tab strip and the grid rows for LN_CI_TERM with the key day column and the four scenario columns."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The Loans tab has the growth table and the growth totals by horizon.",
+          "items": [
+            {
+              "image": "assets/img/loans-xl-tables-2.png",
+              "alt": "Excel Loans A29:E47: the rollover table and the loan growth table with settings and values for Base and Idiosyncratic",
+              "caption": "Loans tab, the loan growth table.",
+              "cells": [
+                {
+                  "cell": "Loans!A39:E41",
+                  "holds": "Loan growth, table ILST_LOAN_GROWTH, mechanic M2: daily keys, LINEAR, cumulative, $."
+                },
+                {
+                  "cell": "Loans!A43:E45",
+                  "holds": "LN_CI_TERM: keys 0, 90 and 365; 300.0 Base and 230.0 Idiosyncratic on day 365 (the workbook keys day 0 where Demo Acme keys day 1)."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/loans-xl-flows.png",
+              "alt": "Excel Loans A85:G109: the calc-engine loan cash flows, what ILST applies, and the key totals by horizon",
+              "caption": "Loans tab, cash flows and what ILST applies, cumulative by horizon.",
+              "cells": [
+                {
+                  "cell": "Loans!A100:G100",
+                  "holds": "Loan growth use: 0 to 90 days, 75.3 by 180 days, 230.0 by 1 year."
+                },
+                {
+                  "cell": "Loans!A109:G109",
+                  "holds": "The same growth in the key totals that feed the Institution tab."
+                }
+              ]
+            }
+          ],
+          "notPictured": [
+            {
+              "cell": "Loans!K132:L497",
+              "holds": "The growth table value and the growth used, day by day."
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query A4 shows the table as entered for each version and scenario, and beside it what the latest finished run wrote. scenario_name and version_name come first in every row. Set them in params by name, such as 'Idiosyncratic' or 'Version 3'; NULL shows all. leaf and account_num narrow it the same way. One row per key day. GROWTH_TO_KEY_IN_RUN adds up the run's LOAN_GROWTH line to that day.",
+          "query": "loans-a-growth",
+          "after": "Default rows: 96 (2 versions × 4 scenarios × 4 Loans leaves × 3 key days). On Version 3, LN_CI_TERM's day-365 GROWTH_TO_KEY_IN_RUN equals the value entered in each scenario; days 1 and 90 are 0.",
+          "tables": [
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LOOKUP_DATA",
+            "PROJECT_RUN",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 4.3. Excel: 06-assumptions/examples/ilst-mvp-worked-example.xlsx, Loans!A39:E47 and A85:G109. Snowflake, Demo Acme dev, project 401, setup version 1103 (Version 3) and run c7281bd1-e9ca-44bd-97ab-caa8e2bfeea7, queried 29 Dec 2026: VW_SETUP_LOOKUP_DATA and LOOKUP_SETUP for ILST_LOAN_GROWTH, RES_LEAF_DAILY line LOAN_GROWTH."
+        }
+      ]
+    },
+    {
+      "key": "results",
+      "label": "Results",
+      "title": "Results",
+      "kind": "results",
+      "subtitle": "What run c7281bd1 (project 401, Version 3) produced for the Loans leaves: cash flows by leaf, line and day.",
+      "summary": "In the stress scenarios the loans bring in some cash, mostly from mortgage payments, while new lending uses cash later in the year. Over 30 days in the bank's own stress, the loans bring in 48 million after the haircut, and the business loans that mature are lent straight back out. These amounts feed the bank's total outflows and inflows.",
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "The run writes every loan flow to RES_LEAF_DAILY, one row per scenario, leaf, line and day, on business days only. Rows with PRODUCT 'ce' are the calc engine's cash flows (PRINCIPAL and INTEREST, inflows); rows with PRODUCT 'loans' are what ILST's assumptions add (INFLOW_HC, ROLLOVER and LOAN_GROWTH, all outflows). These daily flows go into the run's daily outflows and inflows (RES_DAILY), the horizons (RES_HORIZON) and the summary (RES_SUMMARY).",
+            "Idiosyncratic, the scenario the workbook works, cumulative to 30 days:"
+          ],
+          "table": {
+            "columns": [
+              "Flow",
+              "Run, to day 30",
+              "Excel, 30 days",
+              "Day"
+            ],
+            "rows": [
+              [
+                "Mortgage principal (scheduled and prepaid)",
+                "13.05M",
+                "13.05 (Loans!D86 + D87)",
+                "30"
+              ],
+              [
+                "Mortgage interest",
+                "6.95M",
+                "6.9 (Loans!D88)",
+                "30"
+              ],
+              [
+                "Mortgage inflow haircut (10%)",
+                "2.00M out",
+                "2.0 (Loans!D101)",
+                "30"
+              ],
+              [
+                "C&I principal, re-lent",
+                "30.0M in, 30.0M out",
+                "30.0 in, 30.0 out (Loans!D89, D99)",
+                "20"
+              ],
+              [
+                "C&I interest",
+                "0.18M",
+                "Not in the workbook",
+                "20"
+              ],
+              [
+                "CRE principal and interest, re-lent",
+                "25.15M in, 25.0M out",
+                "Excluded as non-performing (Loans!D97)",
+                "15"
+              ],
+              [
+                "Loan growth",
+                "0",
+                "0 (Loans!D100)",
+                "from 91"
+              ]
+            ],
+            "widths": [
+              "34%",
+              "20%",
+              "30%",
+              "16%"
+            ]
+          },
+          "after": "Beyond 30 days the run and the workbook part on timing: the run pays the mortgage once a month (days 30, 61, 91 and so on), while the workbook spreads each month's payment evenly over the days. At 90 days the run has 26.1M of mortgage principal (two payments; the third falls on day 91) against the workbook's 39.0. Both reach the same yearly pattern, and loan growth ties at 75.3M by 180 days and 230.0M by 1 year."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Project",
+            "Step 4 - Results",
+            "Overview"
+          ],
+          "text": "Step 4 - Results shows the headline results by scenario: resources, net outflows, the ratio, surplus and survival horizon, and per scenario the cumulative chart and Ratio by horizon. The loan flows are inside those net outflows. No results screen yet shows flows by leaf or line, so the amounts on this tab are visible only in Snowflake and Excel.",
+          "pending": {
+            "path": [
+              "Project",
+              "Step 4 - Results",
+              "Overview"
+            ],
+            "text": "Step 4 - Results, Overview, run c7281bd1 (Version 3), Idiosyncratic chosen: the headline tiles and Ratio by horizon, to show where the loan flows end up."
+          },
+          "capture": {
+            "menuPath": [
+              "Project",
+              "Step 4 - Results",
+              "Overview"
+            ],
+            "what": "Step 4 - Results, Overview, run c7281bd1 (Version 3), Idiosyncratic chosen: the headline tiles and Ratio by horizon, to show where the loan flows end up.",
+            "crop": "The headline tiles and the Ratio by horizon table; no leaf-level view exists to capture."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The Loans tab works the flows out; the Results tab carries the loan lines into the bank's outflows and inflows by horizon.",
+          "items": [
+            {
+              "image": "assets/img/loans-xl-flows.png",
+              "alt": "Excel Loans A85:G109: the calc-engine loan cash flows, what ILST applies, and the key totals by horizon",
+              "caption": "Loans tab, cash flows, what ILST applies and the key totals.",
+              "cells": [
+                {
+                  "cell": "Loans!A86:G91",
+                  "holds": "Calc-engine loan cash flows by horizon: mortgage scheduled principal, prepayment and interest, C&I and CRE maturities; 75.0 in total by 30 days."
+                },
+                {
+                  "cell": "Loans!A97:G102",
+                  "holds": "What ILST applies: non-performing excluded 25.0, inflow after haircut 48.0, re-lent 30.0, growth 0 by 30 days; the pipeline (shown only)."
+                },
+                {
+                  "cell": "Loans!A107:G109",
+                  "holds": "Key totals: loan inflows after haircut, loans re-lent and loan growth."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/loans-xl-daily.png",
+              "alt": "Excel Loans A131:L162: the daily detail for days 0 to 30, calc-engine flows, exclusion, inflow after haircut, rollover and growth",
+              "caption": "Loans tab, daily detail, days 0 to 30.",
+              "cells": [
+                {
+                  "cell": "Loans!A147:L147",
+                  "holds": "Day 15 (2026-10-15): the CRE maturity 25.0, excluded as non-performing."
+                },
+                {
+                  "cell": "Loans!A152:L152",
+                  "holds": "Day 20 (2026-10-20): the C&I maturities 30.0, re-lent 30.0."
+                },
+                {
+                  "cell": "Loans!C133:E162",
+                  "holds": "The mortgage flows spread over each day (0.3 scheduled, 0.2 prepaid, 0.2 interest), where the run pays them once on day 30."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/loans-xl-results-flows.png",
+              "alt": "Excel Results A71:I103 (rows 72 to 80 hidden): outflows and inflows by horizon, with the loan lines",
+              "caption": "Results tab, outflows and inflows by horizon.",
+              "cells": [
+                {
+                  "cell": "Results!A92:H93",
+                  "holds": "Loans re-lent (30.0 from 30 days) and loan growth (75.3 by 180 days, 230.0 by 1 year), counted as outflows."
+                },
+                {
+                  "cell": "Results!A94:H94",
+                  "holds": "Mortgage pipeline, 20.0 from 30 days (worked on the Other tab)."
+                },
+                {
+                  "cell": "Results!A98:I98",
+                  "holds": "Loan inflows after haircut: 48.0 by 30 days, 3.6% of the 1,337.5 balance."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/loans-xl-results-datacheck.png",
+              "alt": "Excel Results A9:G29 (some rows hidden): positions and balance by leaf, with undrawn and excluded amounts",
+              "caption": "Results tab, the data check by leaf.",
+              "cells": [
+                {
+                  "cell": "Results!A15:G18",
+                  "holds": "Loans leaves: positions, balance, undrawn and excluded (non-performing) amounts; LN_CRE has 25 excluded, LN_PIPELINE_MTG no positions."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Two queries on the latest finished run (set version_name to pick the latest run on a version). R1 adds each leaf's flows up by line to each horizon, with the workbook row beside the Idiosyncratic rows. R2 lists the flows day by day. Both start with project_id, scenario_name and version_name in params, and show the version and scenario names first.",
+          "queries": [
+            "loans-r-horizon",
+            "loans-r-daily"
+          ],
+          "after": "Default rows: R1 40 (4 scenarios × 10 leaf lines: C&I principal, interest, rollover and growth; mortgage principal, interest and haircut; CRE principal, interest and rollover). R2 232 (Idiosyncratic: 3 C&I rows on day 20, 190 growth rows from day 91, 3 CRE rows on day 15 and 36 mortgage rows, one per line on each of 12 payment days).",
+          "tables": [
+            "PROJECT",
+            "PROJECT_RUN",
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "REF_SACCOUNTSETUP",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "Excel: 06-assumptions/examples/ilst-mvp-worked-example.xlsx, Loans!A85:G109 and A131:L162, Results!A9:G29 and A71:I103. Snowflake, Demo Acme dev, project 401, setup version 1103 (Version 3) and run c7281bd1-e9ca-44bd-97ab-caa8e2bfeea7, queried 29 Dec 2026: RES_LEAF_DAILY for the Loans leaves."
+        }
+      ]
+    }
+  ]
+}
