@@ -1,0 +1,34 @@
+{
+ "tables": [
+  {
+   "name": "VW_RUN_CE_LINE",
+   "schema": "APP_ILST_DATA",
+   "kind": "View",
+   "group": "Results",
+   "row": "One row per product line a run builds from the calculation engine's balances: product, assumption table, line, flow class and basis.",
+   "columns": "PRODUCT, PRODUCT_RANK, PRODUCT_GROUP, MNEMONIC (the assumption table), LINE (such as DERIV_COLLATERAL), FLOW_CLASS (INFLOW or OUTFLOW), LINE_RANK, BASIS (such as BALANCE_DAY_ONE), UNIT_1, UNIT_2",
+   "use": "Derivatives A1 shows the line ILST_DERIV feeds: DERIV_COLLATERAL, an outflow of a % of the day-one balance. It isn't per run; no filter needed.",
+   "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.VW_RUN_CE_LINE LIMIT 100;"
+  },
+  {
+   "name": "VW_RUN_CE_BALANCE",
+   "schema": "APP_ILST_DATA",
+   "kind": "View",
+   "group": "Results",
+   "row": "One row per leaf, entity and scenario of a run: the day-one balance from the calculation engine.",
+   "columns": "BATCH_ID, SCENARIO, LEAF, ENTITY_NUM, PRODUCT_GROUP, B0 (the day-one balance)",
+   "use": "Derivatives A1 and R1 look for the balance the derivative stress applies to. Swaps aren't sent to the calculation engine, so DRV_IRS has no row. Filter by the run.",
+   "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.VW_RUN_CE_BALANCE LIMIT 100;"
+  },
+  {
+   "name": "VW_RUN_CURVE_CELL",
+   "schema": "APP_ILST_DATA",
+   "kind": "View",
+   "group": "Results",
+   "row": "One row per assumption table value a run read: table, scenario, leaf or walk row, and day key.",
+   "columns": "BATCH_ID, SCENARIO, MNEMONIC (the table, such as ILST_DERIV), SUBJECT_KIND, SUBJECT, LEAF, ROW_ID, KEY_NUM (the day key), VALUE_NUM (the value as stored)",
+   "use": "The run's copy of the assumption values it used, so you can tell whether a table was read at all. Derivatives A1 and R1 read the derivative stress from it.",
+   "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.VW_RUN_CURVE_CELL LIMIT 100;"
+  }
+ ]
+}

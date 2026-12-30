@@ -1,0 +1,534 @@
+{
+ "id": "derivatives",
+ "name": "Derivatives",
+ "title": "Derivatives · by product group",
+ "stepWord": "Tab",
+ "tabs": [
+  {
+   "key": "positions",
+   "label": "Positions",
+   "title": "Positions",
+   "kind": "position",
+   "subtitle": "What derivatives are in ILST, which account holds them, and the swaps and the collateral posted under them at the as-of date. The other tabs are the collateral-call assumptions and the results.",
+   "summary": "These are the bank's interest-rate swaps and the bonds it has already handed over as margin on them. ILST doesn't model the swaps' own payments; the risk it cares about is the extra collateral the bank may have to post in a stress. The margin already posted stays out of the buffer.",
+   "parts": [
+    {
+     "type": "explain",
+     "title": "What derivatives are",
+     "paras": [
+      "In ILST derivatives are the positions on a Derivatives leaf, the leaves whose product group is 10 (PRODUCTGROUPID = 10 in REF_SACCOUNTSETUP). ILST's product group list names it Derivatives; the assumption tables it allows are Derivative stress (ILST_DERIV) and Value change on posted collateral (ILST_DERIV_COLL_VAL), per REF_ASSUMPTION_PRODUCT_GROUP. The data dictionary has no product group list of its own.",
+      "Swaps aren't run by ILST: the data dictionary says derivative outflows are bank inputs by scenario, and the swap rows only link the collateral posted, through AgreementID. A run takes positions from the investment, loan, deposit, borrowing and other files only, so the swaps never reach the calculation engine. A security posted as margin carries the agreement in PledgedToFundingID and is encumbered, so it stays outside the buffer.",
+      "In Demo Acme (project 401, setup version 1103) one leaf has the Derivatives product group and holds two swaps under one ISDA master agreement with a CSA. SEC006, 100M of agency MBS on SEC_AGY_MBS, is posted as variation margin under the same agreement."
+     ],
+     "table": {
+      "columns": [
+       "Position",
+       "Leaf",
+       "What it is",
+       "Agreement"
+      ],
+      "rows": [
+       [
+        "SWAP001",
+        "DRV_IRS (31000)",
+        "Interest-rate swap, 1,000M notional, market value −102.8M, collateral 100M, matures 2031-10-20",
+        "ISDA001, CSA, fully collateralized, netting"
+       ],
+       [
+        "SWAP002",
+        "DRV_IRS (31000)",
+        "Interest-rate swap, 400M notional, market value +2.8M, matures 2029-10-20",
+        "ISDA001"
+       ],
+       [
+        "SEC006",
+        "SEC_AGY_MBS (12200)",
+        "Agency MBS, 100M, not unencumbered, encumbrance Derivative VM",
+        "Posted to ISDA001"
+       ]
+      ],
+      "widths": [
+       "14%",
+       "20%",
+       "42%",
+       "24%"
+      ]
+     },
+     "after": "The swap rows have no counterparty name in Demo Acme (counterparty type Bank)."
+    },
+    {
+     "type": "ilst",
+     "path": [
+      "Project",
+      "Step 1 - Data",
+      "By chart"
+     ],
+     "text": "On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree with the number of records and market value ($M) on each account. ILST probably shows no records under Derivatives › Rates › Interest-rate swaps, because the run doesn't load the derivative position file; if it does show them, they are the two swaps. SEC006 is one of the records on Agency MBS; By chart doesn't show that it is posted as margin.",
+     "pending": {
+      "path": [
+       "Project",
+       "Step 1 - Data",
+       "By chart"
+      ],
+      "text": "Derivatives expanded to Interest-rate swaps (DRV_IRS)."
+     },
+     "capture": {
+      "menuPath": "Projects › ILST answer-key run 17 Dec (project 401) › Step 1 - Data › By chart",
+      "what": "Expand Derivatives (902000) › Rates (902100) › Interest-rate swaps (31000) and select it, to show whether ILST lists the two swaps (SWAP001, SWAP002) or no records.",
+      "crop": "The segment tree with the Derivatives branch expanded, the record count and market value columns, and the records panel for the selected leaf."
+     }
+    },
+    {
+     "type": "excel",
+     "text": "The workbook has the swaps and the posted collateral on the Data Input tab, and the leaf in its chart of accounts.",
+     "items": [
+      {
+       "image": "assets/img/derivatives-xl-swaps.png",
+       "alt": "Excel Data Input A68:M71: the two interest-rate swaps with account, notional, fixed rate and leg, floating index, settlement, maturity, agreement, netting and collateral level",
+       "cells": [
+        {
+         "cell": "Data Input!A70:A71",
+         "holds": "SecID: SWAP001 and SWAP002."
+        },
+        {
+         "cell": "Data Input!B70:C71",
+         "holds": "AccountNum 31000 and notional, $M: 1,000.0 and 400.0."
+        },
+        {
+         "cell": "Data Input!D70:E71",
+         "holds": "Fixed rate and leg: 4.25% pay and 4.00% receive."
+        },
+        {
+         "cell": "Data Input!K70:K71",
+         "holds": "AgreementID: ISDA001 on both."
+        },
+        {
+         "cell": "Data Input!L70:M71",
+         "holds": "NettingIndicator Yes and CollateralLevel Collateralized."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/xl-positions.png",
+       "alt": "Excel Data Input A14:X22 (unused columns hidden): the cash and securities positions, with SEC006 posted to ISDA001",
+       "cells": [
+        {
+         "cell": "Data Input!A19",
+         "holds": "SEC006, the agency MBS posted as margin."
+        },
+        {
+         "cell": "Data Input!H19",
+         "holds": "MarketValue: 100.0."
+        },
+        {
+         "cell": "Data Input!S19",
+         "holds": "Unencumbered: No."
+        },
+        {
+         "cell": "Data Input!W19",
+         "holds": "PledgedToFundingID: ISDA001, the swaps' agreement."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/derivatives-xl-chart.png",
+       "alt": "Excel Data Input rows 75 and 99 (rows between hidden): the chart of accounts headings and the derivatives leaf",
+       "cells": [
+        {
+         "cell": "Data Input!A99:C99",
+         "holds": "The leaf: 31000, DRV_IRS, Interest-rate swaps."
+        },
+        {
+         "cell": "Data Input!D99:F99",
+         "holds": "L1 Derivatives, L2 Rates, product tab Derivatives."
+        }
+       ]
+      }
+     ],
+     "notPictured": [
+      {
+       "cell": "Data Input!A72",
+       "holds": "The note: notionals are illustrative; the swaps are positions for reference and to link the collateral posted, and their leg detail isn't used."
+      },
+      {
+       "cell": "Derivatives!A31:G36",
+       "holds": "The Derivatives tab's copy of the swaps and of SEC006."
+      }
+     ]
+    },
+    {
+     "type": "snowflake",
+     "text": "Query P1 lists every position on a Derivatives leaf (role Derivative) and every investment posted under the same agreement (role Collateral posted, matched by PLEDGED_TO_FUNDING_ID = AGREEMENT_ID): leaf, account, SEC_ID, product type, notional or face, market value, collateral value, agreement and its terms, counterparty type, collateral class, maturity, and for the collateral whether it is unencumbered and why. Set leaf or sec_id in params to narrow it; NULL shows all.",
+     "query": "derivatives-p-positions",
+     "after": "Default rows (Demo Acme, as of 2026-09-30): 3. SWAP001 and SWAP002 on DRV_IRS, Interest Rate Swap, ISDA001, CSA; SEC006 on SEC_AGY_MBS, 100M, not unencumbered, Derivative VM, posted to ISDA001.",
+     "tables": [
+      "PROJECT",
+      "REF_SACCOUNTSETUP",
+      "VW_SETUP_LEAF",
+      "REF_ASSUMPTION_PRODUCT_GROUP",
+      "VW_ILST_DERIVATIVE_POSITION_FACT",
+      "VW_ILST_INVESTMENT_POSITION_FACT"
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "title": "Sources",
+     "text": "Product group: REF_ASSUMPTION_PRODUCT_GROUP and REF_SACCOUNTSETUP (setup version 1103). ILST data dictionary (swaps aren't run; AgreementID links posted collateral); 06-assumptions/mvp-assumption-catalog.md § 4.10. Workbook: Data Input!A14:X22, A68:M72 and A75:I99; Derivatives!A31:G36. Snowflake, Demo Acme dev: VW_ILST_DERIVATIVE_POSITION_FACT, VW_ILST_INVESTMENT_POSITION_FACT, RUN_POSITION (source views), queried 29 Dec 2026."
+    }
+   ]
+  },
+  {
+   "key": "collateral-calls",
+   "label": "Collateral calls",
+   "title": "Collateral calls: market move and downgrade",
+   "kind": "assumption",
+   "subtitle": "The collateral the bank may have to post in a stress: a market move and a downgrade, by scenario and day. Documented in the design and the workbook; the dev build has a simpler table.",
+   "summary": "In a stress the bank may have to post more collateral on its swaps: when rates move against it, and when its credit rating is cut. The design has the bank enter both amounts by scenario, such as 85 million on day 1 in the idiosyncratic stress. The current dev build doesn't have those tables yet, so Demo Acme has no derivative outflow.",
+   "parts": [
+    {
+     "type": "explain",
+     "paras": [
+      "The assumption catalog (§ 4.10) models the two collateral calls that matter at a Category IV bank, usually as an instantaneous shock on day 1. Market move (mainly variation margin): ILST_DERIV_MARKET_MOVE, $ by scenario, cumulative by day; the bank runs the shock outside ILST and enters the result. Downgrade (mainly initial margin): the bank enters the collateral it would post for 1, 2 and 3 notches (from its CSAs), and ILST_DERIV_DOWNGRADE picks the scenario's notch and day. Both are outflows; the swaps' own settlement payments and a valuation shock on collateral already posted aren't modelled.",
+      "The dev build has neither table. What it has is Derivative stress (ILST_DERIV): one % per derivative leaf and scenario, applied to the leaf's day-one balance on an outflow line named DERIV_COLLATERAL, and Value change on posted collateral (ILST_DERIV_COLL_VAL), set up but not read by the run. Demo Acme sets both to 0% in every scenario, and the swaps have no day-one balance because they aren't run, so whatever the % the outflow would be 0."
+     ],
+     "table": {
+      "columns": [
+       "Collateral call",
+       "Design (catalog and workbook)",
+       "Workbook, Idiosyncratic",
+       "Dev build, Demo Acme"
+      ],
+      "rows": [
+       [
+        "Market move",
+        "ILST_DERIV_MARKET_MOVE, $ cumulative by day",
+        "60M on day 1 (Base 8M)",
+        "No such table"
+       ],
+       [
+        "Downgrade",
+        "Bank input $ per notch; ILST_DERIV_DOWNGRADE notch and day",
+        "2 notches on day 1 = 25M (1: 10M, 3: 45M)",
+        "No such table or input"
+       ],
+       [
+        "Derivative stress",
+        "Not in the design",
+        "Not in the workbook",
+        "ILST_DERIV, % of day-one balance: 0%, read by the run, no balance"
+       ],
+       [
+        "Value change on posted collateral",
+        "Not modelled (catalog)",
+        "Not in the workbook",
+        "ILST_DERIV_COLL_VAL: 0%, not read by the run"
+       ]
+      ],
+      "widths": [
+       "18%",
+       "30%",
+       "26%",
+       "26%"
+      ]
+     },
+     "example": "The evidence these change results is the design, not the run: in the workbook the two calls make an 85M collateral outflow on day 1 in Idiosyncratic, which feeds net outflows at every horizon. In the latest Demo Acme run the derivative stress was read (VW_RUN_CURVE_CELL, 0 in every scenario) but there is no day-one balance for it (VW_RUN_CE_BALANCE has no DRV_IRS row) and no derivative outflow (RES_LEAF_DAILY has no derivatives line)."
+    },
+    {
+     "type": "ilst",
+     "path": [
+      "Assumption Library",
+      "Assumption tables",
+      "Behaviour by Product",
+      "Product group: Derivatives"
+     ],
+     "text": "The Derivatives product group should show the two tables the dev build has, Derivative stress and Value change on posted collateral, one row per derivative leaf (DRV_IRS) with a % per scenario. There is no market move or downgrade table, and no screen for the downgrade amounts per notch.",
+     "pending": {
+      "path": [
+       "Assumption Library",
+       "Assumption tables",
+       "Behaviour by Product",
+       "Product group: Derivatives"
+      ],
+      "text": "Derivative stress: DRV_IRS at 0% in every scenario."
+     },
+     "capture": {
+      "menuPath": "Assumption Library › Assumption tables › Behaviour by Product › Product group: Derivatives",
+      "what": "Version 3: the table tabs for the Derivatives product group (expected Derivative stress and Value change on posted collateral), with Derivative stress selected showing DRV_IRS at 0%.",
+      "crop": "The product group picker, the table tabs and the grid; include the version and scenario pickers."
+     }
+    },
+    {
+     "type": "excel",
+     "text": "The workbook works the design: a market move table, a downgrade notch and day, and the bank's downgrade amounts.",
+     "items": [
+      {
+       "image": "assets/img/derivatives-xl-tables.png",
+       "alt": "Excel Derivatives A9:E25: the market move table (daily keys, cumulative, $) and the downgrade notch and day table, Base and Idiosyncratic",
+       "cells": [
+        {
+         "cell": "Derivatives!A9:B9",
+         "holds": "Market move: collateral call, ILST_DERIV_MARKET_MOVE."
+        },
+        {
+         "cell": "Derivatives!B11:E11",
+         "holds": "Its settings: daily keys, LOW, Cumulative, $."
+        },
+        {
+         "cell": "Derivatives!B13:E14",
+         "holds": "DRV_IRS: nothing on day 0; on day 1 8.0 Base, 60.0 Idiosyncratic, applied 60.0."
+        },
+        {
+         "cell": "Derivatives!A18:B18",
+         "holds": "Downgrade: notch and day, ILST_DERIV_DOWNGRADE."
+        },
+        {
+         "cell": "Derivatives!C22:E23",
+         "holds": "Notch 0 and day 1 in Base; notch 2 on day 1 in Idiosyncratic, applied."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/derivatives-xl-downgrade.png",
+       "alt": "Excel Data Input A49:D52: the collateral the bank would post for a 1, 2 or 3 notch downgrade",
+       "cells": [
+        {
+         "cell": "Data Input!A50:C52",
+         "holds": "Downgrade collateral: 10.0 for 1 notch, 25.0 for 2, 45.0 for 3."
+        },
+        {
+         "cell": "Data Input!D50",
+         "holds": "Note: collateral the bank would post on a downgrade, from its CSAs."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/derivatives-xl-outflows.png",
+       "alt": "Excel Derivatives A49:G57: variation margin, initial margin and the collateral outflows by horizon",
+       "cells": [
+        {
+         "cell": "Derivatives!A50:G51",
+         "holds": "Market move 60.0 and downgrade 25.0, cumulative from day 1."
+        },
+        {
+         "cell": "Derivatives!A52:G52",
+         "holds": "Collateral outflows: 85.0 at every horizon."
+        }
+       ]
+      }
+     ],
+     "notPictured": [
+      {
+       "cell": "Derivatives!A39:B39",
+       "holds": "The downgrade amount for the applied notch: 25.0."
+      },
+      {
+       "cell": "Derivatives!A46:A47",
+       "holds": "How ILST applies the calls (M2): market move = today's change in the cumulative table; downgrade on the day."
+      }
+     ]
+    },
+    {
+     "type": "snowflake",
+     "text": "Query A1 lists the derivative assumption tables the dev build has (the ones REF_ASSUMPTION_PRODUCT_GROUP allows on product group 10) for each version, scenario and leaf: Base, the scenario's own value and the one that applies, the value the latest run read, the line and basis the run applies it to, the day-one balance and the outflow it produced. version_name and scenario_name come first; set them in params by name; NULL shows all. leaf and account_num narrow it the same way.",
+     "query": "derivatives-a-stress",
+     "after": "Default rows: 16 (2 versions × 4 scenarios × 2 tables). Every value is 0. On Version 3, ILST_DERIV has value_in_run 0, line DERIV_COLLATERAL, basis BALANCE_DAY_ONE, day-one balance 0 and outflow 0; ILST_DERIV_COLL_VAL has no value in the run. No Snowflake table holds a market move, a downgrade notch or downgrade amounts.",
+     "tables": [
+      "SETUP_VERSION",
+      "PROJECT_SCENARIO",
+      "VW_SETUP_LEAF",
+      "REF_SACCOUNTSETUP",
+      "REF_ASSUMPTION_PRODUCT_GROUP",
+      "LOOKUP_SETUP",
+      "VW_SETUP_LOOKUP_DATA",
+      "PROJECT_RUN",
+      "VW_RUN_CURVE_CELL",
+      "VW_RUN_CE_LINE",
+      "VW_RUN_CE_BALANCE",
+      "RES_LEAF_DAILY"
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "title": "Sources",
+     "text": "06-assumptions/mvp-assumption-catalog.md § 4.10 and the table list (ILST_DERIV_MARKET_MOVE, ILST_DERIV_DOWNGRADE); 06-assumptions/project-inputs/derivative-downgrade-collateral.md. Workbook: Derivatives!A9:E25, A39:B39, A46:G57; Data Input!A49:D52. Snowflake, Demo Acme dev: LOOKUP_SETUP, VW_SETUP_LOOKUP_DATA, REF_ASSUMPTION_PRODUCT_GROUP, VW_RUN_CURVE_CELL, VW_RUN_RESOLVE, VW_RUN_CE_LINE, VW_RUN_CE_BALANCE and RES_LEAF_DAILY for run c7281bd1, queried 29 Dec 2026."
+    }
+   ]
+  },
+  {
+   "key": "results",
+   "label": "Results",
+   "title": "Results",
+   "kind": "results",
+   "subtitle": "Every result the run produces from derivatives, where it appears in ILST, the Excel worked example and Snowflake, and how to check it.",
+   "summary": "This tab shows what a run does with derivatives: the extra collateral the bank has to post in a stress, and the margin already posted that stays out of the buffer. In Demo Acme the run posts nothing extra; the Excel worked example posts 85 million on day 1. The 100 million of bonds already posted is kept out of the buffer in both.",
+   "parts": [
+    {
+     "type": "explain",
+     "title": "What the run produces from derivatives",
+     "paras": [
+      "A run would add the derivative collateral calls to net outflows on the days they fall, which lowers the ratio and surplus at every later horizon and can bring the survival day forward. It also keeps any collateral already posted out of the buffer and the walk. These are the results from derivatives, with the latest Demo Acme run's figures (project 401, run of 22 Dec 2026, Version 3). They are the same in all four scenarios."
+     ],
+     "table": {
+      "columns": [
+       "Result",
+       "What it means",
+       "Demo Acme, every scenario",
+       "Query"
+      ],
+      "rows": [
+       [
+        "Derivative stress read",
+        "The % the run applies to the derivative leaf's day-one balance.",
+        "0%",
+        "R1, A1"
+       ],
+       [
+        "Day-one balance",
+        "The balance the stress applies to.",
+        "None: the swaps aren't run",
+        "R1, A1"
+       ],
+       [
+        "Collateral outflow",
+        "The collateral called on day 1 and over the year, inside net outflows.",
+        "0 (workbook, Idiosyncratic: 85.0 on day 1)",
+        "R1"
+       ],
+       [
+        "Posted collateral kept out of the buffer",
+        "Securities already posted as margin, encumbered, so not in the buffer or the walk.",
+        "SEC006, 100.0M: agency MBS inventory is 800.0M, not 900.0M",
+        "R1, P1"
+       ]
+      ],
+      "widths": [
+       "22%",
+       "36%",
+       "28%",
+       "14%"
+      ]
+     },
+     "listTitle": "Found but not documented, because the dev build doesn't have them or the run doesn't use them",
+     "list": [
+      "Market move (ILST_DERIV_MARKET_MOVE), downgrade notch and day (ILST_DERIV_DOWNGRADE) and the downgrade amounts per notch: in the catalog and the workbook, not in the dev build (no LOOKUP_SETUP entry, no project input table).",
+      "Value change on posted collateral (ILST_DERIV_COLL_VAL): set up and 0 in Demo Acme, but the run doesn't read it; the catalog says a valuation shock on posted collateral isn't modelled.",
+      "The swaps' leg detail (rates, settlement dates, netting) and their market value: in the position file, not used by the run."
+     ]
+    },
+    {
+     "type": "ilst",
+     "path": [
+      "Project",
+      "Step 4 - Results",
+      "Overview"
+     ],
+     "paras": [
+      "ILST shows no derivative result on its own. A collateral outflow would be inside net outflows (the Compare table's Net Outflows and Ratio by horizon); in Demo Acme there is none. The posted collateral isn't on any results screen."
+     ],
+     "shots": [
+      {
+       "src": "assets/img/ilst-sec-results-horizon.png",
+       "alt": "ILST Overview, Idiosyncratic: Ratio by horizon table with cumulative resources, net outflows, ratio and surplus for overnight, 7, 30, 90, 180 days and 1 year",
+       "caption": "Screenshot from ILST: Step 4 - Results › Overview, Idiosyncratic, Ratio by horizon. The net outflows include no derivative collateral in Demo Acme."
+      }
+     ],
+     "table": {
+      "columns": [
+       "Result",
+       "Where ILST shows it"
+      ],
+      "rows": [
+       [
+        "Derivative stress read",
+        "Not shown on the results screens; the value is in the assumption library (Collateral calls tab)."
+       ],
+       [
+        "Collateral outflow",
+        "Not shown on its own; would be inside net outflows."
+       ],
+       [
+        "Posted collateral kept out of the buffer",
+        "Not shown."
+       ]
+      ],
+      "widths": [
+       "32%",
+       "68%"
+      ]
+     }
+    },
+    {
+     "type": "excel",
+     "text": "The workbook works Idiosyncratic only and follows the design: an 85.0 collateral outflow on day 1 that the run doesn't have.",
+     "items": [
+      {
+       "image": "assets/img/derivatives-xl-outflows.png",
+       "alt": "Excel Derivatives A49:G57: the collateral outflows by horizon and the key total",
+       "cells": [
+        {
+         "cell": "Derivatives!B52:G52",
+         "holds": "Collateral outflows: 85.0 at every horizon."
+        },
+        {
+         "cell": "Derivatives!A56:G57",
+         "holds": "Key total fed to the Institution tab: derivative collateral outflows 85.0."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/derivatives-xl-results.png",
+       "alt": "Excel Results rows 71 and 91 (rows between hidden): the horizon headings and the derivatives collateral row",
+       "cells": [
+        {
+         "cell": "Results!B71:H71",
+         "holds": "Starting balance, then overnight, 7, 30, 90, 180 days and 1 year."
+        },
+        {
+         "cell": "Results!A91:H91",
+         "holds": "Derivatives (collateral): 85.0 at every horizon, inside the outflows."
+        }
+       ]
+      }
+     ],
+     "notPictured": [
+      {
+       "cell": "Institution!A18:G18",
+       "holds": "Derivatives (collateral), 85.0 at every horizon, on the Institution tab."
+      },
+      {
+       "cell": "Results!A179:F179",
+       "holds": "Derivatives against the prior quarter: 60.0 then, 85.0 now, +25.0 (41.7%), flagged Investigate."
+      }
+     ]
+    },
+    {
+     "type": "snowflake",
+     "text": "One query on the latest finished run (set version_name to pick the latest run on a version). It starts with project_id, scenario_name and version_name in params and shows the version and scenario names first.",
+     "query": "derivatives-r-summary",
+     "after": "Default rows: 20 (4 scenarios × 5 results). In every scenario: stress 0.00%, day-one balance 0.0, outflow 0.0 on day 1 and over the year, posted collateral 100.0. The Idiosyncratic rows put the run beside the workbook's 85.0 (Derivatives!B52, Results!H91).",
+     "tables": [
+      "PROJECT_RUN",
+      "SETUP_VERSION",
+      "PROJECT_SCENARIO",
+      "VW_SETUP_LEAF",
+      "VW_RUN_CURVE_CELL",
+      "VW_RUN_CE_BALANCE",
+      "RES_LEAF_DAILY",
+      "PROJECT",
+      "VW_ILST_INVESTMENT_POSITION_FACT",
+      "VW_ILST_DERIVATIVE_POSITION_FACT",
+      "RES_BUFFER"
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "title": "Sources",
+     "text": "Snowflake, Demo Acme dev: VW_RUN_CURVE_CELL, VW_RUN_CE_BALANCE, RES_LEAF_DAILY, RES_BUFFER and RUN_POSITION for run c7281bd1 (finished 22 Dec 2026), and the position views, queried 29 Dec 2026. Workbook: Derivatives!A49:G57, Results!A71:H91 and A179:F179, Institution!A18:G18. 06-assumptions/mvp-assumption-catalog.md § 4.10."
+    }
+   ]
+  }
+ ]
+}
