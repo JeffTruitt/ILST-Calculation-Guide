@@ -1,0 +1,24 @@
+{
+ "tables": [
+  {
+   "name": "RES_CASH_USABLE",
+   "schema": "APP_ILST_DATA",
+   "kind": "Table",
+   "group": "Results",
+   "row": "One row per cash leaf, scenario, day (1 to 365) and run: the cash the run can use that day.",
+   "columns": "BATCH_ID, JOB_ID, SCENARIO, LEAF, CASH_BALANCE, DAY, HELD_BACK_FRACTION (the share held back by the reserve floor or start day), HELD_BACK, USABLE (CASH_BALANCE less HELD_BACK)",
+   "use": "Cash and reserves: A1 shows the share held back beside the reserve floor, R1 the usable cash on days 1 and 30, R2 every day. It has no date column, so filter by the run.",
+   "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_CASH_USABLE LIMIT 100;"
+  },
+  {
+   "name": "VW_RUN_CURVE_CELL",
+   "schema": "APP_ILST_DATA",
+   "kind": "View",
+   "group": "Results",
+   "row": "One row per assumption table value a run read: table, scenario, leaf or walk row, and day key.",
+   "columns": "BATCH_ID, SCENARIO, MNEMONIC (the table, such as ILST_CASH_FLOOR), SUBJECT_KIND, SUBJECT, LEAF, ROW_ID, KEY_NUM (the day key), VALUE_NUM (the value as stored)",
+   "use": "The run's copy of the assumption values it used, so you can tell whether a table was read at all. Cash and reserves A1 compares it with the reserve floor in the assumption library.",
+   "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.VW_RUN_CURVE_CELL LIMIT 100;"
+  }
+ ]
+}

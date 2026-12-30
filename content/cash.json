@@ -1,0 +1,566 @@
+{
+ "id": "cash",
+ "name": "Cash and reserves",
+ "title": "Cash and reserves · by account",
+ "stepWord": "Tab",
+ "tabs": [
+  {
+   "key": "positions",
+   "label": "Positions",
+   "title": "Positions",
+   "kind": "position",
+   "subtitle": "What cash and reserves are in ILST, which account holds them, and the position at the as-of date. The other tabs are the input assumption that changes what it produces and the results.",
+   "summary": "This is the money the bank keeps in its account at the Federal Reserve on the as-of date: 500 million for Demo Acme. It is the first money the bank can use in a stress, so it starts the buffer and the cash available on day 1. The next tab can hold part of it back.",
+   "parts": [
+    {
+     "type": "explain",
+     "title": "What cash and reserves are",
+     "paras": [
+      "In ILST cash and reserves are the positions on a Cash and reserves leaf, the leaves whose product group is 1 (PRODUCTGROUPID = 1 in REF_SACCOUNTSETUP). ILST's product group list names it Cash and reserves; the assumption tables it allows are the reserve floor (ILST_CASH_FLOOR) and other inflow (ILST_OTHER_INFLOW), per REF_ASSUMPTION_PRODUCT_GROUP. The data dictionary has no product group list of its own.",
+      "Cash isn't run through the calculation engine and has no maturities. Its balance on the as-of date is usable cash from day 1, less anything the reserve floor holds back, and it is in the day-0 buffer: the data dictionary puts collateral class A-0-Q (Level 1 cash) in Appendix A.",
+      "In Demo Acme (project 401, setup version 1103) one leaf has the Cash and reserves product group, and it holds one position. The cash arrives in the bank's other position file (VW_ILST_OTHER_POSITION_FACT), which also carries reverse repos; only the rows on a Cash and reserves leaf are cash. Your chart of accounts may also have restricted or third-party cash leaves."
+     ],
+     "table": {
+      "columns": [
+       "Account",
+       "Leaf",
+       "Title",
+       "Sits under",
+       "Position"
+      ],
+      "rows": [
+       [
+        "11000",
+        "CASH_FED",
+        "Cash at the Fed",
+        "Assets › Cash › Reserves",
+        "CASH001: 500.0M at the Federal Reserve Bank of Dallas, reserve balance, unrestricted, A-0-Q, treasury control"
+       ]
+      ],
+      "widths": [
+       "10%",
+       "14%",
+       "16%",
+       "22%",
+       "38%"
+      ]
+     },
+     "after": "Demo Acme has no restricted or third-party cash leaf, so the other inflow assumption has nothing to apply to."
+    },
+    {
+     "type": "ilst",
+     "path": [
+      "Project",
+      "Step 1 - Data",
+      "By chart"
+     ],
+     "text": "On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree with the number of records and market value ($M) on each account. Expand Assets › Cash › Reserves and choose Cash at the Fed to see its one record and its 500.0M balance; Export records gives SecID, AccountNum and Balance. It doesn't show the counterparty, collateral class or treasury control. Which accounts are cash is set in Assumption Library › Chart of accounts › Accounts, where the Product Group column says Cash and reserves.",
+     "pending": {
+      "path": [
+       "Project",
+       "Step 1 - Data",
+       "By chart"
+      ],
+      "text": "Cash at the Fed selected: one record, 500.0M."
+     },
+     "capture": {
+      "menuPath": "Projects › ILST answer-key run 17 Dec (project 401) › Step 1 - Data › By chart",
+      "what": "Expand Assets › Cash › Reserves and select Cash at the Fed (11000) so the record count (1) and the 500.0M balance show. Second shot: Assumption Library › Chart of accounts › Accounts, Version 3, filtered to the Cash rows (100000 Assets, 101000 Cash, 101100 Reserves, 11000 Cash at the Fed) with the Product Group column.",
+      "crop": "The segment tree with the Cash branch expanded and the selected leaf's records and balance panel; for the second shot, the filtered accounts grid with title, account number, mnemonic, Product Group and parent."
+     }
+    },
+    {
+     "type": "excel",
+     "text": "The workbook has the cash on the Data Input tab, in the same position table as the securities, and the leaf in its chart of accounts.",
+     "items": [
+      {
+       "image": "assets/img/xl-positions.png",
+       "alt": "Excel Data Input A14:X22 (unused columns hidden): the cash row CASH001 above the seven securities, with account, leaf, market value, collateral class, unencumbered and treasury control",
+       "cells": [
+        {
+         "cell": "Data Input!A15",
+         "holds": "SecID: CASH001, the cash at the Fed."
+        },
+        {
+         "cell": "Data Input!B15:C15",
+         "holds": "AccountNum 11000 and the leaf it maps to, CASH_FED."
+        },
+        {
+         "cell": "Data Input!H15",
+         "holds": "MarketValue, $M: 500.0."
+        },
+        {
+         "cell": "Data Input!Q15",
+         "holds": "CollateralClass: Cash. Demo Acme's position file has A-0-Q, ILST's code for Level 1 cash."
+        },
+        {
+         "cell": "Data Input!S15, X15",
+         "holds": "Unencumbered and TreasuryControl: Yes and Yes."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/xl-chart-of-accounts.png",
+       "alt": "Excel Data Input A75:I80: the chart of accounts' cash row CASH_FED above the four Securities leaves",
+       "cells": [
+        {
+         "cell": "Data Input!A76:C76",
+         "holds": "The cash leaf: 11000, CASH_FED, Cash at the Fed."
+        },
+        {
+         "cell": "Data Input!F76",
+         "holds": "Product tab: Cash, the workbook's name for the Cash and reserves product group."
+        },
+        {
+         "cell": "Data Input!I76",
+         "holds": "In the buffer?: Yes, a label the workbook adds per leaf. ILST has no such field on an account."
+        }
+       ]
+      }
+     ],
+     "notPictured": [
+      {
+       "cell": "Cash!A21:D22",
+       "holds": "The Cash tab's copy of the position: SecID, account, leaf and 500.0."
+      }
+     ]
+    },
+    {
+     "type": "snowflake",
+     "text": "Query P1 lists every position on a Cash and reserves leaf at the as-of date in params, from the project's position load: the leaf, account number and title, SEC_ID, product type, counterparty and its type, collateral class, face and market value, and treasury control. Set leaf or sec_id in params to narrow it; NULL shows all.",
+     "query": "cash-p-positions",
+     "after": "Default rows (Demo Acme, as of 2026-09-30): 1. CASH001 on CASH_FED (11000): Reserve Balance, Unrestricted, 500,000,000 face and market value, Federal Reserve Bank of Dallas, Central Bank, A-0-Q, treasury control True. The reverse repo RREPO001 in the same view sits on 14100, a Secured lending leaf, so it isn't listed.",
+     "tables": [
+      "PROJECT",
+      "REF_SACCOUNTSETUP",
+      "VW_SETUP_LEAF",
+      "REF_ASSUMPTION_PRODUCT_GROUP",
+      "VW_ILST_OTHER_POSITION_FACT"
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "title": "Sources",
+     "text": "Product group: REF_ASSUMPTION_PRODUCT_GROUP and REF_SACCOUNTSETUP (setup version 1103); 06-assumptions/mvp-assumption-catalog.md § 4.1; ILST data dictionary, Appendix A (A-0-Q). Workbook: Data Input!A14:X22 and A75:I80, Cash!A21:D22. Snowflake, Demo Acme dev: VW_ILST_OTHER_POSITION_FACT, PROJECT, VW_SETUP_LEAF, queried 29 Dec 2026."
+    }
+   ]
+  },
+  {
+   "key": "reserve-floor",
+   "label": "Reserve floor",
+   "title": "Reserve floor and start day",
+   "kind": "assumption",
+   "subtitle": "The share of the cash at the Fed held back on each day: a standing minimum, or all of it until a start day.",
+   "summary": "The reserve floor holds back part of the cash at the Fed, for a bank that keeps a minimum balance there, or all of it until a given day, for a bank that can't reach it at once. What is held back can't be used to meet outflows and doesn't count in the buffer. Demo Acme sets it to zero, so all 500 million is usable from day 1.",
+   "parts": [
+    {
+     "type": "explain",
+     "paras": [
+      "The reserve floor (ILST_CASH_FLOOR, named Reserve floor in the assumption library) is a percentage of the cash balance held back, per cash leaf and day key, per scenario. ILST applies it as usable cash on day d = cash balance × (1 − % held back on day d). That daily figure is the cash in liquidity resources and the first money the walk uses. The day-0 buffer counts the cash once it can be reached: the balance less the floor that holds after any start day.",
+      "It is optional and defaults to 0%: most banks no longer keep a reserve minimum. A bank that does enters one value, such as 10%, held back every day. A start day uses the same table with day keys, 100% on the first key and 0% from day n, so none of the cash can be used until day n.",
+      "In the dev build the table is set up with daily keys, LOW interpolation, per-period accumulation and %. Demo Acme sets CASH_FED to 0% on both its keys in every scenario, in Version 2 and Version 3, so nothing is held back."
+     ],
+     "table": {
+      "columns": [
+       "Day key",
+       "Base",
+       "Market-wide",
+       "Idiosyncratic",
+       "Combined"
+      ],
+      "rows": [
+       [
+        "1",
+        "0%",
+        "0%",
+        "0%",
+        "0%"
+       ],
+       [
+        "2",
+        "0%",
+        "0%",
+        "0%",
+        "0%"
+       ]
+      ],
+      "widths": [
+       "20%",
+       "20%",
+       "20%",
+       "20%",
+       "20%"
+      ]
+     },
+     "after": "Illustrations from the assumption catalog, not in Demo Acme: a 10% floor would hold back 50M every day, leaving 450M usable and cutting the buffer by 50M. A day-3 start would make the 500M usable from day 3 with no change to the buffer, but overnight resources in Idiosyncratic would fall from 928.5M to 428.5M.",
+     "example": "The evidence it changes results (latest Demo Acme run): the run read the table, 0 on CASH_FED keys 1 and 2 in every scenario (VW_RUN_CURVE_CELL), and stored the share held back on each of the 365 days (RES_CASH_USABLE.HELD_BACK_FRACTION), 0 throughout, so usable cash is 500M every day. A non-zero floor changes that column, and with it usable cash, the day-0 buffer and liquidity resources."
+    },
+    {
+     "type": "ilst",
+     "path": [
+      "Assumption Library",
+      "Assumption tables",
+      "Behaviour by Product",
+      "Product group: Cash and reserves",
+      "Reserve floor"
+     ],
+     "text": "Pick the version at the top right and the scenario: one row per cash leaf and one column per day key, in %. A scenario that sets the table replaces Base's whole table; one that doesn't inherits it. The run takes a copy when it starts. The share held back by day isn't on any results screen; use part 4.",
+     "pending": {
+      "path": [
+       "Assumption Library",
+       "Assumption tables",
+       "Behaviour by Product",
+       "Product group: Cash and reserves",
+       "Reserve floor"
+      ],
+      "text": "CASH_FED, keys 1 and 2, 0% in every scenario."
+     },
+     "capture": {
+      "menuPath": "Assumption Library › Assumption tables › Behaviour by Product › Product group: Cash and reserves › Reserve floor",
+      "what": "Version 3, Idiosyncratic: the Reserve floor table with the CASH_FED row and its two day keys at 0%, and the table settings (Daily keys, LOW, Per period, %) if they show.",
+      "crop": "The product group picker, the table tabs with Reserve floor selected, and the grid; include the version and scenario pickers."
+     }
+    },
+    {
+     "type": "excel",
+     "text": "The workbook's Cash tab has the table and how it is applied. Its day keys are 0 and 1 where the Demo Acme table has 1 and 2, and it labels the accumulation Cumulative where the dev build has Per period; both are 0%, so nothing changes.",
+     "items": [
+      {
+       "image": "assets/img/cash-xl-floor.png",
+       "alt": "Excel Cash A9:E15: the reserve floor and start day table, its settings, CASH_FED at 0.0% on keys 0 and 1 in Base, Idiosyncratic blank, Applied 0.0%",
+       "cells": [
+        {
+         "cell": "Cash!A9:B9",
+         "holds": "The table: reserve floor and start day, ILST_CASH_FLOOR."
+        },
+        {
+         "cell": "Cash!B11:E11",
+         "holds": "Its settings: daily keys, LOW, Cumulative, %."
+        },
+        {
+         "cell": "Cash!B13:B14",
+         "holds": "Day keys 0 and 1."
+        },
+        {
+         "cell": "Cash!C13:C14",
+         "holds": "Base: 0.0% on both keys."
+        },
+        {
+         "cell": "Cash!D12:D14",
+         "holds": "Idiosyncratic: blank on both keys, so the scenario inherits Base's whole table."
+        },
+        {
+         "cell": "Cash!E13:E14",
+         "holds": "Applied: 0.0%."
+        },
+        {
+         "cell": "Cash!A15",
+         "holds": "The note: Applied = Base."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/cash-xl-applies.png",
+       "alt": "Excel Cash A32:B39: how ILST applies the floor, cash at the Fed 500.0 and usable cash once reachable 500.0",
+       "caption": "The text in A33 runs past column B in the workbook; the formula is the part shown.",
+       "cells": [
+        {
+         "cell": "Cash!A33",
+         "holds": "How it is applied: usable cash on day d = Fed balance × (1 − % held back on day d)."
+        },
+        {
+         "cell": "Cash!B35",
+         "holds": "Cash at the Fed: 500.0."
+        },
+        {
+         "cell": "Cash!B39",
+         "holds": "Usable cash once reachable (day-0 buffer): 500.0."
+        }
+       ]
+      }
+     ],
+     "notPictured": [
+      {
+       "cell": "Cash!A16",
+       "holds": "How to try a start day: set Base day 0 to 100%."
+      },
+      {
+       "cell": "Cash!A43:B57",
+       "holds": "Worked examples outside the totals: a 10% floor holds back 50.0 and leaves 450.0 usable; a day-3 start leaves 0 usable on days 1 and 2 and 500.0 from day 3."
+      },
+      {
+       "cell": "Cash!A59:C426",
+       "holds": "Usable cash by day, 0 to 365: % held back (Applied) 0 and usable cash 500.0 on every day."
+      }
+     ]
+    },
+    {
+     "type": "snowflake",
+     "text": "Query A1 lists the reserve floor for each version, scenario, cash leaf and day key: Base's value, the scenario's own, the one that applies, the value the latest run read, and the share of the balance the run held back on day 1 and on its largest day. version_name and scenario_name come first; set them in params by name, such as 'Version 3' or 'Idiosyncratic'; NULL shows all. leaf and account_num narrow it the same way.",
+     "query": "cash-a-floor",
+     "after": "Default rows: 16 (Version 2 and Version 3 × 4 scenarios × 2 day keys). Version 1 has no reserve floor rows. Every value is 0; the run columns are filled on Version 3 only, the version the latest run used.",
+     "tables": [
+      "SETUP_VERSION",
+      "PROJECT_SCENARIO",
+      "VW_SETUP_LEAF",
+      "REF_SACCOUNTSETUP",
+      "LOOKUP_SETUP",
+      "VW_SETUP_LOOKUP_DATA",
+      "PROJECT_RUN",
+      "VW_RUN_CURVE_CELL",
+      "RES_CASH_USABLE"
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "title": "Sources",
+     "text": "06-assumptions/mvp-assumption-catalog.md § 4.1 (floor and start day, how it is applied, illustrations) and the table list (ILST_CASH_FLOOR). Workbook: Cash!A9:E15, A32:B39. Snowflake, Demo Acme dev: LOOKUP_SETUP and VW_SETUP_LOOKUP_DATA (versions 201 and 1103), VW_RUN_CURVE_CELL and RES_CASH_USABLE for run c7281bd1, queried 29 Dec 2026."
+    }
+   ]
+  },
+  {
+   "key": "results",
+   "label": "Results",
+   "title": "Results",
+   "kind": "results",
+   "subtitle": "Every result the run produces from cash, where it appears in ILST, the Excel worked example and Snowflake, and how to check it.",
+   "summary": "This tab shows what a run does with the cash: how much counts in the starting buffer, how much can be used each day, and how much of the bank's early resources it makes up. For each result it shows where to find it in ILST, in the Excel worked example and in Snowflake, with the figures from the latest Demo Acme run.",
+   "parts": [
+    {
+     "type": "explain",
+     "title": "What the run produces from cash",
+     "paras": [
+      "A run takes the cash balance, holds back what the reserve floor says, and puts the rest into the day-0 buffer and into liquidity resources from day 1. The walk uses the cash first, before any security is sold or pledged. These are the results that come from cash, with the latest Demo Acme run's figures (project 401, run of 22 Dec 2026, Version 3). They are the same in all four scenarios, because nothing is held back and the balance doesn't change."
+     ],
+     "table": {
+      "columns": [
+       "Result",
+       "What it means",
+       "Demo Acme, every scenario",
+       "Query"
+      ],
+      "rows": [
+       [
+        "Cash at the Fed",
+        "The balance the run starts from.",
+        "500.0M",
+        "R1, R2"
+       ],
+       [
+        "Day-0 buffer from cash",
+        "The cash that counts toward the buffer once it can be reached, after any floor.",
+        "500.0M, 20.8% of the 2,400.0M Idiosyncratic buffer",
+        "R1"
+       ],
+       [
+        "Held back by the reserve floor",
+        "The share and amount of the balance held back each day.",
+        "None on any day; all the cash is usable from day 1",
+        "R1, R2"
+       ],
+       [
+        "Usable cash by day",
+        "Balance less what is held back: the cash in liquidity resources each day.",
+        "500.0M on every day from 1 to 365",
+        "R1, R2"
+       ],
+       [
+        "Cash the walk uses",
+        "The walk uses the cash first, before any security.",
+        "All 500.0M on day 1",
+        "R1"
+       ],
+       [
+        "Share of liquidity resources",
+        "Usable cash as a share of the day's resources (cash plus what the walk has raised).",
+        "Idiosyncratic: 53.9% of the 928.5M overnight, 21.0% of the 2,381.0M at 30 days",
+        "R1, R2"
+       ]
+      ],
+      "widths": [
+       "20%",
+       "38%",
+       "28%",
+       "14%"
+      ]
+     },
+     "listTitle": "Results found in the run but not documented here, because they hold nothing more about cash",
+     "list": [
+      "RES_WALK_DAILY.USABLE_CASH: the same 500M, stored only on days the walk total changes (days 1 to 19 in Idiosyncratic). RES_CASH_USABLE has every day, so R1 and R2 use it.",
+      "RES_SOURCE rows for CASH_FED (KIND CASH): inventory 500M, all used on day 1, nothing left. R1 shows the day-1 figure.",
+      "RES_SUMMARY, RES_HORIZON and RES_DAILY: the buffer, ratio, surplus and survival day, which include the cash but also depend on securities and outflows: see the Securities page Results tab."
+     ]
+    },
+    {
+     "type": "ilst",
+     "path": [
+      "Project",
+      "Step 4 - Results",
+      "Overview"
+     ],
+     "paras": [
+      "ILST shows no cash result on its own. Usable cash is inside liquidity resources: with one scenario chosen, Ratio by horizon's cumulative resources and the green line on the chart include it (Idiosyncratic overnight 928.5M = 500.0M cash + 428.5M from securities). The day-0 buffer from cash and the share held back aren't on any results screen; use part 3 or part 4."
+     ],
+     "shots": [
+      {
+       "src": "assets/img/ilst-sec-results-horizon.png",
+       "alt": "ILST Overview, Idiosyncratic: Ratio by horizon table with cumulative resources, net outflows, ratio and surplus for overnight, 7, 30, 90, 180 days and 1 year",
+       "caption": "Screenshot from ILST: Step 4 - Results › Overview, Idiosyncratic, Ratio by horizon. The cumulative resources include the 500.0M usable cash on every horizon."
+      }
+     ],
+     "table": {
+      "columns": [
+       "Result",
+       "Where ILST shows it"
+      ],
+      "rows": [
+       [
+        "Cash at the Fed",
+        "Step 1 - Data, By chart: the Cash at the Fed balance (Positions tab)."
+       ],
+       [
+        "Day-0 buffer from cash",
+        "Not shown."
+       ],
+       [
+        "Held back by the reserve floor",
+        "Not shown."
+       ],
+       [
+        "Usable cash by day",
+        "Not shown on its own; included in Ratio by horizon and the chart's resources line."
+       ],
+       [
+        "Cash the walk uses",
+        "Not shown."
+       ],
+       [
+        "Share of liquidity resources",
+        "Not shown."
+       ]
+      ],
+      "widths": [
+       "32%",
+       "68%"
+      ]
+     }
+    },
+    {
+     "type": "excel",
+     "text": "The workbook works Idiosyncratic only. Every cash figure ties to the Demo Acme run: 500.0 at the Fed, in the buffer and usable at every horizon.",
+     "items": [
+      {
+       "image": "assets/img/xl-results-resources.png",
+       "alt": "Excel Results A71:H80: usable cash, securities turned into cash, the liquidity buffer, contingent capacity and liquidity resources at each horizon",
+       "cells": [
+        {
+         "cell": "Results!B71:H71",
+         "holds": "Starting balance, then overnight, 7, 30, 90, 180 days and 1 year."
+        },
+        {
+         "cell": "Results!A73:H73",
+         "holds": "Usable cash at the Fed: 500.0 as the starting balance and at every horizon (C73 overnight, E73 at 30 days)."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/cash-xl-buffer-composition.png",
+       "alt": "Excel Results A119:E123: the buffer by leaf after haircut, its share of the buffer, exempt and concentration check, with usable cash at the Fed first",
+       "cells": [
+        {
+         "cell": "Results!A120:B120",
+         "holds": "Usable cash at the Fed in the buffer: 500.0."
+        },
+        {
+         "cell": "Results!C120",
+         "holds": "Its share of the buffer: 20.8%."
+        },
+        {
+         "cell": "Results!D120:E120",
+         "holds": "Exempt from the concentration check: Yes; check ok."
+        }
+       ]
+      },
+      {
+       "image": "assets/img/cash-xl-applies.png",
+       "alt": "Excel Cash A32:B39: how ILST applies the floor, cash at the Fed 500.0 and usable cash once reachable 500.0",
+       "cells": [
+        {
+         "cell": "Cash!B39",
+         "holds": "Usable cash once reachable, the day-0 buffer figure the Results tab reads: 500.0."
+        }
+       ]
+      }
+     ],
+     "notPictured": [
+      {
+       "cell": "Institution!A5:G5",
+       "holds": "Usable cash at the Fed, 500.0 at every horizon, on the Institution tab."
+      },
+      {
+       "cell": "Results!A124:B124",
+       "holds": "Buffer holdings on day 0, 2,400.0: the total the 20.8% is a share of."
+      },
+      {
+       "cell": "Cash!A59:C426",
+       "holds": "Usable cash by day, 0 to 365, which the Institution tab reads: 500.0 on every day."
+      }
+     ]
+    },
+    {
+     "type": "snowflake",
+     "text": "Two queries, both on the latest finished run (set version_name to pick the latest run on a version). Each starts with project_id, scenario_name and version_name in params and shows the version and scenario names first.",
+     "table": {
+      "columns": [
+       "Result",
+       "Query",
+       "Default rows (Demo Acme)"
+      ],
+      "rows": [
+       [
+        "Every cash result by scenario, with the ILST screen and Excel cell",
+        "R1 Cash results by scenario",
+        "36 (4 scenarios × 9 results)"
+       ],
+       [
+        "Usable cash and its share of resources, by day",
+        "R2 Usable cash by day",
+        "120 (4 scenarios × days 1 to 30)"
+       ]
+      ],
+      "widths": [
+       "46%",
+       "32%",
+       "22%"
+      ]
+     },
+     "queries": [
+      "cash-r-summary",
+      "cash-r-daily"
+     ],
+     "after": "R1's Idiosyncratic rows put the run beside the workbook: 500.0 at the Fed, 500.0 in the buffer (20.8%), 500.0 usable on days 1 and 30. R2 shows 500M usable and 0 held back on every day; cash is 53.9% of Idiosyncratic resources on day 1 and falls as the walk raises cash from securities.",
+     "tables": [
+      "PROJECT_RUN",
+      "SETUP_VERSION",
+      "PROJECT_SCENARIO",
+      "VW_SETUP_LEAF",
+      "RES_BUFFER",
+      "RES_CASH_USABLE",
+      "RES_SOURCE",
+      "RES_SUMMARY",
+      "RES_HORIZON",
+      "RES_DAILY"
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "title": "Sources",
+     "text": "Snowflake, Demo Acme dev: RES_BUFFER, RES_CASH_USABLE, RES_SOURCE, RES_WALK_DAILY, RES_SUMMARY, RES_HORIZON and RES_DAILY for run c7281bd1 (finished 22 Dec 2026), queried 29 Dec 2026. Workbook: Results!A71:H80 and A119:E124, Cash!A32:B39, Institution!A5:G5. 06-assumptions/mvp-assumption-catalog.md § 4.1."
+    }
+   ]
+  }
+ ]
+}
