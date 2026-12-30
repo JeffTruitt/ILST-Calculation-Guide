@@ -79,19 +79,13 @@
             "Accounts"
           ],
           "text": "Which leaves belong to this group is set in Assumption Library › Chart of accounts › Accounts: in the setup version the project uses, the Product Group column says Other: known future flows for 41000, 42000 and 903201, and for the accounts above the first two (DIVIDENDS, TAXES, CAPITAL_ACTIONS, OTHER_LIABILITIES and EQUITY carry it too). On the project's Step 1 - Data, By chart, these leaves show no records: there is nothing to load.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Chart of accounts",
-              "Accounts"
-            ],
-            "text": "Version 3, the Other: known future flows rows, including ILST-AUTO-BASELINE at the top level."
-          },
-          "capture": {
-            "menuPath": "Assumption Library › Chart of accounts › Accounts (Version 3)",
-            "what": "The Accounts grid on the Other: known future flows rows: 41000 OTH_DIVIDEND, 42000 OTH_TAX and 903201 ILST-AUTO-BASELINE (parent shown as a dash), with the Product Group column reading Other: known future flows.",
-            "crop": "The grid header and those rows; the ILST-AUTO-BASELINE row may be far from the other two, so two crops are fine."
-          }
+          "shots": [
+            {
+              "src": "assets/img/ilst-other-known-flows-positions.png",
+              "alt": "ILST Chart of accounts, Accounts tab, filtered to the Other: known future flows rows: 203000, 203100, 42000 OTH_TAX, 300000, 301000, 301100, 41000 OTH_DIVIDEND and 903201 ILST-AUTO-BASELINE with no parent",
+              "caption": "Screenshot from ILST: Assumption Library › Chart of accounts › Accounts, Version 3, showing only the Other: known future flows rows."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -208,22 +202,16 @@
           "path": [
             "Project",
             "Step 2 - Inputs",
-            "Known future flows"
+            "Known Future Flows"
           ],
-          "text": "Known future flows are entered per project on Step 2 - Inputs (06-assumptions/project-inputs/known-future-flows.md): one row per flow with its leaf, name, amount and date, and whether it is confirmed. They belong to the project, so every scenario and assumption version uses the same list.",
-          "pending": {
-            "path": [
-              "Project",
-              "Step 2 - Inputs",
-              "Known future flows"
-            ],
-            "text": "Project 401: the quarterly dividend, the estimated tax payment and the mortgage pipeline."
-          },
-          "capture": {
-            "menuPath": "Projects › project 401 › Step 2 - Inputs › Known future flows",
-            "what": "The known future flows list with the three rows: Quarterly dividend (OTH_DIVIDEND, 30M, 14 Nov 2026), Estimated tax payment (OTH_TAX, 15M, 14 Dec 2026) and Mortgage pipeline: committed loans funding (OTH_TAX, 20M, 15 Oct 2026).",
-            "crop": "The list header and its three rows."
-          }
+          "text": "Known future flows are entered per project on Step 2 - Inputs, in the Known Future Flows card (06-assumptions/project-inputs/known-future-flows.md): one row per flow with its leaf, name, amount ($M) and date, plus the business day it lands on (Day) and a Review column. A date that isn't a business day moves to the next one, with a note on the row. Paste and Add a Known Flow add rows. They belong to the project, so every scenario and assumption version uses the same list; the % of each flow paid comes from the scenario.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-other-known-flows-known-flows.png",
+              "alt": "ILST project Step 2 - Inputs, Known Future Flows card: OTH_TAX Mortgage pipeline: committed loans funding 20.0 on 10/15/2026 (day 15), OTH_DIVIDEND Quarterly dividend 30.0 on 11/14/2026 paid Mon, Nov 16 (day 47), and OTH_TAX Estimated tax payment 15.0 on 12/14/2026 (day 75)",
+              "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 2 - Inputs › Known Future Flows. The values shown are one project; yours will differ."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -348,23 +336,16 @@
             "Assumption Library",
             "Assumption tables",
             "Behaviour by Product",
-            "% of known flows paid"
+            "Product group: Other: known future flows"
           ],
-          "text": "In the setup version, Assumption tables lists each table by its display name; % of known flows paid is ILST_KNOWN_FLOW_PCT, one value per leaf, LOW, per period, in %. Pick the scenario to see OTH_DIVIDEND, OTH_TAX and ILST-AUTO-BASELINE. The tab it sits on is a best guess from the Securities captures; the capture will confirm it.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "% of known flows paid"
-            ],
-            "text": "Version 3, Idiosyncratic: OTH_DIVIDEND 0%, OTH_TAX 100%, ILST-AUTO-BASELINE 0%."
-          },
-          "capture": {
-            "menuPath": "Assumption Library › Assumption tables › (the tab that lists it) › % of known flows paid (Version 3, Idiosyncratic)",
-            "what": "The % of known flows paid table with its three rows: OTH_DIVIDEND 0%, OTH_TAX 100% and ILST-AUTO-BASELINE 0%.",
-            "crop": "The table title, settings and the three rows."
-          }
+          "text": "In the setup version, Assumption tables lists each table by its display name; % of known flows paid is ILST_KNOWN_FLOW_PCT, one value per leaf, LOW, per period, in %. It is the only table in Product group: Other: known future flows, so there is no tab strip. The rows are ILST-AUTO-BASELINE, OTH_DIVIDEND and OTH_TAX, with a column per scenario.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-other-known-flows-pct-paid.png",
+              "alt": "ILST Assumption tables, Product group Other: known future flows, % of known flows paid, Version 3: ILST-AUTO-BASELINE 0%, OTH_DIVIDEND 100%, 100%, 0%, 0% and OTH_TAX 100% in Base, Market-wide, Idiosyncratic and Combined",
+              "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Other: known future flows › % of known flows paid, Version 3, all four scenarios."
+            }
+          ]
         },
         {
           "type": "excel",

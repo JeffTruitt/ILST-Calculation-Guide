@@ -63,20 +63,14 @@
       "Step 1 - Data",
       "By chart"
      ],
-     "text": "On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree with the number of records and market value ($M) on each account. ILST probably shows no records under Derivatives › Rates › Interest-rate swaps, because the run doesn't load the derivative position file; if it does show them, they are the two swaps. SEC006 is one of the records on Agency MBS; By chart doesn't show that it is posted as margin.",
-     "pending": {
-      "path": [
-       "Project",
-       "Step 1 - Data",
-       "By chart"
-      ],
-      "text": "Derivatives expanded to Interest-rate swaps (DRV_IRS)."
-     },
-     "capture": {
-      "menuPath": "Projects › ILST answer-key run 17 Dec (project 401) › Step 1 - Data › By chart",
-      "what": "Expand Derivatives (902000) › Rates (902100) › Interest-rate swaps (31000) and select it, to show whether ILST lists the two swaps (SWAP001, SWAP002) or no records.",
-      "crop": "The segment tree with the Derivatives branch expanded, the record count and market value columns, and the records panel for the selected leaf."
-     }
+     "text": "On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree with the number of records and market value ($M) on each account. ILST shows no records under Off-balance sheet › Derivatives › Rates › Interest-rate swaps (0 records, balance shown as a dash), because the run doesn't load the derivative position file, so the two swaps aren't listed. Selecting the leaf shows its Derivative stress and Value change on posted collateral assumptions. SEC006 is one of the records on Agency MBS; By chart doesn't show that it is posted as margin.",
+     "shots": [
+      {
+       "src": "assets/img/ilst-derivatives-positions.png",
+       "alt": "ILST project Step 1 - Data, By chart: Off-balance sheet › Derivatives › Rates expanded, Interest-rate swaps selected with 0 records, and Derivative stress and Value change on posted collateral at 0.0% applied",
+       "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 1 - Data › By chart, Interest-rate swaps (DRV_IRS) selected. The values shown are one project; yours will differ."
+      }
+     ]
     },
     {
      "type": "excel",
@@ -240,23 +234,17 @@
       "Assumption Library",
       "Assumption tables",
       "Behaviour by Product",
-      "Product group: Derivatives"
+      "Product group: Derivatives",
+      "Derivative stress"
      ],
-     "text": "The Derivatives product group should show the two tables the dev build has, Derivative stress and Value change on posted collateral, one row per derivative leaf (DRV_IRS) with a % per scenario. There is no market move or downgrade table, and no screen for the downgrade amounts per notch.",
-     "pending": {
-      "path": [
-       "Assumption Library",
-       "Assumption tables",
-       "Behaviour by Product",
-       "Product group: Derivatives"
-      ],
-      "text": "Derivative stress: DRV_IRS at 0% in every scenario."
-     },
-     "capture": {
-      "menuPath": "Assumption Library › Assumption tables › Behaviour by Product › Product group: Derivatives",
-      "what": "Version 3: the table tabs for the Derivatives product group (expected Derivative stress and Value change on posted collateral), with Derivative stress selected showing DRV_IRS at 0%.",
-      "crop": "The product group picker, the table tabs and the grid; include the version and scenario pickers."
-     }
+     "text": "The Derivatives product group has two tables, Derivative stress and Value change on posted collateral, one row per derivative leaf (DRV_IRS) with a % per scenario (one value, no key days). There is no market move or downgrade table, and no screen for the downgrade amounts per notch.",
+     "shots": [
+      {
+       "src": "assets/img/ilst-derivatives-collateral-calls.png",
+       "alt": "ILST Assumption tables, Product group Derivatives, tabs Derivative stress and Value change on posted collateral, Derivative stress selected, Version 3: DRV_IRS at 0% in Base, Market-wide, Idiosyncratic and Combined",
+       "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Derivatives › Derivative stress, Version 3, all four scenarios."
+      }
+     ]
     },
     {
      "type": "excel",

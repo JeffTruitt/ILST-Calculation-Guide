@@ -61,20 +61,14 @@
       "Step 1 - Data",
       "By chart"
      ],
-     "text": "On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree with the number of records and market value ($M) on each account. Under Contingent capacity, FHLB borrowing capacity and Discount window should show no records in Demo Acme. The pledged mortgages are under the loans branch (LN_RESI_MTG); By chart doesn't show that they are pledged, their sub-product or their lendable value. Which accounts are contingent capacity is set in Assumption Library › Chart of accounts › Accounts.",
-     "pending": {
-      "path": [
-       "Project",
-       "Step 1 - Data",
-       "By chart"
-      ],
-      "text": "Contingent capacity expanded: CAP_FHLB and CAP_DW with no records."
-     },
-     "capture": {
-      "menuPath": "Projects › ILST answer-key run 17 Dec (project 401) › Step 1 - Data › By chart",
-      "what": "Expand the Contingent capacity branch (900000 › 903000) to its two leaves, FHLB borrowing capacity (91100) and Discount window (91200), showing their record counts and balances (expected none). If a leaf can be selected, select FHLB borrowing capacity to show its empty records panel.",
-      "crop": "The segment tree with the Contingent capacity branch expanded and its record and market value columns; include the records panel if one opens."
-     }
+     "text": "On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree with the number of records and market value ($M) on each account. Under Off-balance sheet › Contingent capacity, FHLB borrowing capacity (under FHLB capacity) and Discount window (under Federal Reserve) show 0 records and 0.0 in Demo Acme; selecting one shows an empty panel with only its Haircut assumption. The pledged mortgages are under the loans branch (LN_RESI_MTG); By chart shows them as pledged or posted but not their sub-product or their lendable value. Which accounts are contingent capacity is set in Assumption Library › Chart of accounts › Accounts.",
+     "shots": [
+      {
+       "src": "assets/img/ilst-contingent-capacity-positions.png",
+       "alt": "ILST project Step 1 - Data, By chart: Off-balance sheet › Contingent capacity expanded to FHLB borrowing capacity and Discount window, both 0 records; FHLB borrowing capacity selected, 0 records, balance 0.0, Haircut 0.0% applied",
+       "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 1 - Data › By chart, FHLB borrowing capacity (CAP_FHLB) selected. The values shown are one project; yours will differ."
+      }
+     ]
     },
     {
      "type": "excel",
@@ -419,22 +413,14 @@
       "Product group: Contingent capacity",
       "Haircut"
      ],
-     "text": "Pick the version and the scenario: one row per Contingent capacity leaf, in %. The Monetization Plan's Walk rows tab shows the same value as each capacity row's haircut (0% on rows 6 and 7, pictured on the Monetization plan tab).",
-     "pending": {
-      "path": [
-       "Assumption Library",
-       "Assumption tables",
-       "Behaviour by Product",
-       "Product group: Contingent capacity",
-       "Haircut"
-      ],
-      "text": "CAP_FHLB and CAP_DW at 0% in every scenario."
-     },
-     "capture": {
-      "menuPath": "Assumption Library › Assumption tables › Behaviour by Product › Product group: Contingent capacity › Haircut",
-      "what": "Version 3: the Haircut table for the Contingent capacity product group with the CAP_FHLB and CAP_DW rows at 0% (Idiosyncratic, or every scenario column if the grid shows them).",
-      "crop": "The product group picker, the Haircut tab and the grid with both rows; include the version and scenario pickers."
-     }
+     "text": "Pick the version and the scenarios: one row per Contingent capacity leaf, one column per scenario, in %. Haircut is the only table in this product group, so there is no tab strip. The Monetization Plan's Walk rows tab shows the same value as each capacity row's haircut (0% on rows 6 and 7, pictured on the Monetization plan tab).",
+     "shots": [
+      {
+       "src": "assets/img/ilst-contingent-capacity-haircut.png",
+       "alt": "ILST Assumption tables, Product group Contingent capacity, Haircut, Version 3: CAP_DW and CAP_FHLB at 0% in Base, Market-wide, Idiosyncratic and Combined",
+       "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Contingent capacity › Haircut, Version 3, all four scenarios."
+      }
+     ]
     },
     {
      "type": "excel",

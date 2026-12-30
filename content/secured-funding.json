@@ -67,19 +67,13 @@
             "Accounts"
           ],
           "text": "The borrowings come from the bank's position file for the project's as-of date. On the project's Step 1 - Data, By chart shows the chart of accounts as a tree with the number of records and the balance on each account; choose SF_FHLB_ADV or SF_REPO_UST to see its records. Which leaves hold secured funding is set in Assumption Library › Chart of accounts › Accounts: in the setup version the project uses, the Product Group column says Secured funding for 23100, 23200 and the three accounts above them. The collateral link (PledgedToFundingID) is a column of the pledged security or loan, not of the borrowing, and ILST doesn't show it on these screens.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Chart of accounts",
-              "Accounts"
-            ],
-            "text": "Version 3, filtered to the Secured funding rows: title, account number, mnemonic, Product Group and parent."
-          },
-          "capture": {
-            "menuPath": "Assumption Library › Chart of accounts › Accounts (Version 3)",
-            "what": "The Accounts grid filtered or scrolled to the Secured funding rows: 202200 SECURED, 202210 FHLB, 202220 REPO, 23100 SF_FHLB_ADV and 23200 SF_REPO_UST, with the Product Group column reading Secured funding.",
-            "crop": "The grid header and those five rows only."
-          }
+          "shots": [
+            {
+              "src": "assets/img/ilst-secured-funding-positions.png",
+              "alt": "ILST Chart of accounts, Accounts tab, filtered to the Secured funding rows 202200 SECURED, 202210 FHLB, 23100 SF_FHLB_ADV, 202220 REPO and 23200 SF_REPO_UST",
+              "caption": "Screenshot from ILST: Assumption Library › Chart of accounts › Accounts, Version 3, showing only the Secured funding rows."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -260,23 +254,16 @@
             "Assumption Library",
             "Assumption tables",
             "Behaviour by Product",
-            "Roll % at maturity"
+            "Product group: Secured funding"
           ],
-          "text": "In the setup version, Assumption tables lists each table by its display name; Roll % at maturity is ILST_SECURED_ROLL, set up with daily keys, LOW interpolation and per-period accumulation, in %. Pick the scenario to see one row per leaf and day key: SF_FHLB_ADV, SF_REPO_UST and the Secured lending leaf SF_REVREPO_AGY. The tab name is from the Securities captures and may differ; the capture will confirm it.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Roll % at maturity"
-            ],
-            "text": "Version 3, Idiosyncratic: SF_FHLB_ADV 50%; SF_REPO_UST 50% from day 1 and 100% from day 31."
-          },
-          "capture": {
-            "menuPath": "Assumption Library › Assumption tables › Behaviour by Product › Roll % at maturity (Version 3, Idiosyncratic)",
-            "what": "The Roll % at maturity table with its settings (daily keys, LOW, per period, %) and the rows for SF_FHLB_ADV and SF_REPO_UST at day keys 1 and 31.",
-            "crop": "The table title, settings and the leaf rows; leave out the navigation."
-          }
+          "text": "In the setup version, Assumption tables lists each table by its display name; Roll % at maturity is ILST_SECURED_ROLL, set up with daily keys, LOW interpolation and per-period accumulation, in %. It is the only table in Product group: Secured funding, so there is no tab strip, just the title. The rows are the two Secured funding leaves, SF_FHLB_ADV and SF_REPO_UST, with key days D1 and D31 under each scenario; the Secured lending leaf SF_REVREPO_AGY is under Product group: Secured lending.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-secured-funding-roll.png",
+              "alt": "ILST Assumption tables, Product group Secured funding, Roll % at maturity, Version 3: SF_FHLB_ADV 100%, 90%, 50%, 50% and SF_REPO_UST 100%, 50%, 50%, 25% on D1 (100% on D31) in Base, Market-wide, Idiosyncratic and Combined",
+              "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Secured funding › Roll % at maturity, Version 3, all four scenarios."
+            }
+          ]
         },
         {
           "type": "excel",

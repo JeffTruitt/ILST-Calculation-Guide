@@ -67,19 +67,13 @@
             "Accounts"
           ],
           "text": "The borrowings come from the bank's position file for the project's as-of date; on the project's Step 1 - Data, By chart shows the records and balance on each account. Which leaves hold unsecured funding is set in Assumption Library › Chart of accounts › Accounts: in the setup version the project uses, the Product Group column says Unsecured funding for 24100, 24200 and the four accounts above them. ILST doesn't show the primary market maker flag, which matters for the buyback, on these screens.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Chart of accounts",
-              "Accounts"
-            ],
-            "text": "Version 3, filtered to the Unsecured funding rows: title, account number, mnemonic, Product Group and parent."
-          },
-          "capture": {
-            "menuPath": "Assumption Library › Chart of accounts › Accounts (Version 3)",
-            "what": "The Accounts grid on the Unsecured funding rows: 202000 BORROWINGS, 202100 UNSECURED, 202110 FED_FUNDS, 202120 SENIOR_DEBT, 24100 UF_FED_FUNDS and 24200 UF_SENIOR_DEBT, with the Product Group column reading Unsecured funding.",
-            "crop": "The grid header and those six rows only."
-          }
+          "shots": [
+            {
+              "src": "assets/img/ilst-unsecured-funding-positions.png",
+              "alt": "ILST Chart of accounts, Accounts tab, filtered to the Unsecured funding rows 202000 BORROWINGS, 202100 UNSECURED, 202110 FED_FUNDS, 24100 UF_FED_FUNDS, 202120 SENIOR_DEBT and 24200 UF_SENIOR_DEBT",
+              "caption": "Screenshot from ILST: Assumption Library › Chart of accounts › Accounts, Version 3, showing only the Unsecured funding rows."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -210,23 +204,17 @@
             "Assumption Library",
             "Assumption tables",
             "Behaviour by Product",
+            "Product group: Unsecured funding",
             "Renewal"
           ],
-          "text": "In the setup version, Assumption tables lists each table by its display name; Renewal is ILST_RENEW, one value per leaf (no day keys), LOW, per period, in %. Pick the scenario to see the fed funds, senior notes and time deposit leaves. The tab name is from the Securities captures and may differ; the capture will confirm it.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Renewal"
-            ],
-            "text": "Version 3, Base: UF_FED_FUNDS 95%, UF_SENIOR_DEBT 0%."
-          },
-          "capture": {
-            "menuPath": "Assumption Library › Assumption tables › Behaviour by Product › Renewal (Version 3, Base)",
-            "what": "The Renewal table with the UF_FED_FUNDS (95%) and UF_SENIOR_DEBT (0%) rows; Base is chosen because it is the scenario with a non-zero value.",
-            "crop": "The table title, settings and the two unsecured rows; the time deposit rows may stay if they sit between."
-          }
+          "text": "In the setup version, Assumption tables lists each table by its display name; Renewal is ILST_RENEW, one value per leaf (no day keys), LOW, per period, in %. Product group: Unsecured funding has two tabs, Debt buyback and Renewal; Renewal shows the fed funds and senior notes leaves with a column per scenario. The time deposit leaves are under Product group: Time deposits.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-unsecured-funding-renewal.png",
+              "alt": "ILST Assumption tables, Product group Unsecured funding, Renewal tab, Version 3: UF_FED_FUNDS 95%, 25%, 0%, 0% and UF_SENIOR_DEBT 0% in Base, Market-wide, Idiosyncratic and Combined",
+              "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Unsecured funding › Renewal, Version 3, all four scenarios."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -360,23 +348,17 @@
             "Assumption Library",
             "Assumption tables",
             "Behaviour by Product",
+            "Product group: Unsecured funding",
             "Debt buyback"
           ],
-          "text": "In the setup version, Assumption tables lists each table by its display name; Debt buyback is ILST_BUYBACK, set up with daily keys, LINEAR interpolation and cumulative accumulation, in %. Pick the scenario to see one row per leaf and day key. The tab name is from the Securities captures and may differ; the capture will confirm it.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Debt buyback"
-            ],
-            "text": "Version 3, Idiosyncratic: UF_SENIOR_DEBT 0.1% at day 1, 3% at days 30 and 365."
-          },
-          "capture": {
-            "menuPath": "Assumption Library › Assumption tables › Behaviour by Product › Debt buyback (Version 3, Idiosyncratic)",
-            "what": "The Debt buyback table with its settings (daily keys, LINEAR, cumulative, %) and the UF_SENIOR_DEBT and UF_FED_FUNDS rows at day keys 1, 30 and 365.",
-            "crop": "The table title, settings and the leaf rows."
-          }
+          "text": "In the setup version, Assumption tables lists each table by its display name; Debt buyback is ILST_BUYBACK, set up with daily keys, LINEAR interpolation and cumulative accumulation, in %. Daily-key tables show the key days as columns (D1, D2 and so on) under each scenario chosen in the Scenarios picker, with one row per leaf; Transpose swaps rows and columns.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-unsecured-funding-buyback.png",
+              "alt": "ILST Assumption tables, Product group Unsecured funding, Debt buyback tab, Version 3: UF_FED_FUNDS at 0% and UF_SENIOR_DEBT at 0.1%, 3% and 3% on D1, D30 and D365 in Idiosyncratic and Combined, 0% in Base and Market-wide",
+              "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Unsecured funding › Debt buyback, Version 3, all four scenarios."
+            }
+          ]
         },
         {
           "type": "excel",
