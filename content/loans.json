@@ -168,7 +168,7 @@
       "notes": [
         {
           "title": "Assumptions found but not documented",
-          "text": "Three more loan inputs exist in Demo Acme but don't change the Loans results in run c7281bd1, so they have no tab here. FHLB collateral haircut (ILST_FHLB_HAIRCUT) is entered on LN_RESI_MTG at 28%, 32%, 30% and 35% (Base, Market-wide, Idiosyncratic, Combined); it sizes FHLB borrowing capacity, which belongs to the Contingent capacity page, and the run reports no FHLB inventory in its walk (RUN_DIAGNOSTIC walk_inventory_missing for CAP_FHLB). Rollover on LN_PIPELINE_MTG is entered at 0% and the leaf has no positions. The non-performing exclusion the catalog describes (M5) isn't applied: LN003 is flagged non-performing but the run still receives its 25.0M on day 15 (and re-lends it), where the Excel worked example excludes it (Loans!D97)."
+          "text": "Two more loan inputs exist in Demo Acme but don't change the Loans results in run c7281bd1, so they have no tab here. Rollover on LN_PIPELINE_MTG is entered at 0% and the leaf has no positions. The non-performing exclusion the catalog describes (M5) isn't applied: LN003 is flagged non-performing but the run still receives its 25.0M on day 15 (and re-lends it), where the Excel worked example excludes it (Loans!D97)."
         },
         {
           "title": "Sources",
@@ -757,6 +757,90 @@
         {
           "title": "Sources",
           "text": "06-assumptions/mvp-assumption-catalog.md § 4.3. Excel: 06-assumptions/examples/ilst-mvp-worked-example.xlsx, Loans!A39:E47 and A85:G109. Snowflake, Demo Acme dev, project 401, setup version 1103 (Version 3) and run c7281bd1-e9ca-44bd-97ab-caa8e2bfeea7, queried 29 Dec 2026: VW_SETUP_LOOKUP_DATA and LOOKUP_SETUP for ILST_LOAN_GROWTH, RES_LEAF_DAILY line LOAN_GROWTH."
+        }
+      ]
+    },
+    {
+      "key": "fhlb-haircut",
+      "label": "FHLB collateral haircut (pledged loans)",
+      "title": "FHLB collateral haircut (pledged loans)",
+      "kind": "assumption",
+      "subtitle": "Which loans carry the FHLB collateral haircut, and why it doesn't change their cash flows.",
+      "summary": "Loans pledged to the FHLB secure the bank's FHLB borrowing. The FHLB collateral haircut sizes how much the bank can borrow against them; it doesn't change the loans' own cash flows, so the full calculation sits on the Contingent capacity page.",
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "One loan leaf carries the haircut: residential mortgages (LN_RESI_MTG, account 13200), at 28% Base, 32% Market-wide, 30% Idiosyncratic and 35% Combined. Every other loan leaf (LN_CI_TERM, LN_CRE, LN_PIPELINE_MTG) is 0%.",
+            "One position is pledged: LN002, 1,282.5M at face, to FHLB001. In Idiosyncratic the extra 2% over Base would take 25.65M off FHLB capacity. The Demo Acme run doesn't apply it: the engine doesn't read the table and there is no reported FHLB capacity to stress."
+          ],
+          "link": {
+            "href": "#contingent-capacity--fhlb-haircut",
+            "text": "Full tab: Contingent capacity › FHLB collateral haircut"
+          }
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Assumption tables",
+            "Monetization Plan",
+            "FHLB collateral haircut"
+          ],
+          "text": "The haircut is entered on the Monetization Plan, not under Behaviour by Product: LN_RESI_MTG at 30% in Idiosyncratic. The pledged 1,282.5M shows on the Positions tab of this page.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-contingent-capacity-fhlb-haircut.png",
+              "alt": "ILST Assumption tables, Monetization Plan, FHLB collateral haircut tab, Version 3, Idiosyncratic: LN_RESI_MTG at 30%, every other loan and securities leaf at 0%",
+              "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Monetization Plan › FHLB collateral haircut, Version 3, Idiosyncratic."
+            }
+          ]
+        },
+        {
+          "type": "excel",
+          "items": [
+            {
+              "image": "assets/img/contingent-capacity-xl-fhlb.png",
+              "alt": "Excel Contingent Capacity: the FHLB collateral haircut table and the pledged mortgages",
+              "cells": [
+                {
+                  "cell": "Contingent Capacity!A9:E13",
+                  "holds": "LN_RESI_MTG 28.0% Base, 30.0% Idiosyncratic."
+                },
+                {
+                  "cell": "Contingent Capacity!A24:E25",
+                  "holds": "1,282.5 pledged × (30.0% − 28.0%) = (25.65)."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query A4 (on the Contingent capacity page) lists the haircut by collateral leaf with the pledged positions. Set collateral_leaf = 'LN_RESI_MTG' in params to see only the pledged mortgages.",
+          "query": "contingent-capacity-a-fhlb-haircut",
+          "after": "LN_RESI_MTG rows: 4 (Version 3 × 4 scenarios), each showing LN002 to FHLB001, 1,282,500,000 pledged.",
+          "tables": [
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "PROJECT",
+            "VW_ILST_LOAN_POSITION_FACT",
+            "VW_ILST_INVESTMENT_POSITION_FACT",
+            "VW_SETUP_LOOKUP_DATA",
+            "PROJECT_RUN",
+            "VW_RUN_CURVE_CELL"
+          ],
+          "link": {
+            "href": "#contingent-capacity--fhlb-haircut",
+            "text": "Full tab: Contingent capacity › FHLB collateral haircut"
+          }
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 4.9. Workbook: Contingent Capacity!A9:E13 and A24:E25. Snowflake, Demo Acme dev: VW_SETUP_LOOKUP_DATA (ILST_FHLB_HAIRCUT) and VW_ILST_LOAN_POSITION_FACT (LN002), queried 29 Dec 2026."
         }
       ]
     },

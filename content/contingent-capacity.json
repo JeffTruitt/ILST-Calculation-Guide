@@ -400,7 +400,7 @@
      "type": "explain",
      "paras": [
       "The valuation haircut (ILST_HAIRCUT) is the same table the Securities page describes: one value per leaf and scenario, taken off the amount used from the inventory, so cash raised = amount used × (1 − haircut). It is the one assumption table REF_ASSUMPTION_PRODUCT_GROUP allows on Contingent capacity leaves. A scenario that sets the table on any leaf replaces Base's whole table.",
-      "On capacity it is usually 0%: the reported FHLB capacity already has the FHLB's lending haircut taken off, and the discount window amount is what the Fed will lend. The stress on FHLB capacity is the FHLB collateral haircut instead (found but not documented: see Results). Demo Acme sets 0% on CAP_FHLB and CAP_DW in every scenario, in Version 2 and Version 3."
+      "On capacity it is usually 0%: the reported FHLB capacity already has the FHLB's lending haircut taken off, and the discount window amount is what the Fed will lend. The stress on FHLB capacity is the FHLB collateral haircut instead (see the FHLB collateral haircut tab). Demo Acme sets 0% on CAP_FHLB and CAP_DW in every scenario, in Version 2 and Version 3."
      ],
      "example": "The evidence it changes results (latest Demo Acme run): the run read 0 for both leaves in every scenario (VW_RUN_CURVE_CELL) and put that haircut on both walk rows (RES_WALK_ROW_DAILY.HAIRCUT, 0 on every stored day). A haircut above zero would cut the cash each row raises from its inventory; with no inventory in Demo Acme there is nothing for it to cut."
     },
@@ -473,6 +473,140 @@
    ]
   },
   {
+   "key": "fhlb-haircut",
+   "label": "FHLB collateral haircut",
+   "title": "FHLB collateral haircut",
+   "kind": "assumption",
+   "subtitle": "The FHLB's lending haircut on each type of pledged collateral, by scenario.",
+   "summary": "FHLB borrowing is secured by loans the bank pledges to the FHLB. The FHLB lends less than the loans are worth, keeping back a haircut. A higher haircut in a stress scenario lowers how much the bank can borrow, without changing the loans' own cash flows. The Demo Acme run doesn't apply it yet.",
+   "parts": [
+    {
+     "type": "explain",
+     "paras": [
+      "The FHLB collateral haircut (ILST_FHLB_HAIRCUT) holds one value per collateral leaf and scenario: the share of the pledged collateral the FHLB won't lend against. The reported FHLB capacity already has the Base haircut taken off, so only the extra over Base in a scenario cuts it. A scenario that sets the table on any leaf replaces Base's whole table.",
+      "Demo Acme pledges one position: LN002, residential mortgages (LN_RESI_MTG, account 13200), 1,282.5M at face, to FHLB001. LN_RESI_MTG carries 28% in Base; every other loan and securities leaf is 0%, in Version 2 and Version 3.",
+      "The loans themselves don't change. LN002 pays the same principal and interest in every scenario; only what the FHLB will lend against it changes."
+     ],
+     "formula": "Stressed FHLB capacity = reported capacity − Σ (scenario haircut − Base haircut) × pledged collateral",
+     "table": {
+      "columns": [
+       "Scenario",
+       "LN_RESI_MTG haircut",
+       "Extra over Base",
+       "Capacity taken off (1,282.5M pledged)"
+      ],
+      "rows": [
+       [
+        "Base",
+        "28%",
+        "0%",
+        "0"
+       ],
+       [
+        "Market-wide",
+        "32%",
+        "4%",
+        "51.3M"
+       ],
+       [
+        "Idiosyncratic",
+        "30%",
+        "2%",
+        "25.65M"
+       ],
+       [
+        "Combined",
+        "35%",
+        "7%",
+        "89.775M"
+       ]
+      ],
+      "widths": [
+       "22%",
+       "22%",
+       "20%",
+       "36%"
+      ]
+     },
+     "example": "Worked example (Idiosyncratic, the Excel workbook): 1,282.5 × (30% − 28%) = 25.65, so FHLB capacity is 400.0 − 25.65 = 374.35. With the 250.0 restored when an advance is repaid (374.35 + 250.0 = 624.35) and the 300.0 discount window, contingent capacity is 924.35 (Results!A79:H79).",
+     "after": "The Demo Acme run doesn't apply it. The engine doesn't read this table (it isn't in VW_RUN_CURVE_CELL for the run), and there are no CAP rows to stress: the project has no reported FHLB capacity, so the run starts both capacity rows at 0 (Results tab). The run reports 0 contingent capacity where the workbook reports 924.35M."
+    },
+    {
+     "type": "ilst",
+     "path": [
+      "Assumption Library",
+      "Assumption tables",
+      "Monetization Plan",
+      "FHLB collateral haircut"
+     ],
+     "text": "Pick the version, then switch the view to Monetization Plan, choose the scenario and open the FHLB collateral haircut tab: one row per collateral leaf, in %. The scenario picker shows one scenario at a time.",
+     "shots": [
+      {
+       "src": "assets/img/ilst-contingent-capacity-fhlb-haircut.png",
+       "alt": "ILST Assumption tables, Monetization Plan, FHLB collateral haircut tab, Version 3, Idiosyncratic: LN_RESI_MTG at 30%, every other loan and securities leaf at 0%",
+       "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Monetization Plan › FHLB collateral haircut, Version 3, Idiosyncratic."
+      }
+     ]
+    },
+    {
+     "type": "excel",
+     "items": [
+      {
+       "image": "assets/img/contingent-capacity-xl-fhlb.png",
+       "alt": "Excel Contingent Capacity: the FHLB collateral haircut table, the pledged mortgages and the stressed FHLB capacity",
+       "cells": [
+        {
+         "cell": "Contingent Capacity!A9:E13",
+         "holds": "The FHLB collateral haircut table: LN_RESI_MTG 28.0% Base, 30.0% Idiosyncratic."
+        },
+        {
+         "cell": "Contingent Capacity!A24:E25",
+         "holds": "The cut: 1,282.5 pledged × (30.0% − 28.0%) = (25.65), shown as (25.7)."
+        },
+        {
+         "cell": "Contingent Capacity!B28:E28",
+         "holds": "CAP_FHLB: reported 400.0, stressed 374.35."
+        }
+       ]
+      }
+     ],
+     "notPictured": [
+      {
+       "cell": "Contingent Capacity!B53:G53",
+       "holds": "FHLB capacity restored when an advance is repaid: 250.0 from day 6, so 624.35."
+      },
+      {
+       "cell": "Results!A79:H79",
+       "holds": "Contingent capacity in resources: 924.35 (624.35 FHLB + 300.0 discount window)."
+      }
+     ]
+    },
+    {
+     "type": "snowflake",
+     "text": "Query A4 lists the FHLB collateral haircut on each collateral leaf for each version and scenario: Base, the scenario's own, the one that applies, the extra over Base, the positions pledged to an FHLB and the capacity that extra would take off. version_name and scenario_name come first; set them in params by name; NULL shows all. collateral_leaf narrows it to one leaf, e.g. 'LN_RESI_MTG'.",
+     "query": "contingent-capacity-a-fhlb-haircut",
+     "after": "Default rows: 32 (Version 3 × 4 scenarios × 8 collateral leaves). LN_RESI_MTG Idiosyncratic: extra 0.02, pledged 1,282,500,000, capacity reduction 25,650,000. VALUE_IN_RUN is empty on every row: the run doesn't read this table.",
+     "tables": [
+      "SETUP_VERSION",
+      "PROJECT_SCENARIO",
+      "VW_SETUP_LEAF",
+      "PROJECT",
+      "VW_ILST_LOAN_POSITION_FACT",
+      "VW_ILST_INVESTMENT_POSITION_FACT",
+      "VW_SETUP_LOOKUP_DATA",
+      "PROJECT_RUN",
+      "VW_RUN_CURVE_CELL"
+     ]
+    }
+   ],
+   "notes": [
+    {
+     "title": "Sources",
+     "text": "06-assumptions/mvp-assumption-catalog.md § 4.9 (stressed capacity, decision 6 Oct 2026); monetization-walk.md § 8. Workbook: Contingent Capacity!A9:E29, B53:G53 and Results!A79:H79. Snowflake, Demo Acme dev: VW_SETUP_LOOKUP_DATA (ILST_FHLB_HAIRCUT, versions 201 and 1103), VW_ILST_LOAN_POSITION_FACT (LN002 pledged to FHLB001) and VW_RUN_CURVE_CELL for run c7281bd1, queried 29 Dec 2026."
+    }
+   ]
+  },
+  {
    "key": "results",
    "label": "Results",
    "title": "Results",
@@ -535,7 +669,6 @@
      },
      "listTitle": "Found but not documented, because the run doesn't use them or Demo Acme has no data for them",
      "list": [
-      "FHLB collateral haircut (ILST_FHLB_HAIRCUT, on the Monetization Plan's FHLB collateral haircut tab): Demo Acme sets LN_RESI_MTG at 28% Base, 32% Market-wide, 30% Idiosyncratic and 35% Combined. The catalog and the workbook use it to stress reported capacity: 400.0 − (30% − 28%) × 1,282.5 = 374.35. The run didn't read it (it isn't in VW_RUN_CURVE_CELL), because there is no reported capacity to stress, so it changes no result yet.",
       "Collateral haircut by walk row (ILST_HAIRCUT_CHANNEL): no rows for the capacity walk rows.",
       "Capacity table in the library (ILST_MON_CAPACITY): set up but empty; capacity comes from the project instead.",
       "FHLB capacity restored when an advance is repaid: the workbook adds 250.0 from day 6 (Contingent Capacity!B53:G53). Demo Acme has no restored capacity in the run.",
