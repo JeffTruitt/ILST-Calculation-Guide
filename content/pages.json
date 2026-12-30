@@ -1,4 +1,6 @@
 {
+  "startLabel": "Start here",
+  "start": [{ "name": "How ILST measures liquidity", "guide": "overview" }],
   "pagesLabel": "By product group",
   "pages": [
     { "key": "securities", "label": "Securities", "file": "content/securities.json", "productGroupId": 2 },

@@ -117,10 +117,13 @@
     var refs = (doc.reference || []).filter(function (r) { return state.calcs[r.guide]; }).map(function (r) {
       return { name: r.name, href: r.guide, on: route.calc === r.guide };
     });
+    var starts = (doc.start || []).filter(function (r) { return state.calcs[r.guide]; }).map(function (r) {
+      return { name: r.name, href: r.guide, on: route.calc === r.guide };
+    });
     $nav.innerHTML =
       '<nav class="nav" aria-label="Guide pages">' +
         '<a class="nav-q' + (route.page === 'queries' ? ' on' : '') + '" href="#queries">' + icon('db') + '<span class="grow">Snowflake queries</span><span aria-hidden="true">›</span></a>' +
-        navGroup(doc.pagesLabel, pages) + navGroup(doc.referenceLabel, refs) +
+        navGroup(doc.startLabel, starts) + navGroup(doc.pagesLabel, pages) + navGroup(doc.referenceLabel, refs) +
       '</nav>';
   }
 
@@ -513,6 +516,8 @@
   }
   // the first product group page's first tab; any route that matches no page lands here
   function firstRoute() {
+    var start = ((state.pagesDoc || {}).start || []).filter(function (r) { return state.calcs[r.guide]; })[0];
+    if (start) return start.guide;
     if (!state.pages.length) return 'queries';
     var id = state.pages[0].key;
     return id + '--' + stepsFor(state.calcs[id])[0].key;
@@ -615,7 +620,7 @@
       state.queries = res[0];
       state.tableDoc = res[1];
       state.pagesDoc = res[2];
-      var ids = (state.pagesDoc.reference || []).map(function (r) { return r.guide; });
+      var ids = (state.pagesDoc.reference || []).concat(state.pagesDoc.start || []).map(function (r) { return r.guide; });
       return Promise.all([
         Promise.all(ids.map(function (id) { return optional('content/' + id + '.json'); })),
         Promise.all((state.pagesDoc.pages || []).map(loadPage))
