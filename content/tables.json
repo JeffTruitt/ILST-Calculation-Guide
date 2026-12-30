@@ -76,24 +76,6 @@
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.REF_ASSUMPTION_PRODUCT_GROUP LIMIT 100;"
         },
         {
-          "name": "LOOKUP_SETUP",
-          "schema": "APP_ILST_DATA",
-          "kind": "Table",
-          "row": "One row per assumption table, per setup version.",
-          "columns": "ID, NAME, MNEMONIC (e.g. ILST_HAIRCUT), DESCRIPTION, RESULTTYPE, DATATABLETYPE, UNIT, VERSION_ID",
-          "use": "The definition of each assumption table: its name, description and unit. The values entered in it are in LOOKUP_DATA under the same MNEMONIC and VERSION_ID.",
-          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.LOOKUP_SETUP LIMIT 100;"
-        },
-        {
-          "name": "LOOKUP_DATA",
-          "schema": "APP_ILST_DATA",
-          "kind": "Table",
-          "row": "One row per value entered in an assumption table, per setup version.",
-          "columns": "MNEMONIC, RESULT (the value entered), D1_ to D3_ NUMERIC, TEXT and DATE (the table's dimensions, stored generically), ROWID, VERSION_ID",
-          "use": "Where an entered haircut is actually saved. The dimensions are coded, so most queries read it through VW_SETUP_LOOKUP_DATA; 'Where the haircut is stored' shows the raw rows.",
-          "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.LOOKUP_DATA LIMIT 100;"
-        },
-        {
           "name": "VW_SETUP_LOOKUP_DATA",
           "schema": "APP_ILST_DATA",
           "kind": "View",

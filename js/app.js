@@ -712,7 +712,19 @@
     return id + '--' + stepsFor(state.calcs[id])[0].key;
   }
 
+  // redirects in pages.json: a whole hash, or the page part before "--", mapped to a new hash (old links keep working)
+  function redirectTo() {
+    var map = (state.pagesDoc || {}).redirects || {};
+    var h = (location.hash || '').replace(/^#\/?/, '');
+    var i = h.lastIndexOf('--');
+    var to = Object.prototype.hasOwnProperty.call(map, h) ? map[h] :
+      (i > -1 && Object.prototype.hasOwnProperty.call(map, h.slice(0, i)) ? map[h.slice(0, i)] : '');
+    return to && to !== h ? to : '';
+  }
+
   function render() {
+    var to = redirectTo();
+    if (to) { location.replace('#' + to); return; }
     var route = parseRoute();
     if (!route) { location.replace('#' + firstRoute()); return; }
     renderNav(route);

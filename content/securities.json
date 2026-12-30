@@ -241,8 +241,8 @@
      },
      "example": "The evidence it changes results, from the latest Demo Acme run (Version 3): the same 800.0M of agency MBS is 776.0M of buffer in Base (3%) and 760.0M in Idiosyncratic (5%), and the whole buffer (RES_SUMMARY.BUFFER) moves with the scenario's haircuts: 2,436M Base, 2,346M Market-wide, 2,400M Idiosyncratic, 2,310M Combined. Idiosyncratic haircut losses to day 30 are 119M, of which 100M is valuation haircut.",
      "link": {
-      "href": "#securities-haircut--what",
-      "text": "The Haircut: valuation page walks through it step by step, with an account traced from start to finish."
+      "href": "#securities--results",
+      "text": "The Results tab follows it through the run: the day-0 buffer by leaf (R1, R3) and one account's daily walk rows (R2)."
      }
     },
     {
@@ -632,7 +632,7 @@
     },
     {
      "type": "snowflake",
-     "text": "Query A4 lists the plan rows for each version and scenario in priority order, with the leaf's valuation haircut, the row's collateral haircut and their total. version_name and scenario_name come first in every row. Set them in params by name, such as 'Version 3' or 'Idiosyncratic'; NULL shows all. product_group, leaf and account_num narrow it the same way.",
+     "text": "Query A2 lists the plan rows for each version and scenario in priority order, with the leaf's valuation haircut, the row's collateral haircut and their total. version_name and scenario_name come first in every row. Set them in params by name, such as 'Version 3' or 'Idiosyncratic'; NULL shows all. product_group, leaf and account_num narrow it the same way.",
      "query": "hc-a-walk",
      "after": "Default rows: 56 (2 versions × 4 scenarios × 7 walk rows).",
      "tables": [
@@ -1436,7 +1436,7 @@
     },
     {
      "type": "snowflake",
-     "text": "One query per result, all on the latest finished run (set version_name to pick the latest run on a version). R1 to R3 are the Haircut page's run queries; R4 to R7 are new here. Each starts with project_id, scenario_name and version_name in params, and shows the version and scenario names first.",
+     "text": "One query per result, all on the latest finished run (set version_name to pick the latest run on a version). R1 to R3 are the run queries in the Securities › Haircut group; R4 to R7 are the Securities group's. Each starts with project_id, scenario_name and version_name in params, and shows the version and scenario names first.",
      "table": {
       "columns": [
        "Result",

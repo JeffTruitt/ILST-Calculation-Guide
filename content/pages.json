@@ -13,5 +13,8 @@
     { "key": "derivatives", "label": "Derivatives", "file": "content/derivatives.json", "productGroupId": 10 },
     { "key": "other-known-flows", "label": "Other known flows", "file": "content/other-known-flows.json", "productGroupId": 11 },
     { "key": "secured-lending", "label": "Secured lending", "file": "content/secured-lending.json", "productGroupId": 12 }
-  ]
+  ],
+  "redirects": {
+    "securities-haircut": "securities--haircut"
+  }
 }

@@ -132,8 +132,7 @@
           "links": [
             { "href": "#securities--buffer-eligibility", "text": "Securities › Buffer eligibility", "note": "which positions count, with the Snowflake query that lists each security's collateral class, level, flags and reason." },
             { "href": "#securities--haircut", "text": "Securities › Haircut: valuation", "note": "the haircut that turns eligible market value into buffer value, by leaf and scenario." },
-            { "href": "#securities--results", "text": "Securities › Results", "note": "the buffer and the 30-day check in a run's results." },
-            { "href": "#securities-haircut--what", "text": "Haircut: valuation guide", "note": "the full calculation in six steps, from ILST to Snowflake to the Excel buffer table (Securities!A31:F36)." }
+            { "href": "#securities--results", "text": "Securities › Results", "note": "the buffer and the 30-day check in a run's results, with query R1 laying the day-0 buffer out like the Excel buffer table (Securities!A31:F36)." }
           ]
         }
       ],

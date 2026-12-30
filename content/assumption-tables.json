@@ -12,25 +12,5 @@
       "guide": "dictionary"
     }
   ],
-  "instrumentTypes": [
-    {
-      "id": "sec",
-      "name": "Securities",
-      "section": "Behaviour by product",
-      "note": null,
-      "tables": [
-        {
-          "name": "Haircut: valuation",
-          "code": "ILST_HAIRCUT",
-          "settings": {
-            "interval": "None (one value)",
-            "interpolation": "LOW",
-            "accumulation": "Per period",
-            "unit": "%"
-          },
-          "guide": "securities-haircut"
-        }
-      ]
-    }
-  ]
+  "instrumentTypes": []
 }
