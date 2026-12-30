@@ -297,7 +297,7 @@
           "kind": "Table",
           "row": "One row per leaf, flow line and business day, per scenario and run: the cash flows.",
           "columns": "BATCH_ID, SCENARIO, PRODUCT, ENTITY_NUM, LEAF, LINE (e.g. PRINCIPAL, RUNOFF, RENEWAL, DRAW, INTEREST), FLOW_CLASS (INFLOW or OUTFLOW), DAY, AMOUNT",
-          "use": "Holds no securities leaves (SEC_): securities are in the walk. It is the route for tracing the other assumptions, such as run-off, renewals and draws. No query reads it yet.",
+          "use": "Holds no securities leaves (SEC_): securities are in the walk. It is the route for tracing the other assumptions, such as run-off, renewals and draws. The product group pages read it for their daily results.",
           "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_LEAF_DAILY LIMIT 100;"
         }
       ]
