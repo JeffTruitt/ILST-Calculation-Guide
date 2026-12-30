@@ -1,0 +1,17 @@
+{
+  "pagesLabel": "By product group",
+  "pages": [
+    { "key": "securities", "label": "Securities", "file": "content/securities.json", "productGroupId": 2 },
+    { "key": "cash", "label": "Cash", "file": "content/cash.json", "productGroupId": 1 },
+    { "key": "loans", "label": "Loans", "file": "content/loans.json", "productGroupId": 3 },
+    { "key": "unfunded-commitments", "label": "Unfunded commitments", "file": "content/unfunded-commitments.json", "productGroupId": 4 },
+    { "key": "non-maturity-deposits", "label": "Non-maturity deposits", "file": "content/non-maturity-deposits.json", "productGroupId": 5 },
+    { "key": "time-deposits", "label": "Time deposits", "file": "content/time-deposits.json", "productGroupId": 6 },
+    { "key": "secured-funding", "label": "Secured funding", "file": "content/secured-funding.json", "productGroupId": 7 },
+    { "key": "unsecured-funding", "label": "Unsecured funding", "file": "content/unsecured-funding.json", "productGroupId": 8 },
+    { "key": "contingent-capacity", "label": "Contingent capacity", "file": "content/contingent-capacity.json", "productGroupId": 9 },
+    { "key": "derivatives", "label": "Derivatives", "file": "content/derivatives.json", "productGroupId": 10 },
+    { "key": "other-known-flows", "label": "Other known flows", "file": "content/other-known-flows.json", "productGroupId": 11 },
+    { "key": "secured-lending", "label": "Secured lending", "file": "content/secured-lending.json", "productGroupId": 12 }
+  ]
+}

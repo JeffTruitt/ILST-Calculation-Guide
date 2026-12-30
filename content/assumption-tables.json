@@ -5,14 +5,6 @@
     "Idiosyncratic",
     "Combined"
   ],
-  "pagesLabel": "By account",
-  "pages": [
-    {
-      "name": "Securities",
-      "guide": "securities",
-      "instrumentType": "sec"
-    }
-  ],
   "referenceLabel": "Reference",
   "reference": [
     {

@@ -2,8 +2,9 @@
  * Static, no backend. Pages are generated from the JSON in content/.
  * To add a calculation: add content/<id>.json and its images, then set
  * "guide": "<id>" on its table in content/assumption-tables.json.
- * A page organised by account (content with `tabs`) is listed in `pages` there instead.
- * Routes: #<calc-id>--<step>, #<page-id>--<tab>  and  #queries
+ * Product group pages (content with `tabs`) are listed in content/pages.json; a page shows in the nav
+ * only when its file loads. Each may add content/queries/<key>.json and content/tables/<key>.json.
+ * Routes: #<calc-id>--<step>, #<page-key>--<tab>  and  #queries
  */
 (function () {
   'use strict';
@@ -32,6 +33,8 @@
     tables: null,      // assumption-tables.json
     queries: null,     // queries.json
     tableDoc: null,    // tables.json
+    pagesDoc: null,    // pages.json
+    pages: [],         // pages.json entries whose file loaded, in pages.json order
     calcs: {},         // id -> content json
     inst: 'all',       // nav filter
     open: '',          // open query id
@@ -145,24 +148,28 @@
     }).join('');
     var note = shown.length === 1 && shown[0].note ? '<div class="nav-note">' + esc(shown[0].note) + '</div>' : '';
     var n = items.length;
-    var pages = (state.tables.pages || []).filter(function (pg) { return inst === 'all' || !pg.instrumentType || pg.instrumentType === inst; });
-    var pageList = pages.length ? '<div class="nav-pages">' + (state.tables.pagesLabel ? '<div class="eyebrow">' + esc(state.tables.pagesLabel) + '</div>' : '') +
+    var pages = state.pages;
+    var pagesLabel = (state.pagesDoc || {}).pagesLabel;
+    var pageList = pages.length ? '<div class="nav-pages">' + (pagesLabel ? '<div class="eyebrow">' + esc(pagesLabel) + '</div>' : '') +
       '<ul class="nav-list">' + pages.map(function (pg) {
-        var on = route.calc === pg.guide;
-        var first = state.calcs[pg.guide] ? stepsFor(state.calcs[pg.guide])[0].key : '';
-        return '<li><a class="nav-item' + (on ? ' on' : '') + '" href="#' + esc(pg.guide) + (first ? '--' + esc(first) : '') + '"' + (on ? ' aria-current="page"' : '') + '><span>' + esc(pg.name) + '</span></a></li>';
+        var on = route.calc === pg.key;
+        var first = stepsFor(state.calcs[pg.key])[0].key;
+        return '<li><a class="nav-item' + (on ? ' on' : '') + '" href="#' + esc(pg.key) + '--' + esc(first) + '"' + (on ? ' aria-current="page"' : '') + '><span>' + esc(pg.name) + '</span></a></li>';
       }).join('') + '</ul></div>' : '';
-    $nav.innerHTML =
-      '<nav class="nav" aria-label="Assumption tables">' +
-        '<a class="nav-q' + (route.page === 'queries' ? ' on' : '') + '" href="#queries">' + icon('db') + '<span class="grow">Snowflake queries</span><span aria-hidden="true">›</span></a>' +
-        pageList + navReference(route) +
+    // the assumption-table list and its instrument filter show only while assumption-tables.json lists a table
+    var tablesNav = n ?
         '<div class="nav-filter"><label class="eyebrow" for="inst">Instrument type</label>' +
           '<select id="inst">' + options + '</select>' +
           '<span class="nav-count">' + n + (n === 1 ? ' assumption table' : ' assumption tables') + (live ? ' · ' + live + ' with a guide' : '') + '</span></div>' +
         '<details class="nav-tables" id="nav-tables"' + (navOpen() ? ' open' : '') + '><summary>Assumption tables</summary>' +
         '<ul class="nav-list">' + list + '</ul>' + note + '</details>' +
-        '<p class="nav-foot">Every table is entered per scenario (' + esc(state.tables.scenarios.join(', ')) + '). Each guide follows the same steps.</p>' +
+        '<p class="nav-foot">Every table is entered per scenario (' + esc(state.tables.scenarios.join(', ')) + '). Each guide follows the same steps.</p>' : '';
+    $nav.innerHTML =
+      '<nav class="nav" aria-label="Guide pages">' +
+        '<a class="nav-q' + (route.page === 'queries' ? ' on' : '') + '" href="#queries">' + icon('db') + '<span class="grow">Snowflake queries</span><span aria-hidden="true">›</span></a>' +
+        pageList + navReference(route) + tablesNav +
       '</nav>';
+    if (!n) return;
     document.getElementById('inst').addEventListener('change', function (e) {
       state.inst = e.target.value;
       state.navOpen = true;
@@ -297,6 +304,7 @@
       (d.intro ? '<p class="p">' + esc(d.intro) + '</p>' : '') + tableList() + '</section>';
   }
   function workspaceUrl() {
+    if (state.queries.workspaceUrl) return state.queries.workspaceUrl;
     var ids = Object.keys(state.calcs);
     for (var i = 0; i < ids.length; i++) {
       var sf = (state.calcs[ids[i]].steps || {}).snowflake;
@@ -698,11 +706,15 @@
     if (calc && state.calcs[calc]) return { page: 'step', calc: calc, step: step };
     return null;
   }
-  function firstCalc() { return Object.keys(state.calcs)[0]; }
+  // the first product group page's first tab, else the first calculation's first step
+  function firstRoute() {
+    var id = state.pages.length ? state.pages[0].key : Object.keys(state.calcs)[0];
+    return id + '--' + stepsFor(state.calcs[id])[0].key;
+  }
 
   function render() {
     var route = parseRoute();
-    if (!route) { location.replace('#' + firstCalc() + '--what'); return; }
+    if (!route) { location.replace('#' + firstRoute()); return; }
     renderNav(route);
     var calc = state.calcs[route.calc];
     if (route.page === 'queries') renderQueries();
@@ -745,21 +757,73 @@
   }
 
   /* ---------- boot ---------- */
+  function optional(path) { return getJSON(path).catch(function () { return null; }); }
+  // a product group page from pages.json plus its optional fragments; null when the page file doesn't load
+  function loadPage(pg) {
+    return optional(pg.file || 'content/' + pg.key + '.json').then(function (c) {
+      if (!c) return null;
+      return Promise.all([optional('content/queries/' + pg.key + '.json'), optional('content/tables/' + pg.key + '.json')])
+        .then(function (frag) { return { pg: pg, calc: c, queries: frag[0], tables: frag[1] }; });
+    });
+  }
+  // fragments are appended after queries.json and tables.json, in pages.json order; the first query with an id wins,
+  // and a table already listed keeps its existing entry
+  function mergeQueries(list, from) {
+    var seen = {};
+    state.queries.queries.forEach(function (q) { seen[q.id] = 1; });
+    (list || []).forEach(function (q) {
+      if (seen[q.id]) { console.warn('Duplicate query id ' + q.id + ' in ' + from + '; the first one is kept'); return; }
+      seen[q.id] = 1;
+      state.queries.queries.push(q);
+    });
+  }
+  function mergeTables(list, pageName) {
+    if (!(list || []).length) return;
+    if (!state.tableDoc) state.tableDoc = { groups: [] };
+    var groups = state.tableDoc.groups = state.tableDoc.groups || [];
+    var have = {};
+    groups.forEach(function (g) { g.tables.forEach(function (t) { have[t.name] = 1; }); });
+    list.forEach(function (t) {
+      if (have[t.name]) return;
+      have[t.name] = 1;
+      var name = t.group || pageName;
+      var g = groups.filter(function (x) { return x.name === name; })[0];
+      if (!g) { g = { name: name, text: t.groupText || '', tables: [] }; groups.push(g); }
+      g.tables.push(t);
+    });
+  }
   Promise.all([getJSON('content/assumption-tables.json'), getJSON('content/queries.json'),
-               getJSON('content/tables.json').catch(function () { return null; })])
+               optional('content/tables.json'), optional('content/pages.json')])
     .then(function (res) {
       state.tables = res[0];
       state.queries = res[1];
       state.tableDoc = res[2];
+      state.pagesDoc = res[3] || { pages: [] };
       var ids = [];
       state.tables.instrumentTypes.forEach(function (g) {
         g.tables.forEach(function (t) { if (t.guide && ids.indexOf(t.guide) < 0) ids.push(t.guide); });
       });
-      (state.tables.pages || []).concat(state.tables.reference || []).forEach(function (pg) { if (pg.guide && ids.indexOf(pg.guide) < 0) ids.push(pg.guide); });
-      return Promise.all(ids.map(function (id) { return getJSON('content/' + id + '.json'); }));
+      (state.tables.reference || []).forEach(function (pg) { if (pg.guide && ids.indexOf(pg.guide) < 0) ids.push(pg.guide); });
+      return Promise.all([
+        Promise.all(ids.map(function (id) { return getJSON('content/' + id + '.json'); })),
+        Promise.all((state.pagesDoc.pages || []).map(loadPage))
+      ]);
     })
-    .then(function (calcs) {
-      calcs.forEach(function (c) { state.calcs[c.id] = c; });
+    .then(function (res) {
+      res[0].forEach(function (c) { state.calcs[c.id] = c; });
+      res[1].forEach(function (p) {
+        if (!p) return;
+        var c = p.calc;
+        if (c.id && c.id !== p.pg.key) console.warn(p.pg.file + ' has id ' + c.id + '; its pages.json key ' + p.pg.key + ' is used');
+        c.id = p.pg.key;
+        c.name = c.name || p.pg.label;
+        c.title = c.title || p.pg.label;
+        if (!c.tabs || !c.tabs.length) { console.warn(p.pg.file + ' has no tabs; skipped'); return; }
+        state.calcs[c.id] = c;
+        state.pages.push({ key: p.pg.key, name: c.name, productGroupId: p.pg.productGroupId });
+        mergeQueries((p.queries || {}).queries, 'content/queries/' + p.pg.key + '.json');
+        mergeTables((p.tables || {}).tables, c.name);
+      });
       window.addEventListener('hashchange', render);
       render();
     })
