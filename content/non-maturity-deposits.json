@@ -66,24 +66,19 @@
             "Step 1 - Data",
             "By chart"
           ],
-          "text": "The project's data step shows the positions loaded for the as-of date, grouped by the chart of accounts, so the two deposit leaves and their balances appear under Liabilities › Deposits. The chart of accounts itself, with each account's product group, is under Assumption Library › Chart of accounts. No screenshot is in the guide yet.",
-          "pending": {
-            "path": [
-              "Project",
-              "Step 1 - Data",
-              "By chart"
-            ],
-            "text": "The Liabilities › Deposits rows for accounts 21100 and 21200, with their balances."
-          },
-          "capture": {
-            "menuPath": [
-              "Project",
-              "Step 1 - Data",
-              "By chart"
-            ],
-            "what": "The Liabilities › Deposits branch expanded to the leaves 21100 DEP_RET_UNINS and 21200 DEP_COM_OPER, showing their balances (10,000M and 4,000M). Second shot: Assumption Library › Chart of accounts › Accounts filtered to the deposit rows, showing the product group column.",
-            "crop": "From the Deposits heading row to the last deposit leaf, all columns."
-          }
+          "text": "On the project's Step 1 - Data, By chart shows the positions loaded for the as-of date as a segment tree, with the number of records and balance on each account: the two deposit leaves are under Liabilities › Deposits, Retail deposits, uninsured (3 records, 10,000.0M) under Retail › Non-maturity and Commercial operating deposits (2 records, 4,000.0M) under Commercial deposits › Operational. The chart of accounts itself, with each account's product group, is under Assumption Library › Chart of accounts › Accounts.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-non-maturity-deposits-positions.png",
+              "alt": "ILST project Step 1 - Data, By chart: Liabilities › Deposits expanded, Retail deposits, uninsured selected with 3 records and a 10,000.0M balance, and Commercial operating deposits at 4,000.0M",
+              "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 1 - Data › By chart, Retail deposits, uninsured (DEP_RET_UNINS) selected. The values shown are one project; yours will differ."
+            },
+            {
+              "src": "assets/img/ilst-non-maturity-deposits-positions-accounts.png",
+              "alt": "ILST Chart of accounts, Accounts tab, filtered to the Non-maturity deposits accounts 200000 to 201210 and the leaves 21100 DEP_RET_UNINS and 21200 DEP_COM_OPER",
+              "caption": "Screenshot from ILST: Assumption Library › Chart of accounts › Accounts, Version 3, showing only the Non-maturity deposits rows."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -312,28 +307,14 @@
             "Product group: Non-maturity deposits",
             "Deposit runoff"
           ],
-          "text": "One row per Non-maturity deposits leaf and day key, one column per scenario. Check the version picker at the top right: assumption sets are versioned, and a run uses the version the project points to. No screenshot is in the guide yet.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Non-maturity deposits",
-              "Deposit runoff"
-            ],
-            "text": "The runoff table for DEP_RET_UNINS and DEP_COM_OPER, keys 1 to 365, all four scenarios."
-          },
-          "capture": {
-            "menuPath": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Non-maturity deposits",
-              "Deposit runoff"
-            ],
-            "what": "The Deposit runoff table on setup version 1103: both leaves, day keys 1, 2, 7, 30, 90 and 365, and the Base, Market-wide, Idiosyncratic and Combined columns, with the version picker visible.",
-            "crop": "The table and its header, including the version picker at the top right."
-          }
+          "text": "Daily-key tables show the key days as columns (D1, D2 and so on) under each scenario chosen in the Scenarios picker, with one row per leaf; Transpose swaps rows and columns. Check the version picker at the top right: assumption sets are versioned, and a run uses the version the project points to.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-non-maturity-deposits-runoff.png",
+              "alt": "ILST Assumption tables, Product group Non-maturity deposits, Deposit runoff tab, Version 3, Idiosyncratic: DEP_COM_OPER and DEP_RET_UNINS with cumulative runoff on D1, D2, D7, D30, D90 and D365, 10% and 30% on D365",
+              "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Non-maturity deposits › Deposit runoff, Version 3, Idiosyncratic only (with all four scenarios chosen the grid is wider than the screen)."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -522,28 +503,14 @@
             "Product group: Non-maturity deposits",
             "Deposit growth"
           ],
-          "text": "One row per Non-maturity deposits leaf and day key, one column per scenario, on the same screen as runoff. No screenshot is in the guide yet. The catalog says ILST warns when growth exceeds runoff; the latest Demo Acme run has no such warning, and ILST's place for showing it isn't documented.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Non-maturity deposits",
-              "Deposit growth"
-            ],
-            "text": "The growth table for DEP_COM_OPER and DEP_RET_UNINS, keys 1, 150 and 365, all four scenarios."
-          },
-          "capture": {
-            "menuPath": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Non-maturity deposits",
-              "Deposit growth"
-            ],
-            "what": "The Deposit growth table on setup version 1103: both leaves, day keys 1, 150 and 365, and the four scenario columns, with the version picker visible.",
-            "crop": "The table and its header, including the version picker at the top right."
-          }
+          "text": "Daily-key tables show the key days as columns (D1, D2 and so on) under each scenario chosen in the Scenarios picker, with one row per leaf; Transpose swaps rows and columns. Deposit growth is the tab before Deposit runoff. The catalog says ILST warns when growth exceeds runoff; the latest Demo Acme run has no such warning, and ILST's place for showing it isn't documented.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-non-maturity-deposits-growth.png",
+              "alt": "ILST Assumption tables, Product group Non-maturity deposits, Deposit growth tab, Version 3: DEP_COM_OPER and DEP_RET_UNINS on key days D1, D150 and D365 under each of the four scenarios",
+              "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Non-maturity deposits › Deposit growth, Version 3, all four scenarios."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -688,24 +655,14 @@
             "Step 4 - Results",
             "Overview"
           ],
-          "text": "The results Overview shows the bank-wide totals per scenario, such as net outflows to day 30, which include the deposit runoff above. It has no per-leaf view of deposit flows yet. No screenshot is in the guide yet.",
-          "pending": {
-            "path": [
-              "Project",
-              "Step 4 - Results",
-              "Overview"
-            ],
-            "text": "The Overview for the latest run, with net outflows by scenario."
-          },
-          "capture": {
-            "menuPath": [
-              "Project",
-              "Step 4 - Results",
-              "Overview"
-            ],
-            "what": "The results Overview for project 401's latest run (Version 3), Idiosyncratic selected, showing net outflows to day 30 (2,176.1M).",
-            "crop": "The scenario selector and the summary cards or table with net outflows."
-          }
+          "text": "The results Overview shows the bank-wide totals per scenario, such as net outflows to day 30 (2,176.1M in Idiosyncratic, in Ratio by horizon), which include the deposit runoff above. It has no per-leaf view of deposit flows yet.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-results-overview.png",
+              "alt": "ILST project Step 4 - Results, Overview, run c7281bd1, Idiosyncratic chosen: headline tiles (30-day ratio 109.42%, 30-day surplus $204.9M, Reg YY buffer check $223.9M, survival horizon 47 days, lowest ratio 67.01% at 1-year), the cumulative chart and Ratio by horizon with cumulative net outflows 2,176.1 at 30 days",
+              "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 4 - Results › Overview, run c7281bd1 (Version 3), Idiosyncratic chosen. The values shown are one project; yours will differ."
+            }
+          ]
         },
         {
           "type": "excel",

@@ -68,24 +68,19 @@
             "Step 1 - Data",
             "By chart"
           ],
-          "text": "On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree with the number of records and balance on each account; choose a commitments leaf to see its records, and Export records for a CSV. Which leaves are unfunded commitments is set in Assumption Library › Chart of accounts › Accounts: the Product Group column, in the setup version the project uses, says Unfunded commitments for the three 18xxx leaves.",
-          "pending": {
-            "path": [
-              "Project",
-              "Step 1 - Data",
-              "By chart"
-            ],
-            "text": "Step 1 - Data, By chart with Off balance sheet › Commitments expanded and CMT_CR_REV_IG selected (1 record); and Assumption Library › Chart of accounts › Accounts, Version 3, filtered to accounts 900000-901300 and 18100-18300 with the Product Group column."
-          },
-          "capture": {
-            "menuPath": [
-              "Project",
-              "Step 1 - Data",
-              "By chart"
-            ],
-            "what": "Step 1 - Data, By chart with Off balance sheet › Commitments expanded and CMT_CR_REV_IG selected (1 record); and Assumption Library › Chart of accounts › Accounts, Version 3, filtered to accounts 900000-901300 and 18100-18300 with the Product Group column.",
-            "crop": "The segment tree and the selected leaf's totals panel, showing whether the balance shown is drawn or undrawn; the Accounts grid rows with the Product Group column."
-          }
+          "text": "On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree with the number of records and balance on each account; choose a commitments leaf to see its records, and Export records for a CSV. The panel shows one Balance ($M) and doesn't say whether it is the drawn or the undrawn amount. Which leaves are unfunded commitments is set in Assumption Library › Chart of accounts › Accounts: the Product Group column, in the setup version the project uses, says Unfunded commitments for the three 18xxx leaves (18100, 18300 and 18200 CP backstops) and the accounts above them. Mortgage pipeline (901100 and 13400) sits under Commitments but carries Loans.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-unfunded-commitments-positions.png",
+              "alt": "ILST project Step 1 - Data, By chart: Off-balance sheet › Commitments › Credit facilities expanded, IG corporate revolvers selected with 1 record and a 60.0M balance and the Draws assumption applied",
+              "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 1 - Data › By chart, IG corporate revolvers (CMT_CR_REV_IG) selected. The values shown are one project; yours will differ."
+            },
+            {
+              "src": "assets/img/ilst-unfunded-commitments-positions-accounts.png",
+              "alt": "ILST Chart of accounts, Accounts tab, filtered to accounts 900000 to 901300 and the leaves 18100, 18300, 18200 and 13400: Unfunded commitments on every row except Mortgage pipeline, which is Loans",
+              "caption": "Screenshot from ILST: Assumption Library › Chart of accounts › Accounts, Version 3, showing only the commitments rows."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -235,28 +230,14 @@
             "Product group: Unfunded commitments",
             "Draws"
           ],
-          "text": "Daily-key tables show one row per leaf and key day, with a column per scenario. Check the version picker at the top right: a run uses the version the project points to.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Unfunded commitments",
-              "Draws"
-            ],
-            "text": "Behaviour by Product, Product group: Unfunded commitments, the Draws tab, Version 3: the three leaves with their key days and the cumulative % per scenario."
-          },
-          "capture": {
-            "menuPath": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Unfunded commitments",
-              "Draws"
-            ],
-            "what": "Behaviour by Product, Product group: Unfunded commitments, the Draws tab, Version 3: the three leaves with their key days and the cumulative % per scenario.",
-            "crop": "The tab strip and the grid rows for the three leaves with the key day column and the four scenario columns."
-          }
+          "text": "Daily-key tables show the key days as columns (D1, D2 and so on) under each scenario chosen in the Scenarios picker, with one row per leaf; Transpose swaps rows and columns. Check the version picker at the top right: a run uses the version the project points to.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-unfunded-commitments-draws.png",
+              "alt": "ILST Assumption tables, Product group Unfunded commitments, Draws (the only table, so no tab strip), Version 3, Idiosyncratic: CMT_CR_REV_IG, CMT_CR_UNCOMMITTED and CMT_LIQ_CP with cumulative % on key days D1 to D365, 15%, 1% and 100% on D365",
+              "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Unfunded commitments › Draws, Version 3, Idiosyncratic only (with all four scenarios chosen the grid is wider than the screen)."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -406,23 +387,13 @@
             "Overview"
           ],
           "text": "Step 4 - Results shows the headline results by scenario: resources, net outflows, the ratio, surplus and survival horizon. The draws are inside the net outflows. No results screen yet shows flows by leaf or line, so the draws on this tab are visible only in Snowflake and Excel.",
-          "pending": {
-            "path": [
-              "Project",
-              "Step 4 - Results",
-              "Overview"
-            ],
-            "text": "Step 4 - Results, Overview, run c7281bd1 (Version 3), Idiosyncratic chosen: the headline tiles and Ratio by horizon, to show where the draws end up."
-          },
-          "capture": {
-            "menuPath": [
-              "Project",
-              "Step 4 - Results",
-              "Overview"
-            ],
-            "what": "Step 4 - Results, Overview, run c7281bd1 (Version 3), Idiosyncratic chosen: the headline tiles and Ratio by horizon, to show where the draws end up.",
-            "crop": "The headline tiles and the Ratio by horizon table; no leaf-level view exists to capture."
-          }
+          "shots": [
+            {
+              "src": "assets/img/ilst-results-overview.png",
+              "alt": "ILST project Step 4 - Results, Overview, run c7281bd1, Idiosyncratic chosen: headline tiles (30-day ratio 109.42%, 30-day surplus $204.9M, Reg YY buffer check $223.9M, survival horizon 47 days, lowest ratio 67.01% at 1-year), the cumulative chart and Ratio by horizon with cumulative net outflows 2,176.1 at 30 days",
+              "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 4 - Results › Overview, run c7281bd1 (Version 3), Idiosyncratic chosen. The values shown are one project; yours will differ."
+            }
+          ]
         },
         {
           "type": "excel",

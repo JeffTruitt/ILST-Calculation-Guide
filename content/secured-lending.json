@@ -55,23 +55,18 @@
             "By chart"
           ],
           "text": "On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree with the number of records and balance on each account; choose SF_REVREPO_AGY to see its record, and Export records for a CSV. Which leaves are secured lending is set in Assumption Library › Chart of accounts › Accounts: the Product Group column, in the setup version the project uses, says Secured lending for 14100.",
-          "pending": {
-            "path": [
-              "Project",
-              "Step 1 - Data",
-              "By chart"
-            ],
-            "text": "Step 1 - Data, By chart with the reverse repo account expanded and SF_REVREPO_AGY selected (1 record, 100M); and Assumption Library › Chart of accounts › Accounts, Version 3, filtered to account 14100 with the Product Group column."
-          },
-          "capture": {
-            "menuPath": [
-              "Project",
-              "Step 1 - Data",
-              "By chart"
-            ],
-            "what": "Step 1 - Data, By chart with the reverse repo account expanded and SF_REVREPO_AGY selected (1 record, 100M); and Assumption Library › Chart of accounts › Accounts, Version 3, filtered to account 14100 with the Product Group column.",
-            "crop": "The segment tree and the selected leaf's totals panel; the Accounts grid row for 14100 with the Product Group column."
-          }
+          "shots": [
+            {
+              "src": "assets/img/ilst-secured-lending-positions.png",
+              "alt": "ILST project Step 1 - Data, By chart: Assets › Secured lending › Reverse repo expanded, Reverse repo lent against agency MBS selected with 1 record and a 100.0M balance and Roll % at maturity applied",
+              "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 1 - Data › By chart, Reverse repo lent against agency MBS (SF_REVREPO_AGY) selected. The values shown are one project; yours will differ."
+            },
+            {
+              "src": "assets/img/ilst-secured-lending-positions-accounts.png",
+              "alt": "ILST Chart of accounts, Accounts tab, filtered to 103000 SECURED_LENDING, 103100 REVERSE_REPO and 14100 SF_REVREPO_AGY, all with Product Group Secured lending",
+              "caption": "Screenshot from ILST: Assumption Library › Chart of accounts › Accounts, Version 3, showing only the Secured lending rows."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -205,28 +200,14 @@
             "Product group: Secured lending",
             "Roll % at maturity"
           ],
-          "text": "In the setup version, Assumption tables lists each table by its display name; Roll % at maturity is ILST_SECURED_ROLL, set up with daily keys, LOW interpolation and per-period accumulation, in %. Daily-key tables show one row per leaf and key day, with a column per scenario. Check the version picker at the top right: a run uses the version the project points to.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Secured lending",
-              "Roll % at maturity"
-            ],
-            "text": "Behaviour by Product, Product group: Secured lending, Roll % at maturity, Version 3: SF_REVREPO_AGY at key day 1, Base 100% and the other scenarios 0%."
-          },
-          "capture": {
-            "menuPath": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Secured lending",
-              "Roll % at maturity"
-            ],
-            "what": "Behaviour by Product, Product group: Secured lending, Roll % at maturity, Version 3: SF_REVREPO_AGY at key day 1, Base 100% and the other scenarios 0%.",
-            "crop": "The table title, settings and the SF_REVREPO_AGY row with the key day and four scenario columns; leave out the navigation."
-          }
+          "text": "In the setup version, Assumption tables lists each table by its display name; Roll % at maturity is ILST_SECURED_ROLL, set up with daily keys, LOW interpolation and per-period accumulation, in %. It is the only table in Product group: Secured lending, so there is no tab strip. Daily-key tables show the key days as columns (D1, D2 and so on) under each scenario chosen in the Scenarios picker, with one row per leaf; Transpose swaps rows and columns. Check the version picker at the top right: a run uses the version the project points to.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-secured-lending-roll.png",
+              "alt": "ILST Assumption tables, Product group Secured lending, Roll % at maturity, Version 3: SF_REVREPO_AGY on D1, 100% in Base and 0% in Market-wide, Idiosyncratic and Combined",
+              "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Secured lending › Roll % at maturity, Version 3, all four scenarios."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -361,23 +342,13 @@
             "Overview"
           ],
           "text": "Step 4 - Results shows the headline results by scenario: resources, net outflows, the ratio, surplus and survival horizon. The reverse repo's cash back is inside the inflows that net outflows are worked from. No results screen yet shows flows by leaf or line, so the flows on this tab are visible only in Snowflake and Excel.",
-          "pending": {
-            "path": [
-              "Project",
-              "Step 4 - Results",
-              "Overview"
-            ],
-            "text": "Step 4 - Results, Overview, run c7281bd1 (Version 3), Idiosyncratic chosen: the headline tiles and Ratio by horizon, to show where the reverse repo inflow ends up."
-          },
-          "capture": {
-            "menuPath": [
-              "Project",
-              "Step 4 - Results",
-              "Overview"
-            ],
-            "what": "Step 4 - Results, Overview, run c7281bd1 (Version 3), Idiosyncratic chosen: the headline tiles and Ratio by horizon, to show where the reverse repo inflow ends up.",
-            "crop": "The headline tiles and the Ratio by horizon table; no leaf-level view exists to capture."
-          }
+          "shots": [
+            {
+              "src": "assets/img/ilst-results-overview.png",
+              "alt": "ILST project Step 4 - Results, Overview, run c7281bd1, Idiosyncratic chosen: headline tiles (30-day ratio 109.42%, 30-day surplus $204.9M, Reg YY buffer check $223.9M, survival horizon 47 days, lowest ratio 67.01% at 1-year), the cumulative chart and Ratio by horizon with cumulative net outflows 2,176.1 at 30 days",
+              "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 4 - Results › Overview, run c7281bd1 (Version 3), Idiosyncratic chosen. The values shown are one project; yours will differ."
+            }
+          ]
         },
         {
           "type": "excel",

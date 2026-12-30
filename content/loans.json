@@ -75,24 +75,19 @@
             "Step 1 - Data",
             "By chart"
           ],
-          "text": "The positions come from the bank's position file for the project's as-of date. On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree with the number of records and balance on each account; choose a Loans leaf to see its records and totals, and Export records for a CSV of its positions. It doesn't show a loan's coupon, amortization or performing flag. Which leaves hold loans is set in Assumption Library › Chart of accounts › Accounts: in the setup version the project uses, the Product Group column says Loans for the four 13xxx leaves and the accounts above them.",
-          "pending": {
-            "path": [
-              "Project",
-              "Step 1 - Data",
-              "By chart"
-            ],
-            "text": "Step 1 - Data, By chart with Loans expanded to its leaves and LN_RESI_MTG selected (1 record, 1,282.5M); and Assumption Library › Chart of accounts › Accounts, Version 3, filtered to the Loans rows with the Product Group column visible."
-          },
-          "capture": {
-            "menuPath": [
-              "Project",
-              "Step 1 - Data",
-              "By chart"
-            ],
-            "what": "Step 1 - Data, By chart with Loans expanded to its leaves and LN_RESI_MTG selected (1 record, 1,282.5M); and Assumption Library › Chart of accounts › Accounts, Version 3, filtered to the Loans rows with the Product Group column visible.",
-            "crop": "The segment tree with Loans expanded and the selected leaf's totals panel; for the Accounts tab, the grid rows for accounts 104000-104210 and 13100-13400 with the Product Group column."
-          }
+          "text": "The positions come from the bank's position file for the project's as-of date. On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree with the number of records and balance on each account; choose a Loans leaf to see its records and totals, and Export records for a CSV of its positions. It shows the leaf's unencumbered and pledged or posted totals (all 1,282.5M of residential mortgages is pledged), but not a loan's coupon or amortization. Which leaves hold loans is set in Assumption Library › Chart of accounts › Accounts: in the setup version the project uses, the Product Group column says Loans for the four 13xxx leaves and the accounts above them. 13400 Mortgage pipeline (committed) and its parent 901100 sit under Off-balance sheet › Commitments but carry Loans too; in By chart it has no records.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-loans-positions.png",
+              "alt": "ILST project Step 1 - Data, By chart: Assets › Loans expanded to Residential mortgages, selected with 1 record and a 1,282.5M balance, pledged or posted $1282.5M, and the Prepayment speed, Inflow haircut and Rollover assumptions applied",
+              "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 1 - Data › By chart, Residential mortgages (LN_RESI_MTG) selected. The values shown are one project; yours will differ."
+            },
+            {
+              "src": "assets/img/ilst-loans-positions-accounts.png",
+              "alt": "ILST Chart of accounts, Accounts tab, filtered to the Loans accounts 104000 to 104210, the leaves 13100, 13300 and 13200, and 901100 and 13400 under Commitments, all with Product Group Loans",
+              "caption": "Screenshot from ILST: Assumption Library › Chart of accounts › Accounts, Version 3, showing only the Loans rows."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -257,27 +252,13 @@
             "Inflow haircut"
           ],
           "text": "One row per Loans leaf and one column per scenario. Check the version picker at the top right: assumption sets are versioned, and a run uses the version the project points to.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Loans",
-              "Inflow haircut"
-            ],
-            "text": "Behaviour by Product, Product group: Loans, the Inflow haircut tab, Version 3: the four Loans leaves with 2%, 5%, 10% and 12% on residential mortgages."
-          },
-          "capture": {
-            "menuPath": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Loans",
-              "Inflow haircut"
-            ],
-            "what": "Behaviour by Product, Product group: Loans, the Inflow haircut tab, Version 3: the four Loans leaves with 2%, 5%, 10% and 12% on residential mortgages.",
-            "crop": "The tab strip and the grid with the four leaf rows and the four scenario columns."
-          }
+          "shots": [
+            {
+              "src": "assets/img/ilst-loans-inflow-haircut.png",
+              "alt": "ILST Assumption tables, Product group Loans, Inflow haircut tab, Version 3: one row per Loans leaf, residential mortgages at 2%, 5%, 10% and 12% in Base, Market-wide, Idiosyncratic and Combined",
+              "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Loans › Inflow haircut, Version 3, all four scenarios."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -419,27 +400,13 @@
             "Rollover: % re-lent"
           ],
           "text": "One row per Loans leaf and one column per scenario, for the version the project uses.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Loans",
-              "Rollover: % re-lent"
-            ],
-            "text": "Behaviour by Product, Product group: Loans, the Rollover: % re-lent tab, Version 3: 100% on C&I and CRE in every scenario, and 100%, 50%, 0%, 0% on residential mortgages."
-          },
-          "capture": {
-            "menuPath": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Loans",
-              "Rollover: % re-lent"
-            ],
-            "what": "Behaviour by Product, Product group: Loans, the Rollover: % re-lent tab, Version 3: 100% on C&I and CRE in every scenario, and 100%, 50%, 0%, 0% on residential mortgages.",
-            "crop": "The tab strip and the grid with the four leaf rows and the four scenario columns."
-          }
+          "shots": [
+            {
+              "src": "assets/img/ilst-loans-rollover.png",
+              "alt": "ILST Assumption tables, Product group Loans, Rollover: % re-lent tab, Version 3: one row per Loans leaf with a value per scenario",
+              "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Loans › Rollover: % re-lent, Version 3, all four scenarios."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -574,27 +541,13 @@
             "Prepayment speed"
           ],
           "text": "One row per leaf the table keys and one column per scenario, for the version the project uses.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Loans",
-              "Prepayment speed"
-            ],
-            "text": "Behaviour by Product, Product group: Loans, the Prepayment speed tab, Version 3: 5% on residential mortgages in every scenario."
-          },
-          "capture": {
-            "menuPath": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Loans",
-              "Prepayment speed"
-            ],
-            "what": "Behaviour by Product, Product group: Loans, the Prepayment speed tab, Version 3: 5% on residential mortgages in every scenario.",
-            "crop": "The tab strip and the grid with the leaf rows and the four scenario columns."
-          }
+          "shots": [
+            {
+              "src": "assets/img/ilst-loans-prepayment.png",
+              "alt": "ILST Assumption tables, Product group Loans, Prepayment speed tab, Version 3: residential mortgages at 5% in every scenario",
+              "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Loans › Prepayment speed, Version 3, all four scenarios."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -733,28 +686,14 @@
             "Product group: Loans",
             "Loan growth"
           ],
-          "text": "Daily-key tables show one row per leaf and key day, with a column per scenario. Check the version picker at the top right.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Loans",
-              "Loan growth"
-            ],
-            "text": "Behaviour by Product, Product group: Loans, the Loan growth tab, Version 3: LN_CI_TERM with keys 1, 90 and 365 and 300, 250, 230 and 200 million on day 365."
-          },
-          "capture": {
-            "menuPath": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Loans",
-              "Loan growth"
-            ],
-            "what": "Behaviour by Product, Product group: Loans, the Loan growth tab, Version 3: LN_CI_TERM with keys 1, 90 and 365 and 300, 250, 230 and 200 million on day 365.",
-            "crop": "The tab strip and the grid rows for LN_CI_TERM with the key day column and the four scenario columns."
-          }
+          "text": "Daily-key tables show the key days as columns (D1, D2 and so on) under each scenario chosen in the Scenarios picker, with one row per leaf; Transpose swaps rows and columns. Check the version picker at the top right; Unit can show the values in % or $.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-loans-loan-growth.png",
+              "alt": "ILST Assumption tables, Product group Loans, Loan growth tab, Version 3: LN_CI_TERM with key-day columns under each scenario, 300M, 250M, 230M and 200M on D365",
+              "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Loans › Loan growth, Version 3, all four scenarios."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -903,23 +842,13 @@
             "Overview"
           ],
           "text": "Step 4 - Results shows the headline results by scenario: resources, net outflows, the ratio, surplus and survival horizon, and per scenario the cumulative chart and Ratio by horizon. The loan flows are inside those net outflows. No results screen yet shows flows by leaf or line, so the amounts on this tab are visible only in Snowflake and Excel.",
-          "pending": {
-            "path": [
-              "Project",
-              "Step 4 - Results",
-              "Overview"
-            ],
-            "text": "Step 4 - Results, Overview, run c7281bd1 (Version 3), Idiosyncratic chosen: the headline tiles and Ratio by horizon, to show where the loan flows end up."
-          },
-          "capture": {
-            "menuPath": [
-              "Project",
-              "Step 4 - Results",
-              "Overview"
-            ],
-            "what": "Step 4 - Results, Overview, run c7281bd1 (Version 3), Idiosyncratic chosen: the headline tiles and Ratio by horizon, to show where the loan flows end up.",
-            "crop": "The headline tiles and the Ratio by horizon table; no leaf-level view exists to capture."
-          }
+          "shots": [
+            {
+              "src": "assets/img/ilst-results-overview.png",
+              "alt": "ILST project Step 4 - Results, Overview, run c7281bd1, Idiosyncratic chosen: headline tiles (30-day ratio 109.42%, 30-day surplus $204.9M, Reg YY buffer check $223.9M, survival horizon 47 days, lowest ratio 67.01% at 1-year), the cumulative chart and Ratio by horizon with cumulative net outflows 2,176.1 at 30 days",
+              "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 4 - Results › Overview, run c7281bd1 (Version 3), Idiosyncratic chosen. The values shown are one project; yours will differ."
+            }
+          ]
         },
         {
           "type": "excel",

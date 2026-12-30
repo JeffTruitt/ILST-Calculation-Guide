@@ -55,19 +55,18 @@
       "By chart"
      ],
      "text": "On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree with the number of records and market value ($M) on each account. Expand Assets › Cash › Reserves and choose Cash at the Fed to see its one record and its 500.0M balance; Export records gives SecID, AccountNum and Balance. It doesn't show the counterparty, collateral class or treasury control. Which accounts are cash is set in Assumption Library › Chart of accounts › Accounts, where the Product Group column says Cash and reserves.",
-     "pending": {
-      "path": [
-       "Project",
-       "Step 1 - Data",
-       "By chart"
-      ],
-      "text": "Cash at the Fed selected: one record, 500.0M."
-     },
-     "capture": {
-      "menuPath": "Projects › ILST answer-key run 17 Dec (project 401) › Step 1 - Data › By chart",
-      "what": "Expand Assets › Cash › Reserves and select Cash at the Fed (11000) so the record count (1) and the 500.0M balance show. Second shot: Assumption Library › Chart of accounts › Accounts, Version 3, filtered to the Cash rows (100000 Assets, 101000 Cash, 101100 Reserves, 11000 Cash at the Fed) with the Product Group column.",
-      "crop": "The segment tree with the Cash branch expanded and the selected leaf's records and balance panel; for the second shot, the filtered accounts grid with title, account number, mnemonic, Product Group and parent."
-     }
+     "shots": [
+      {
+       "src": "assets/img/ilst-cash-positions.png",
+       "alt": "ILST project Step 1 - Data, By chart: the segment tree with Assets › Cash › Reserves expanded and Cash at the Fed selected, 1 record and a 500.0M balance, with its liquidity attributes and the Reserve floor and Other inflow assumptions applied",
+       "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 1 - Data › By chart, Cash at the Fed selected. The values shown are one project; yours will differ."
+      },
+      {
+       "src": "assets/img/ilst-cash-positions-accounts.png",
+       "alt": "ILST Chart of accounts, Accounts tab, filtered to the cash accounts 100000, 101000, 101100 and 11000 CASH_FED, all with Product Group Cash and reserves",
+       "caption": "Screenshot from ILST: Assumption Library › Chart of accounts › Accounts, Version 3, showing only the Cash and reserves rows."
+      }
+     ]
     },
     {
      "type": "excel",
@@ -205,22 +204,14 @@
       "Product group: Cash and reserves",
       "Reserve floor"
      ],
-     "text": "Pick the version at the top right and the scenario: one row per cash leaf and one column per day key, in %. A scenario that sets the table replaces Base's whole table; one that doesn't inherits it. The run takes a copy when it starts. The share held back by day isn't on any results screen; use part 4.",
-     "pending": {
-      "path": [
-       "Assumption Library",
-       "Assumption tables",
-       "Behaviour by Product",
-       "Product group: Cash and reserves",
-       "Reserve floor"
-      ],
-      "text": "CASH_FED, keys 1 and 2, 0% in every scenario."
-     },
-     "capture": {
-      "menuPath": "Assumption Library › Assumption tables › Behaviour by Product › Product group: Cash and reserves › Reserve floor",
-      "what": "Version 3, Idiosyncratic: the Reserve floor table with the CASH_FED row and its two day keys at 0%, and the table settings (Daily keys, LOW, Per period, %) if they show.",
-      "crop": "The product group picker, the table tabs with Reserve floor selected, and the grid; include the version and scenario pickers."
-     }
+     "text": "Pick the version at the top right and the scenarios in the Scenarios picker: one row per cash leaf, and under each scenario one column per key day (D1, D2), in %. A scenario that sets the table replaces Base's whole table; one that doesn't inherits it. The run takes a copy when it starts. The share held back by day isn't on any results screen; use part 4.",
+     "shots": [
+      {
+       "src": "assets/img/ilst-cash-reserve-floor.png",
+       "alt": "ILST Assumption tables, Behaviour by Product, Product group Cash and reserves, Reserve floor tab, Version 3: CASH_FED at 0% on D1 and D2 in Base, Market-wide, Idiosyncratic and Combined; settings Daily keys, LOW, Per period, %",
+       "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Cash and reserves › Reserve floor, Version 3, all four scenarios."
+      }
+     ]
     },
     {
      "type": "excel",

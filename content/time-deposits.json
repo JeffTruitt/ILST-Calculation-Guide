@@ -71,24 +71,19 @@
             "Step 1 - Data",
             "By chart"
           ],
-          "text": "The project's data step shows the positions loaded for the as-of date by chart of accounts, so the two CD leaves and their balances appear under Liabilities › Deposits. No screenshot is in the guide yet.",
-          "pending": {
-            "path": [
-              "Project",
-              "Step 1 - Data",
-              "By chart"
-            ],
-            "text": "The Deposits rows for accounts 22100 and 22200, with their balances."
-          },
-          "capture": {
-            "menuPath": [
-              "Project",
-              "Step 1 - Data",
-              "By chart"
-            ],
-            "what": "The Liabilities › Deposits branch expanded to the leaves 22100 TD_RET_CD (50M) and 22200 TD_BROKERED (40M). Second shot: Assumption Library › Chart of accounts › Accounts filtered to the time deposit rows, showing the product group column.",
-            "crop": "From the Deposits heading row to the last CD leaf, all columns."
-          }
+          "text": "On the project's Step 1 - Data, By chart shows the positions loaded for the as-of date by chart of accounts: the two CD leaves are under Liabilities › Deposits, Retail CDs (2 records, 50.0M) under Retail › Time and Brokered CDs (1 record, 40.0M) under Wholesale › Brokered.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-time-deposits-positions.png",
+              "alt": "ILST project Step 1 - Data, By chart: Liabilities › Deposits expanded, Retail CDs selected with 2 records and a 50.0M balance, and Brokered CDs at 40.0M",
+              "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 1 - Data › By chart, Retail CDs (TD_RET_CD) selected. The values shown are one project; yours will differ."
+            },
+            {
+              "src": "assets/img/ilst-time-deposits-positions-accounts.png",
+              "alt": "ILST Chart of accounts, Accounts tab, filtered to the Time deposits accounts 201120, 201300 and 201310 and the leaves 22100 TD_RET_CD and 22200 TD_BROKERED",
+              "caption": "Screenshot from ILST: Assumption Library › Chart of accounts › Accounts, Version 3, showing only the Time deposits rows."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -271,28 +266,14 @@
             "Product group: Time deposits",
             "Early withdrawal"
           ],
-          "text": "One row per Time deposits leaf and day key, one column per scenario. Check the version picker at the top right: a run uses the version the project points to. No screenshot is in the guide yet.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Time deposits",
-              "Early withdrawal"
-            ],
-            "text": "The early withdrawal table for TD_RET_CD and TD_BROKERED, keys 1 to 365, all four scenarios."
-          },
-          "capture": {
-            "menuPath": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Time deposits",
-              "Early withdrawal"
-            ],
-            "what": "The Early withdrawal table on setup version 1103: both leaves, day keys 1, 30, 90 and 365, and the four scenario columns, with the version picker visible.",
-            "crop": "The table and its header, including the version picker at the top right."
-          }
+          "text": "Daily-key tables show the key days as columns (D1, D2 and so on) under each scenario chosen in the Scenarios picker, with one row per leaf; Transpose swaps rows and columns. Check the version picker at the top right: a run uses the version the project points to.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-time-deposits-early-withdrawal.png",
+              "alt": "ILST Assumption tables, Product group Time deposits, Early withdrawal tab, Version 3, Idiosyncratic: TD_BROKERED at 0% and TD_RET_CD at 0.1667%, 5%, 8% and 10% on D1, D30, D90 and D365",
+              "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Time deposits › Early withdrawal, Version 3, Idiosyncratic only (with all four scenarios chosen the grid is wider than the screen)."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -438,28 +419,14 @@
             "Product group: Time deposits",
             "Renewal"
           ],
-          "text": "One row per leaf, one column per scenario, with no day key. No screenshot is in the guide yet.",
-          "pending": {
-            "path": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Time deposits",
-              "Renewal"
-            ],
-            "text": "The renewal table for TD_RET_CD and TD_BROKERED, all four scenarios."
-          },
-          "capture": {
-            "menuPath": [
-              "Assumption Library",
-              "Assumption tables",
-              "Behaviour by Product",
-              "Product group: Time deposits",
-              "Renewal"
-            ],
-            "what": "The Renewal table on setup version 1103: TD_RET_CD and TD_BROKERED with the four scenario columns (and the UF_ rows if the screen shows them), with the version picker visible.",
-            "crop": "The table and its header, including the version picker at the top right."
-          }
+          "text": "One row per leaf, one column per scenario, with no key day (Interval: None). The Time deposits product group shows only the two CD leaves; the unsecured funding leaves are under Product group: Unsecured funding.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-time-deposits-renewal.png",
+              "alt": "ILST Assumption tables, Product group Time deposits, Renewal tab, Version 3: TD_BROKERED 90%, 50%, 0%, 0% and TD_RET_CD 95%, 85%, 75%, 70% in Base, Market-wide, Idiosyncratic and Combined",
+              "caption": "Screenshot from ILST: Assumption Library › Assumption tables › Behaviour by Product › Product group: Time deposits › Renewal, Version 3, all four scenarios."
+            }
+          ]
         },
         {
           "type": "excel",
@@ -614,24 +581,14 @@
             "Step 4 - Results",
             "Overview"
           ],
-          "text": "The results Overview shows the bank-wide totals per scenario, such as net outflows to day 30, which include the CD flows above. It has no per-leaf view yet. No screenshot is in the guide yet.",
-          "pending": {
-            "path": [
-              "Project",
-              "Step 4 - Results",
-              "Overview"
-            ],
-            "text": "The Overview for the latest run, with net outflows by scenario."
-          },
-          "capture": {
-            "menuPath": [
-              "Project",
-              "Step 4 - Results",
-              "Overview"
-            ],
-            "what": "The results Overview for project 401's latest run (Version 3), Idiosyncratic selected, showing net outflows to day 30 (2,176.1M).",
-            "crop": "The scenario selector and the summary cards or table with net outflows."
-          }
+          "text": "The results Overview shows the bank-wide totals per scenario, such as net outflows to day 30 (2,176.1M in Idiosyncratic, in Ratio by horizon), which include the CD flows above. It has no per-leaf view yet.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-results-overview.png",
+              "alt": "ILST project Step 4 - Results, Overview, run c7281bd1, Idiosyncratic chosen: headline tiles (30-day ratio 109.42%, 30-day surplus $204.9M, Reg YY buffer check $223.9M, survival horizon 47 days, lowest ratio 67.01% at 1-year), the cumulative chart and Ratio by horizon with cumulative net outflows 2,176.1 at 30 days",
+              "caption": "Screenshot from ILST: Projects › ILST answer-key run 17 Dec › Step 4 - Results › Overview, run c7281bd1 (Version 3), Idiosyncratic chosen. The values shown are one project; yours will differ."
+            }
+          ]
         },
         {
           "type": "excel",
