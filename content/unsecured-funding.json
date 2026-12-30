@@ -1,0 +1,681 @@
+{
+  "name": "Unsecured funding",
+  "title": "Unsecured funding · by product group",
+  "stepWord": "Tab",
+  "tabs": [
+    {
+      "key": "positions",
+      "label": "Positions",
+      "title": "Positions",
+      "kind": "position",
+      "subtitle": "What unsecured funding is in ILST, which accounts hold it, and every borrowing on them at the as-of date. The next two tabs are the input assumptions that change what these positions produce.",
+      "summary": "This is money the bank has borrowed without pledging collateral: overnight or short-term loans from other banks (fed funds) and the bonds the bank itself has issued. Each must be repaid when it matures, and in a stress the bank may also choose to buy back some of its own bonds. The next tabs decide how much is lent again at maturity and how much is bought back.",
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "Product group names: ILST Assumption Library › Chart of accounts › Accounts and REF_ASSUMPTION_PRODUCT_GROUP; 04-data-architecture/ilst-product-groupings.md; ILST_Data_Dictionary_v1.0.html (the BORROWINGS position file). 06-assumptions/mvp-assumption-catalog.md § 2.3 (M2) and § 4.8. Workbook: Data Input!A14:O43 and A75:I96; Unsecured Funding!A24:C30. Snowflake, Demo Acme dev: PROJECT, REF_SACCOUNTSETUP, VW_SETUP_LEAF and VW_ILST_BORROWING_POSITION_FACT, queried 29 Dec 2026."
+        }
+      ],
+      "parts": [
+        {
+          "type": "explain",
+          "title": "What unsecured funding is",
+          "paras": [
+            "In ILST, unsecured funding is any position on an Unsecured funding leaf: money the bank has borrowed with no collateral behind it, such as fed funds purchased from other banks and senior notes the bank has issued. A leaf is an account at the bottom of the chart of accounts. Every account has a product group, a fixed system list that tells ILST which assumption tables and mechanics the account can use; a leaf whose product group is Unsecured funding (PRODUCTGROUPID = 8 in REF_SACCOUNTSETUP) holds these borrowings, and each position is placed on a leaf by its account number (ILST_ACCOUNT_NUM). The accounts above them (202000 BORROWINGS, 202100 UNSECURED, 202110 FED_FUNDS and 202120 SENIOR_DEBT) carry the same product group but hold no positions.",
+            "Unsecured funding is a liability. The calc engine works out each borrowing's contractual principal and interest (catalog mechanic M1). ILST then applies the two assumptions REF_ASSUMPTION_PRODUCT_GROUP links to product group 8: renewal, the share lent again at maturity, and debt buyback, the share of the bank's own debt it buys back before maturity.",
+            "In Demo Acme (project 401, setup version 1103, which ILST shows as Version 3) two leaves have the Unsecured funding product group, with one borrowing each. This is an example: your chart of accounts has its own leaves."
+          ],
+          "table": {
+            "columns": [
+              "Account",
+              "Leaf",
+              "Title",
+              "Sits under",
+              "Positions in Demo Acme"
+            ],
+            "rows": [
+              [
+                "24100",
+                "UF_FED_FUNDS",
+                "Fed funds purchased",
+                "UNSECURED › FED_FUNDS",
+                "UF001: 100M at 4.3% from a bank, borrowed 29 Sep, due Saturday 3 Oct 2026 (day 3; paid Monday 5 Oct, day 5), interest at maturity"
+              ],
+              [
+                "24200",
+                "UF_SENIOR_DEBT",
+                "Senior notes issued",
+                "UNSECURED › SENIOR_DEBT",
+                "DEBT001: 300M at 5%, issued 15 Mar 2024, due 15 Mar 2029 (beyond the one-year horizon), interest twice a year; the bank is the primary market maker in it (PRIMARY_MARKET_MAKER_FLAG = Y)"
+              ]
+            ],
+            "widths": [
+              "10%",
+              "16%",
+              "17%",
+              "17%",
+              "40%"
+            ]
+          },
+          "after": "The product group's name: ILST's Chart of accounts screen calls group 8 Unsecured funding. The data dictionary describes the BORROWINGS position file (ProductType1 Firm Borrowing for UF001 and Firm Issued Debt for DEBT001) but doesn't name the product groups. Neither position has a counterparty in Demo Acme."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Chart of accounts",
+            "Accounts"
+          ],
+          "text": "The borrowings come from the bank's position file for the project's as-of date; on the project's Step 1 - Data, By chart shows the records and balance on each account. Which leaves hold unsecured funding is set in Assumption Library › Chart of accounts › Accounts: in the setup version the project uses, the Product Group column says Unsecured funding for 24100, 24200 and the four accounts above them. ILST doesn't show the primary market maker flag, which matters for the buyback, on these screens.",
+          "pending": {
+            "path": [
+              "Assumption Library",
+              "Chart of accounts",
+              "Accounts"
+            ],
+            "text": "Version 3, filtered to the Unsecured funding rows: title, account number, mnemonic, Product Group and parent."
+          },
+          "capture": {
+            "menuPath": "Assumption Library › Chart of accounts › Accounts (Version 3)",
+            "what": "The Accounts grid on the Unsecured funding rows: 202000 BORROWINGS, 202100 UNSECURED, 202110 FED_FUNDS, 202120 SENIOR_DEBT, 24100 UF_FED_FUNDS and 24200 UF_SENIOR_DEBT, with the Product Group column reading Unsecured funding.",
+            "crop": "The grid header and those six rows only."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook has the positions and the chart of accounts on the Data Input tab, and its Unsecured Funding tab copies the two borrowings. Amounts are $M. The workbook doesn't carry the primary market maker flag; its buyback note (Unsecured Funding!A3) says the bank is the market maker.",
+          "items": [
+            {
+              "image": "assets/img/unsecured-funding-xl-positions.png",
+              "alt": "Excel Data Input A14:O43 (unused rows and columns hidden): UF001 and DEBT001 with account, leaf, face, coupon, issue and maturity dates and payment frequency",
+              "cells": [
+                {
+                  "cell": "Data Input!A42:C43",
+                  "holds": "UF001 and DEBT001 with AccountNum and leaf (24100 UF_FED_FUNDS, 24200 UF_SENIOR_DEBT)."
+                },
+                {
+                  "cell": "Data Input!G42:G43",
+                  "holds": "CurrFace: 100.0 and 300.0."
+                },
+                {
+                  "cell": "Data Input!I42:K43",
+                  "holds": "Coupon (4.3% and 5.0%), issue date and maturity date (3 Oct 2026 and 15 Mar 2029)."
+                },
+                {
+                  "cell": "Data Input!O42:O43",
+                  "holds": "Principal payment: at maturity for the fed funds, semiannual for the notes."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/unsecured-funding-xl-chart.png",
+              "alt": "Excel Data Input A75:I96 (rows 76 to 94 hidden): the chart of accounts rows for UF_FED_FUNDS and UF_SENIOR_DEBT",
+              "cells": [
+                {
+                  "cell": "Data Input!A95:C96",
+                  "holds": "The two Unsecured funding leaves: account number, leaf and name."
+                },
+                {
+                  "cell": "Data Input!F95:F96",
+                  "holds": "Product tab: Unsecured Funding, the product group ILST sets on these accounts."
+                }
+              ]
+            }
+          ],
+          "notPictured": [
+            {
+              "cell": "Unsecured Funding!A24:C30",
+              "holds": "The tab's copy of the two positions and the balance per leaf (100 and 300)."
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query P1 lists every borrowing on an Unsecured funding leaf at the as-of date in params, from the project's position load: the leaf, account, SEC_ID, product types, counterparty, balance, coupon, dates, days to maturity, interest frequency and next interest date, and the primary market maker flag. It shows the positions as loaded and works nothing out. Set leaf or sec_id in params to narrow it; NULL shows all.",
+          "query": "unsecured-funding-p-positions",
+          "after": "Default rows (Demo Acme, as of 2026-09-30): 2. UF001 on UF_FED_FUNDS (3 days to maturity) and DEBT001 on UF_SENIOR_DEBT (897 days; next interest 15 Mar 2027). With leaf = UF_SENIOR_DEBT or sec_id = DEBT001: 1.",
+          "tables": [
+            "PROJECT",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LEAF",
+            "VW_ILST_BORROWING_POSITION_FACT"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "renewal",
+      "label": "Renewal",
+      "title": "Renewal",
+      "kind": "assumption",
+      "subtitle": "The share of each maturing unsecured borrowing that is lent again, by leaf and scenario.",
+      "summary": "When a short-term loan from another bank comes due, the lender may lend the money again. This setting says how much of each maturing loan is lent again in each scenario; the rest is cash the bank has to repay. In the bank's own stress, unsecured lenders are assumed to stop lending first.",
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 2.3 (M2) and § 4.8. Workbook: Unsecured Funding!A3, A7:B9 and A43:G54; Institution!A23:G23. Snowflake, Demo Acme dev: VW_SETUP_LOOKUP_DATA and LOOKUP_SETUP (ILST_RENEW), REF_ASSUMPTION_PRODUCT_GROUP and RES_LEAF_DAILY for run c7281bd1 (project 401, Version 3, finished 22 Dec 2026), queried 29 Dec 2026."
+        }
+      ],
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "Renewal (assumption table ILST_RENEW, Renewal in ILST) is one value per leaf and scenario, with no day keys: a per-period % of whatever matures. ILST applies it once, on the business day the borrowing is repaid: the run books the repayment as a PRINCIPAL outflow and the part lent again as a RENEWAL inflow on the same day. It is not re-rolled each day. The same table holds the time deposit leaves (Time deposits page); for Unsecured funding it matters only where something matures inside the horizon, which in Demo Acme is the fed funds.",
+            "Demo Acme's values in Version 3, which the latest run used:"
+          ],
+          "formula": [
+            "Renewed[leaf, day] = principal repaid[leaf, day] × renewal %[scenario, leaf]"
+          ],
+          "table": {
+            "columns": [
+              "Leaf",
+              "Base",
+              "Market-wide",
+              "Idiosyncratic",
+              "Combined"
+            ],
+            "rows": [
+              [
+                "UF_FED_FUNDS",
+                "95%",
+                "25%",
+                "0%",
+                "0%"
+              ],
+              [
+                "UF_SENIOR_DEBT",
+                "0%",
+                "0%",
+                "0%",
+                "0%"
+              ]
+            ],
+            "widths": [
+              "36%",
+              "16%",
+              "16%",
+              "16%",
+              "16%"
+            ]
+          },
+          "example": "The evidence it changes results (latest Demo Acme run): UF001's 100M is repaid on day 5 in every scenario, and the run books a RENEWAL inflow of 95M in Base and 25M in Market-wide, exactly 95% and 25%; Idiosyncratic and Combined have no renewal row, so the full 100M goes out. The senior notes mature after the horizon, so their 0% has nothing to apply to.",
+          "listTitle": "Found but not documented here",
+          "list": [
+            "The workbook files fed funds renewal on its Time Deposits tab (Unsecured Funding!A7) and shows only the Idiosyncratic value, 0%."
+          ]
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Assumption tables",
+            "Behaviour by Product",
+            "Renewal"
+          ],
+          "text": "In the setup version, Assumption tables lists each table by its display name; Renewal is ILST_RENEW, one value per leaf (no day keys), LOW, per period, in %. Pick the scenario to see the fed funds, senior notes and time deposit leaves. The tab name is from the Securities captures and may differ; the capture will confirm it.",
+          "pending": {
+            "path": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Renewal"
+            ],
+            "text": "Version 3, Base: UF_FED_FUNDS 95%, UF_SENIOR_DEBT 0%."
+          },
+          "capture": {
+            "menuPath": "Assumption Library › Assumption tables › Behaviour by Product › Renewal (Version 3, Base)",
+            "what": "The Renewal table with the UF_FED_FUNDS (95%) and UF_SENIOR_DEBT (0%) rows; Base is chosen because it is the scenario with a non-zero value.",
+            "crop": "The table title, settings and the two unsecured rows; the time deposit rows may stay if they sit between."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook works Idiosyncratic only, where fed funds renew 0%, so the renewal line is zero at every horizon, as in the run's Idiosyncratic scenario.",
+          "items": [
+            {
+              "image": "assets/img/unsecured-funding-xl-tables.png",
+              "alt": "Excel Unsecured Funding A9:E19: the fed funds renewal value and the buyback table with its settings and day keys",
+              "cells": [
+                {
+                  "cell": "Unsecured Funding!A9:B9",
+                  "holds": "UF_FED_FUNDS: % renewed (ILST_RENEW), Idiosyncratic: 0."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/unsecured-funding-xl-applies.png",
+              "alt": "Excel Unsecured Funding A36:G54 (rows 38 to 42 and 47 to 50 hidden): calc-engine maturity, then renewed, maturities and bought back by horizon, and the key totals",
+              "cells": [
+                {
+                  "cell": "Unsecured Funding!A37:G37",
+                  "holds": "The calc engine's fed funds maturity: 100 from 7 days."
+                },
+                {
+                  "cell": "Unsecured Funding!A44:G45",
+                  "holds": "Fed funds renewed 0 and total maturities 100."
+                },
+                {
+                  "cell": "Unsecured Funding!A52:G53",
+                  "holds": "Key totals for the Institution tab: maturities out 100, renewed in 0."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query A1 lists the renewal % for each version, scenario and Unsecured funding leaf: the value entered, the value that applies (a blank counts as 0), and, on the version the latest run used, what that run repaid, what it renewed, the % that makes and the business day. version_name and scenario_name come first; set them in params by name; NULL shows all. leaf narrows it the same way.",
+          "query": "unsecured-funding-a-renewal",
+          "after": "Default rows: 16 (2 versions × 4 scenarios × 2 leaves). On Version 3, UF_FED_FUNDS shows 100,000,000 repaid on day 5 and 95,000,000, 25,000,000, 0 and 0 renewed: PCT_IN_RUN equals PCT_APPLIED in every scenario. UF_SENIOR_DEBT has no repayment in the horizon. Version 2 holds the same values.",
+          "tables": [
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LOOKUP_DATA",
+            "PROJECT_RUN",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "buyback",
+      "label": "Debt buyback",
+      "title": "Debt buyback",
+      "kind": "assumption",
+      "subtitle": "The share of the bank's own debt it buys back before maturity in a stress, cumulative by day key, by leaf and scenario.",
+      "summary": "A bank that makes the market in its own bonds may buy some of them back in a stress, to support their price and its name. This setting says how much of the bonds outstanding is bought back by each day in each scenario. Every bond bought back is cash paid out years before it was due.",
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 2.3 (M2) and § 4.8; Reg WW § 249.32(i) and FR 2052a S.L.4 as cited in the workbook. Workbook: Unsecured Funding!A3, A11:E19, A43:G54 and A58:G90; Institution!A15:G15. Snowflake, Demo Acme dev: VW_SETUP_LOOKUP_DATA and LOOKUP_SETUP (ILST_BUYBACK), VW_RUN_POSITION, VW_RUN_BUSINESS_DAY and RES_LEAF_DAILY for run c7281bd1 (project 401, Version 3, finished 22 Dec 2026), queried 29 Dec 2026."
+        }
+      ],
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "Debt buyback (assumption table ILST_BUYBACK, Debt buyback in ILST) is entered per leaf and scenario on day keys, as a cumulative % of the debt outstanding bought back by that day, with straight-line (LINEAR) interpolation between keys. Each day the run buys back the change in the cumulative % times the balance, as a BUYBACK outflow; amounts due on a weekend or holiday are paid on the next business day. It applies to debt maturing after the horizon, where the bank is the primary market maker in it; the workbook cites Reg WW § 249.32(i): 3% for non-structured debt.",
+            "Demo Acme's values in Version 3, which the latest run used (cumulative % by day):"
+          ],
+          "formula": [
+            "Bought back on day d = (cumulative %[d] − cumulative %[d − 1]) × balance outstanding"
+          ],
+          "table": {
+            "columns": [
+              "Leaf · day key",
+              "Base",
+              "Market-wide",
+              "Idiosyncratic",
+              "Combined"
+            ],
+            "rows": [
+              [
+                "UF_SENIOR_DEBT · day 1",
+                "0%",
+                "0%",
+                "0.1%",
+                "0.1%"
+              ],
+              [
+                "UF_SENIOR_DEBT · day 30",
+                "0%",
+                "0%",
+                "3%",
+                "3%"
+              ],
+              [
+                "UF_SENIOR_DEBT · day 365",
+                "0%",
+                "0%",
+                "3%",
+                "3%"
+              ],
+              [
+                "UF_FED_FUNDS · days 1, 30, 365",
+                "0%",
+                "0%",
+                "0%",
+                "0%"
+              ]
+            ],
+            "widths": [
+              "36%",
+              "16%",
+              "16%",
+              "16%",
+              "16%"
+            ]
+          },
+          "example": "The evidence it changes results (latest Demo Acme run): in Idiosyncratic and Combined the run buys back 300,000 on day 1 (0.1% of 300M) and 9,000,000 by day 30 (3%), 300,000 a calendar day paid over 21 business days (900,000 on Monday 5 Oct for the weekend, 1,200,000 on Tuesday 13 Oct after the Columbus Day weekend), and nothing after day 30, where the cumulative % stays at 3%. Base and Market-wide, at 0%, have no buyback rows.",
+          "listTitle": "Found but not documented here",
+          "list": [
+            "Whether ILST checks PRIMARY_MARKET_MAKER_FLAG before buying back: DEBT001 carries Y, so the run can't show what happens without it."
+          ]
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Assumption tables",
+            "Behaviour by Product",
+            "Debt buyback"
+          ],
+          "text": "In the setup version, Assumption tables lists each table by its display name; Debt buyback is ILST_BUYBACK, set up with daily keys, LINEAR interpolation and cumulative accumulation, in %. Pick the scenario to see one row per leaf and day key. The tab name is from the Securities captures and may differ; the capture will confirm it.",
+          "pending": {
+            "path": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Debt buyback"
+            ],
+            "text": "Version 3, Idiosyncratic: UF_SENIOR_DEBT 0.1% at day 1, 3% at days 30 and 365."
+          },
+          "capture": {
+            "menuPath": "Assumption Library › Assumption tables › Behaviour by Product › Debt buyback (Version 3, Idiosyncratic)",
+            "what": "The Debt buyback table with its settings (daily keys, LINEAR, cumulative, %) and the UF_SENIOR_DEBT and UF_FED_FUNDS rows at day keys 1, 30 and 365.",
+            "crop": "The table title, settings and the leaf rows."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook works Base and Idiosyncratic, with its first key at day 0 (0%) where ILST stores day 1 (0.1%, the straight-line value for day 1). It buys back 0.3 every calendar day; the run pays the same 9.0 by day 30 on business days only, so both have 0.3 overnight, 2.1 by day 7 and 9.0 by day 30.",
+          "items": [
+            {
+              "image": "assets/img/unsecured-funding-xl-tables.png",
+              "alt": "Excel Unsecured Funding A9:E19: the fed funds renewal value and the buyback table ILST_BUYBACK with its settings and day keys",
+              "cells": [
+                {
+                  "cell": "Unsecured Funding!B11",
+                  "holds": "The table: ILST_BUYBACK, mechanic M2."
+                },
+                {
+                  "cell": "Unsecured Funding!B13:E13",
+                  "holds": "Its settings: daily keys, LINEAR, cumulative, %."
+                },
+                {
+                  "cell": "Unsecured Funding!A15:E17",
+                  "holds": "UF_SENIOR_DEBT: 0% at day 0, 3% at days 30 and 365 in Idiosyncratic; 0% in Base."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/unsecured-funding-xl-daily.png",
+              "alt": "Excel Unsecured Funding A58:G90: daily detail, days 0 to 31, with the fed funds maturity, the buyback table value and the notes bought back each day",
+              "cells": [
+                {
+                  "cell": "Unsecured Funding!C62",
+                  "holds": "The fed funds maturity, 100, on day 3 (a Saturday; the run pays it on day 5)."
+                },
+                {
+                  "cell": "Unsecured Funding!E60:F89",
+                  "holds": "The buyback table value by day (0.1% on day 1 to 3.0% on day 30) and 0.3 bought back each day."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/unsecured-funding-xl-applies.png",
+              "alt": "Excel Unsecured Funding A36:G54 (rows 38 to 42 and 47 to 50 hidden): renewed, maturities and senior notes bought back by horizon, and the key totals",
+              "cells": [
+                {
+                  "cell": "Unsecured Funding!A46:G46",
+                  "holds": "Senior notes bought back: 0.3 overnight, 2.1 at 7 days, 9.0 from 30 days."
+                },
+                {
+                  "cell": "Unsecured Funding!A54:G54",
+                  "holds": "The key total for the Institution tab: 9.0."
+                }
+              ]
+            }
+          ],
+          "notPictured": [
+            {
+              "cell": "Unsecured Funding!A91:G424",
+              "holds": "The daily detail from day 32 to day 365 (no further buyback)."
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query A2 lists the debt buyback for each version, scenario, Unsecured funding leaf and day key: the cumulative % entered, and, on the version the latest run used, the leaf's balance in the run, the amount that % gives, what the run bought back by that day and on how many business days. version_name and scenario_name come first; set them in params by name; NULL shows all. leaf narrows it the same way.",
+          "query": "unsecured-funding-a-buyback",
+          "after": "Default rows: 48 (2 versions × 4 scenarios × 2 leaves × 3 day keys). On Version 3, UF_SENIOR_DEBT in Idiosyncratic and Combined shows EXPECTED_BY_KEY_DAY 300,000, 9,000,000 and 9,000,000 against BOUGHT_BACK_IN_RUN_BY_KEY_DAY 300,000, 9,000,000 and 9,000,000 (1, 21 and 21 business days). Every other row is 0.",
+          "tables": [
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LOOKUP_DATA",
+            "PROJECT_RUN",
+            "VW_RUN_POSITION",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "results",
+      "label": "Results",
+      "title": "Results",
+      "kind": "results",
+      "subtitle": "Every result the run produces from unsecured funding, where it appears in ILST, the Excel worked example and Snowflake, and how to check it.",
+      "summary": "This tab shows what a run produces from the bank's unsecured borrowings: the loans repaid, the part lent again, the bonds bought back and the interest. Together they add to the bank's outflows in each scenario, which the headline ratio and survival day are measured against. For each result it shows where to find it in ILST, in the Excel worked example and in Snowflake.",
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 2.3 (M2) and § 4.8 and § 5; 05-application-architecture/results-and-reporting.md. Snowflake, Demo Acme dev: RES_LEAF_DAILY, VW_RUN_BUSINESS_DAY, RES_SUMMARY and RES_FUNDING for run c7281bd1 (project 401, Version 3, finished 22 Dec 2026), queried 29 Dec 2026. ILST dev, project 401: Step 4 - Results, Overview (the Securities page captures). Workbook: Institution!A4:H31; Results!A71:I89; Unsecured Funding!A51:G54."
+        }
+      ],
+      "parts": [
+        {
+          "type": "explain",
+          "title": "What the run produces from unsecured funding",
+          "paras": [
+            "The run stores each flow in RES_LEAF_DAILY by leaf, line and business day: principal (PRINCIPAL outflow) and interest (INTEREST outflow) from the calc engine, and the part renewed (RENEWAL inflow) and bonds bought back (BUYBACK outflow) from ILST's assumptions. They go into the daily outflows and inflows (RES_DAILY), so they feed the net outflows, ratio, surplus and survival day of every scenario. Figures are the latest Demo Acme run's (Version 3), Idiosyncratic unless noted.",
+            "All four scenarios, net outflow from unsecured funding by day 30 (principal plus interest plus buyback less renewed): Base 5.0M, Market-wide 75.0M, Idiosyncratic 109.0M, Combined 109.0M. The senior notes' interest, 7.5M on 15 Mar 2027 (day 166) and 7.5M on 15 Sep 2027 (day 350), adds 15.0M by one year in every scenario."
+          ],
+          "table": {
+            "columns": [
+              "Result",
+              "What it means",
+              "Demo Acme, Idiosyncratic",
+              "Query"
+            ],
+            "rows": [
+              [
+                "Principal repaid",
+                "Each borrowing's face, on the business day it matures.",
+                "100.0M on day 5 (UF001, due Saturday 3 Oct)",
+                "R1, R2"
+              ],
+              [
+                "Renewed",
+                "The part lent again, from renewal. An inflow on the same day.",
+                "None (0%); 95.0M in Base, 25.0M in Market-wide",
+                "R1, R2, A1"
+              ],
+              [
+                "Bought back",
+                "The change in the cumulative buyback % times the notes outstanding.",
+                "0.3M overnight, 2.1M by day 7, 9.0M by day 30 and after",
+                "R1, R2, A2"
+              ],
+              [
+                "Interest",
+                "Interest paid on its dates. The workbook leaves it out.",
+                "0.05M on day 5 (fed funds); 7.5M on days 166 and 350 (senior notes)",
+                "R1, R2"
+              ],
+              [
+                "Net outflow from unsecured funding",
+                "Principal plus interest plus buyback less renewed.",
+                "109.0M by day 30, of the run's 2,176.1M net outflows (RES_SUMMARY.NET_OUTFLOWS_30)",
+                "R1"
+              ],
+              [
+                "Funding concentration",
+                "The as-of funding balance by counterparty. No scenario.",
+                "UF001 and DEBT001 have no counterparty: they are in the 700.0M unattributed (4.58% of 15,290.0M)",
+                "Secured funding R3"
+              ]
+            ],
+            "widths": [
+              "18%",
+              "34%",
+              "34%",
+              "14%"
+            ]
+          },
+          "listTitle": "Found in the run but not documented here",
+          "list": [
+            "RES_LEAF_DAILY.PRODUCT: 'ce' on principal and interest (the calc engine), 'unsecured_funding' on renewal and buyback. It only labels where a row came from.",
+            "RUN_DIAGNOSTIC: none of the run's warnings is about unsecured funding."
+          ]
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Project",
+            "Step 4 - Results",
+            "Overview"
+          ],
+          "text": "ILST shows the headline results only. Flows by leaf or product group aren't on any results screen yet (the Breakdown and Liquidity walk pages in 05-application-architecture/results-and-reporting.md aren't built). Unsecured funding is inside Net Outflows in the Compare table, in the cumulative net outflows of Ratio by horizon and in the chart's red line, without its own row. Use Snowflake (part 4) to see it.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-sec-results-compare.png",
+              "alt": "ILST Step 4 - Results, Overview, All Scenarios - Compare: resources, net outflows, ratio, surplus and survival horizon for the four scenarios",
+              "caption": "Screenshot from ILST: Step 4 - Results › Overview, All Scenarios - Compare. Net Outflows includes the unsecured funding repaid and bought back, less what renewed."
+            },
+            {
+              "src": "assets/img/ilst-sec-results-horizon.png",
+              "alt": "ILST Overview, Idiosyncratic: Ratio by horizon with cumulative resources, net outflows, ratio and surplus at each horizon",
+              "caption": "Screenshot from ILST: Ratio by horizon, Idiosyncratic. Unsecured funding is part of the cumulative net outflows; it has no row of its own."
+            }
+          ],
+          "table": {
+            "columns": [
+              "Result",
+              "Where ILST shows it"
+            ],
+            "rows": [
+              [
+                "Principal repaid, renewed, bought back, interest",
+                "Not shown by leaf or product group. Inside Net Outflows (Compare table) and cumulative net outflows (Ratio by horizon)."
+              ],
+              [
+                "Net outflow from unsecured funding",
+                "Not shown on its own."
+              ],
+              [
+                "Funding concentration",
+                "Not found on Step 4 - Results."
+              ]
+            ],
+            "widths": [
+              "32%",
+              "68%"
+            ]
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook works Idiosyncratic only and leaves interest out (Data Input!C7 = No). Its fed funds maturity falls on day 3, a Saturday, where the run pays on day 5; both are inside 7 days, so every horizon ties: maturities 100.0 from 7 days, renewed 0, bought back 0.3, 2.1 and 9.0.",
+          "items": [
+            {
+              "image": "assets/img/unsecured-funding-xl-institution.png",
+              "alt": "Excel Institution A4:H31 (other rows hidden): fed funds maturities, senior notes bought back, fed funds renewed and net outflows by horizon",
+              "cells": [
+                {
+                  "cell": "Institution!B14:G14",
+                  "holds": "Fed funds maturities: 100.0 from 7 days."
+                },
+                {
+                  "cell": "Institution!B15:G15",
+                  "holds": "Senior notes bought back: 0.3, 2.1, then 9.0 from 30 days."
+                },
+                {
+                  "cell": "Institution!B23:G23",
+                  "holds": "Fed funds renewed: 0 at every horizon."
+                },
+                {
+                  "cell": "Institution!B31:G31",
+                  "holds": "Net outflows for the whole bank (2,255.4 at 30 days), which these feed."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/unsecured-funding-xl-results.png",
+              "alt": "Excel Results A71:I89 (rows 72 to 87 hidden): fed funds purchased and senior notes bought back, balance, outflow by horizon and % of balance by 30 days",
+              "cells": [
+                {
+                  "cell": "Results!B88:I88",
+                  "holds": "Fed funds purchased: balance 100, 100 out from 7 days, 100% by 30 days."
+                },
+                {
+                  "cell": "Results!B89:I89",
+                  "holds": "Senior notes bought back: balance 300, 9.0 by 30 days, 3%."
+                }
+              ]
+            }
+          ],
+          "notPictured": [
+            {
+              "cell": "Unsecured Funding!A51:G54",
+              "holds": "The tab's key totals (pictured on the Renewal and Debt buyback tabs)."
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "One query per result, on the latest finished run (set version_name to pick the latest run on a version). Each starts with project_id, scenario_name and version_name in params, and shows the version and scenario names first. Funding concentration is the Secured funding page's R3.",
+          "table": {
+            "columns": [
+              "Result",
+              "Query",
+              "Default rows (Demo Acme)"
+            ],
+            "rows": [
+              [
+                "Principal, renewed, bought back and interest by scenario and horizon, with the Excel cell",
+                "R1 Unsecured funding flows by scenario and horizon",
+                "16 (Base and Market-wide 4 lines each with renewal; Idiosyncratic and Combined 4 with buyback)"
+              ],
+              [
+                "The same flows, raw, by day",
+                "R2 Unsecured funding flows: raw daily rows",
+                "60 (25 each in Idiosyncratic and Combined, 5 each in Base and Market-wide)"
+              ],
+              [
+                "Funding concentration",
+                "R3 Funding concentration (Secured funding page)",
+                "11"
+              ]
+            ],
+            "widths": [
+              "44%",
+              "36%",
+              "20%"
+            ]
+          },
+          "queries": [
+            "unsecured-funding-r-summary",
+            "unsecured-funding-r-daily",
+            "secured-funding-r-concentration"
+          ],
+          "after": "R1's Idiosyncratic rows put the run beside the workbook: PRINCIPAL 100.0 from 7 days ties with Institution!C14:G14, and BUYBACK 0.3, 2.1 and 9.0 with B15:D15. There is no Idiosyncratic RENEWAL row, matching Institution!B23:G23 at 0. INTEREST has no workbook cell; the fed funds interest (47,778) rounds to 0.0M.",
+          "tables": [
+            "PROJECT_RUN",
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "RES_LEAF_DAILY",
+            "VW_RUN_BUSINESS_DAY",
+            "RES_FUNDING",
+            "RES_SUMMARY"
+          ]
+        }
+      ]
+    }
+  ]
+}
