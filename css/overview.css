@@ -1,6 +1,7 @@
 .ovw-main{display:flex;flex-direction:column;gap:24px;overflow:hidden}
 /* ILST guide overview: reservoir infographic + report view */
 .ovw-scale{width:100%;overflow:hidden}
+#overview--report{scroll-margin-top:calc(var(--top-h) + 12px)}
 
 .ovw-res a{color:#2f6690;text-decoration:none}.ovw-res a:hover{color:#1a2942;text-decoration:underline}
 .ovw-res .res{font-size:11.5px;color:#4d6377}
@@ -11,17 +12,17 @@
 
 
 .ovw-rep a{color:#2f6690;text-decoration:none}.ovw-rep a:hover{color:#1a2942;text-decoration:underline}
-.rp{width:100%;min-width:980px;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;color:#424242}
-.rp th,.rp td{padding:6px 10px;border-bottom:1px solid #eaeced;text-align:center;font-weight:400}
-.rp th[scope=row]{text-align:left}
-.rp thead th{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#4d6377;border-bottom:2px solid #132a43}
-.rp tr.grp th,.rp tr.grp td{background:#f7f9fc;color:#132a43;font-weight:700}
-.rp tfoot th,.rp tfoot td{background:#edf4fc;color:#132a43;font-weight:700;border-bottom:0}
-.rp tbody tr:hover th,.rp tbody tr:hover td{background:#edf2f9}
-.g,.a{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.a{padding-left:20px}
-.dm{color:#b45309;font-size:11px}.n{font-size:12px;font-weight:400;color:#4d6377;margin-left:6px}.rl{margin-left:auto;font-size:11.5px;font-weight:600}
-.c{display:inline-block;min-width:36px;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;line-height:18px}
-.src{background:#d3ebe8;color:#0f5f58}.inf{background:#dbe8f5;color:#2c5a8a}.out{background:#fdf1e2;color:#9a4508}.red{background:#fff;color:#9a4508;border:1px dashed #e0a96d}
-.tsrc{background:#0f766e;color:#fff}.tinf{background:#2c5a8a;color:#fff}.tout{background:#b45309;color:#fff}.pct{background:#1a2942;color:#fff}
-.posl{background:#fff;color:#2f6690;border:1px solid #c8d0dc}.posl:hover{border-color:#4d6377;text-decoration:none}
-.none{color:#a6b3bf}
+.ovw-main .rp{width:100%;min-width:980px;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px;color:#424242}
+.ovw-main .rp th,.ovw-main .rp td{padding:6px 10px;border-bottom:1px solid #eaeced;text-align:center;font-weight:400}
+.ovw-main .rp th[scope=row]{text-align:left}
+.ovw-main .rp thead th{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#4d6377;border-bottom:2px solid #132a43}
+.ovw-main .rp tr.grp th,.ovw-main .rp tr.grp td{background:#f7f9fc;color:#132a43;font-weight:700}
+.ovw-main .rp tfoot th,.ovw-main .rp tfoot td{background:#edf4fc;color:#132a43;font-weight:700;border-bottom:0}
+.ovw-main .rp tbody tr:hover th,.ovw-main .rp tbody tr:hover td{background:#edf2f9}
+.ovw-main .g,.ovw-main .a{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ovw-main .a{padding-left:20px}
+.ovw-main .dm{color:#b45309;font-size:11px}.ovw-main .n{font-size:12px;font-weight:400;color:#4d6377;margin-left:6px}.ovw-main .rl{margin-left:auto;font-size:11.5px;font-weight:600}
+.ovw-main .c{display:inline-block;min-width:36px;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;line-height:18px}
+.ovw-main .src{background:#d3ebe8;color:#0f5f58}.ovw-main .inf{background:#dbe8f5;color:#2c5a8a}.ovw-main .out{background:#fdf1e2;color:#9a4508}.ovw-main .red{background:#fff;color:#9a4508;border:1px dashed #e0a96d}
+.ovw-main .tsrc{background:#0f766e;color:#fff}.ovw-main .tinf{background:#2c5a8a;color:#fff}.ovw-main .tout{background:#b45309;color:#fff}.ovw-main .pct{background:#1a2942;color:#fff}
+.ovw-main .posl{background:#fff;color:#2f6690;border:1px solid #c8d0dc}.ovw-main .posl:hover{border-color:#4d6377;text-decoration:none}
+.ovw-main .none{color:#a6b3bf}
