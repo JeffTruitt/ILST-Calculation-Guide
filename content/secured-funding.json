@@ -1,0 +1,580 @@
+{
+  "name": "Secured funding",
+  "title": "Secured funding · by product group",
+  "stepWord": "Tab",
+  "tabs": [
+    {
+      "key": "positions",
+      "label": "Positions",
+      "title": "Positions",
+      "kind": "position",
+      "subtitle": "What secured funding is in ILST, which accounts hold it, and every borrowing on them at the as-of date, with the collateral pledged to each. The next tab is the input assumption that changes what these positions produce.",
+      "summary": "This is money the bank has borrowed against collateral: an advance from the Federal Home Loan Bank backed by mortgages, and short repurchase agreements backed by Treasuries. Each borrowing must be repaid on its maturity date, and that repayment is where its stress outflow comes from. The next tab decides how much of it the lender is assumed to lend again.",
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "Product group names: ILST Assumption Library › Chart of accounts › Accounts (Product Group column) and REF_ASSUMPTION_PRODUCT_GROUP; 04-data-architecture/ilst-product-groupings.md; ILST_Data_Dictionary_v1.0.html (the BORROWINGS position file). 06-assumptions/mvp-assumption-catalog.md § 4.7. Workbook: Data Input!A14:X41 and A75:I94; Secured Funding!A28:G43. Snowflake, Demo Acme dev: PROJECT, REF_SACCOUNTSETUP, VW_SETUP_LEAF, VW_ILST_BORROWING_POSITION_FACT, VW_ILST_INVESTMENT_POSITION_FACT and VW_ILST_LOAN_POSITION_FACT, queried 29 Dec 2026."
+        }
+      ],
+      "parts": [
+        {
+          "type": "explain",
+          "title": "What secured funding is",
+          "paras": [
+            "In ILST, secured funding is any position on a Secured funding leaf: money the bank has borrowed and backed with collateral, such as Federal Home Loan Bank (FHLB) advances and repurchase agreements (repos). A leaf is an account at the bottom of the chart of accounts. Every account has a product group, a fixed system list that tells ILST which assumption tables and mechanics the account can use; a leaf whose product group is Secured funding (PRODUCTGROUPID = 7 in REF_SACCOUNTSETUP) holds these borrowings, and each position is placed on a leaf by its account number (ILST_ACCOUNT_NUM). The accounts above them (202200 SECURED, 202210 FHLB, 202220 REPO) carry the same product group but hold no positions; they only add results up.",
+            "Secured funding is a liability. The calc engine works out each borrowing's contractual repayment, principal and interest, on its maturity date (catalog mechanic M1). ILST then applies the one assumption this product group has, the roll % at maturity (next tab; REF_ASSUMPTION_PRODUCT_GROUP links only ILST_SECURED_ROLL to product group 7). The collateral is the bank's own securities and loans that name the borrowing in PLEDGED_TO_FUNDING_ID; being pledged, they are not in the buffer or the monetization walk.",
+            "In Demo Acme (project 401, setup version 1103, which ILST shows as Version 3) two leaves have the Secured funding product group, with three borrowings. ILST puts the reverse repo leaf SF_REVREPO_AGY (14100) in Secured lending (product group 12), although the Excel workbook lists it on its Secured Funding tab: it is on the Secured lending page. This is an example: your chart of accounts has its own leaves."
+          ],
+          "table": {
+            "columns": [
+              "Account",
+              "Leaf",
+              "Title",
+              "Sits under",
+              "Positions in Demo Acme"
+            ],
+            "rows": [
+              [
+                "23100",
+                "SF_FHLB_ADV",
+                "FHLB advances",
+                "SECURED › FHLB",
+                "FHLB001: 500M at 4.5% from the Federal Home Loan Bank of Dallas, due 5 Oct 2026 (day 5), backed by the LN002 residential mortgages (1,282.5M)"
+              ],
+              [
+                "23200",
+                "SF_REPO_UST",
+                "Repo borrowing on Treasuries",
+                "SECURED › REPO",
+                "REPO001: 200M at 4.3%, due 2 Oct 2026 (day 2), backed by SEC007 Treasuries (204M). REPO002: 100M at 4.4%, due Saturday 14 Nov 2026 (day 45, paid Monday 16 Nov, day 47), backed by SEC008 Treasuries (102M)"
+              ]
+            ],
+            "widths": [
+              "10%",
+              "16%",
+              "18%",
+              "16%",
+              "40%"
+            ]
+          },
+          "after": "The product group's name: ILST's Chart of accounts screen calls group 7 Secured funding. The data dictionary describes the BORROWINGS position file these positions come from (firm-issued debt, firm borrowing, secured financing such as FHLB advances and repo, and purchased lines; ProductType1 Firm Financing) but doesn't name the product groups. The two repos have no counterparty in Demo Acme; the FHLB advance names the Federal Home Loan Bank of Dallas."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Chart of accounts",
+            "Accounts"
+          ],
+          "text": "The borrowings come from the bank's position file for the project's as-of date. On the project's Step 1 - Data, By chart shows the chart of accounts as a tree with the number of records and the balance on each account; choose SF_FHLB_ADV or SF_REPO_UST to see its records. Which leaves hold secured funding is set in Assumption Library › Chart of accounts › Accounts: in the setup version the project uses, the Product Group column says Secured funding for 23100, 23200 and the three accounts above them. The collateral link (PledgedToFundingID) is a column of the pledged security or loan, not of the borrowing, and ILST doesn't show it on these screens.",
+          "pending": {
+            "path": [
+              "Assumption Library",
+              "Chart of accounts",
+              "Accounts"
+            ],
+            "text": "Version 3, filtered to the Secured funding rows: title, account number, mnemonic, Product Group and parent."
+          },
+          "capture": {
+            "menuPath": "Assumption Library › Chart of accounts › Accounts (Version 3)",
+            "what": "The Accounts grid filtered or scrolled to the Secured funding rows: 202200 SECURED, 202210 FHLB, 202220 REPO, 23100 SF_FHLB_ADV and 23200 SF_REPO_UST, with the Product Group column reading Secured funding.",
+            "crop": "The grid header and those five rows only."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook has the positions and the chart of accounts on the Data Input tab, and its Secured Funding tab copies the borrowings and the collateral pledged to them. Amounts are $M. The workbook gives FHLB001 no collateral class and no counterparty name beyond its sub-product; Snowflake has L-1 and the Federal Home Loan Bank of Dallas.",
+          "items": [
+            {
+              "image": "assets/img/secured-funding-xl-positions.png",
+              "alt": "Excel Data Input A14:X41 (unused rows and columns hidden): SEC007, SEC008 and LN002, which are pledged, and the three secured borrowings FHLB001, REPO001 and REPO002 with account, leaf, face, coupon, dates, collateral class and pledged-to",
+              "cells": [
+                {
+                  "cell": "Data Input!A39:C41",
+                  "holds": "The three borrowings, FHLB001, REPO001 and REPO002, with AccountNum and leaf (23100 SF_FHLB_ADV, 23200 SF_REPO_UST)."
+                },
+                {
+                  "cell": "Data Input!G39:G41",
+                  "holds": "CurrFace: 500.0, 200.0 and 100.0."
+                },
+                {
+                  "cell": "Data Input!I39:K41",
+                  "holds": "Coupon, issue date and maturity date (5 Oct, 2 Oct and 14 Nov 2026)."
+                },
+                {
+                  "cell": "Data Input!Q40:Q41",
+                  "holds": "The repos' collateral class: Level 1 - US Treasury."
+                },
+                {
+                  "cell": "Data Input!U39",
+                  "holds": "FHLB001's sub-product: Federal Home Loan Bank."
+                },
+                {
+                  "cell": "Data Input!A21:A22, W21:W22",
+                  "holds": "SEC007 and SEC008, Treasuries pledged to REPO001 and REPO002 (PledgedToFundingID)."
+                },
+                {
+                  "cell": "Data Input!A26, W26",
+                  "holds": "LN002, residential mortgages pledged to FHLB001."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/secured-funding-xl-chart.png",
+              "alt": "Excel Data Input A75:I94 (rows 76 to 91 hidden): the chart of accounts rows for SF_FHLB_ADV, SF_REPO_UST and SF_REVREPO_AGY, with product tab and release destination",
+              "cells": [
+                {
+                  "cell": "Data Input!A92:C93",
+                  "holds": "The two Secured funding leaves: account number, leaf and name."
+                },
+                {
+                  "cell": "Data Input!F92:F93",
+                  "holds": "Product tab: Secured Funding, the product group ILST sets on these accounts."
+                },
+                {
+                  "cell": "Data Input!H92:H93",
+                  "holds": "Release destination: CAP_FHLB and SEC_UST_AFS. ILST has no such field on an account (see the Roll % at maturity tab)."
+                },
+                {
+                  "cell": "Data Input!A94:F94",
+                  "holds": "SF_REVREPO_AGY, which the workbook files under Secured funding; ILST has it in Secured lending."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/secured-funding-xl-pledged.png",
+              "alt": "Excel Secured Funding A28:G43: the borrowings with face, dates and collateral class, the positions pledged to them, and the balance per leaf",
+              "cells": [
+                {
+                  "cell": "Secured Funding!A29:F31",
+                  "holds": "The three borrowings with face, issue and maturity dates (row 32 is the reverse repo)."
+                },
+                {
+                  "cell": "Secured Funding!A35:G37",
+                  "holds": "What is pledged: LN002 1,282.5 to FHLB001, SEC007 204.0 to REPO001, SEC008 102.0 to REPO002."
+                },
+                {
+                  "cell": "Secured Funding!A41:C42",
+                  "holds": "Positions and balance per leaf: SF_FHLB_ADV 1 and 500, SF_REPO_UST 2 and 300."
+                }
+              ]
+            }
+          ],
+          "notPictured": [
+            {
+              "cell": "Secured Funding!A80:C92",
+              "holds": "A trace of what happens to the mortgages pledged to the FHLB when the advance is repaid."
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query P1 lists every borrowing on a Secured funding leaf at the as-of date in params, from the project's position load: the leaf, account, SEC_ID, product types, counterparty, balance, coupon, dates, days to maturity, collateral class and value, and the bank's own securities and loans pledged to it (PLEDGED_TO_FUNDING_ID on the investment and loan views). It shows the positions as loaded and works nothing out. Set leaf or sec_id in params to narrow it; NULL shows all.",
+          "query": "secured-funding-p-positions",
+          "after": "Default rows (Demo Acme, as of 2026-09-30): 3. FHLB001 on SF_FHLB_ADV (pledged: LN002, a loan, 1,282,500,000); REPO001 and REPO002 on SF_REPO_UST (pledged: SEC007, 204,000,000, and SEC008, 102,000,000). With leaf = SF_REPO_UST: 2; with sec_id = REPO001: 1. The borrowing view has no market value column; BALANCE is CURR_FACE.",
+          "tables": [
+            "PROJECT",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LEAF",
+            "VW_ILST_BORROWING_POSITION_FACT",
+            "VW_ILST_INVESTMENT_POSITION_FACT",
+            "VW_ILST_LOAN_POSITION_FACT"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "roll",
+      "label": "Roll % at maturity",
+      "title": "Roll % at maturity",
+      "kind": "assumption",
+      "subtitle": "The share of each borrowing the lender is assumed to lend again when it matures, by leaf, scenario and maturity day.",
+      "summary": "When a secured loan to the bank comes due, the lender may agree to lend the money again instead of taking it back. This setting says how much of each maturing borrowing is lent again in each scenario; the rest is cash the bank has to pay out. The less that is lent again, the larger the outflow in a stress.",
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 2.3 (M2, M4) and § 4.7. Workbook: Secured Funding!A9:E23 and A49:G69. Snowflake, Demo Acme dev: VW_SETUP_LOOKUP_DATA and LOOKUP_SETUP (ILST_SECURED_ROLL), REF_ASSUMPTION_PRODUCT_GROUP, RES_LEAF_DAILY, RES_WALK_ROW_DAILY and RUN_DIAGNOSTIC for run c7281bd1 (project 401, Version 3, finished 22 Dec 2026), queried 29 Dec 2026."
+        }
+      ],
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "The roll % at maturity (assumption table ILST_SECURED_ROLL, Roll % at maturity in ILST) is entered per leaf and scenario on day keys. A key holds from its day until the day before the next key (LOW interpolation), and the value is a per-period % of whatever matures on that day. ILST applies it once, on the business day the borrowing is repaid: the run books the repayment as a PRINCIPAL outflow and the part lent again as a ROLL inflow on the same day, so the net outflow is the principal times (1 − roll %). The rolled part stays to the end of the horizon; it doesn't mature a second time.",
+            "It is the only assumption ILST links to Secured funding (REF_ASSUMPTION_PRODUCT_GROUP). The same table also holds the reverse repo leaf of Secured lending, where it works the other way round; that is on the Secured lending page. Demo Acme's values in Version 3, which the latest run used:"
+          ],
+          "formula": [
+            "Rolled[leaf, day] = principal repaid[leaf, day] × roll %[scenario, leaf, key in force on that day]",
+            "Net outflow[leaf, day] = principal repaid + interest − rolled"
+          ],
+          "table": {
+            "columns": [
+              "Leaf · days",
+              "Base",
+              "Market-wide",
+              "Idiosyncratic",
+              "Combined"
+            ],
+            "rows": [
+              [
+                "SF_FHLB_ADV · day 1 on",
+                "100%",
+                "90%",
+                "50%",
+                "50%"
+              ],
+              [
+                "SF_REPO_UST · days 1 to 30",
+                "100%",
+                "50%",
+                "50%",
+                "25%"
+              ],
+              [
+                "SF_REPO_UST · day 31 on",
+                "100%",
+                "100%",
+                "100%",
+                "100%"
+              ]
+            ],
+            "widths": [
+              "36%",
+              "16%",
+              "16%",
+              "16%",
+              "16%"
+            ]
+          },
+          "example": "The evidence it changes results (latest Demo Acme run): FHLB001's 500M is repaid on day 5 in every scenario, and the run rolls 500M in Base, 450M in Market-wide and 250M in Idiosyncratic and Combined, exactly 100%, 90%, 50% and 50%. REPO001's 200M on day 2 rolls 200M, 100M, 100M and 50M (the day 1 to 30 key), while REPO002's 100M, paid on day 47, rolls in full in every scenario (the day 31 key). In Idiosyncratic that leaves 350M of secured funding to repay by day 30: 700M repaid less 350M rolled.",
+          "listTitle": "Found but not documented here, because the Demo Acme run shows no effect from them",
+          "list": [
+            "Release destination (catalog mechanic M4). The workbook sends what a repayment frees to a release destination the next day: FHLB borrowing capacity (CAP_FHLB) for the advance and the Treasuries back to SEC_UST_AFS for the repos (Secured Funding!A20:B23, A67:G68). No such field was found on ILST's chart of accounts or in the assumption tables, and the run shows no release: the Treasuries' walk inventory stays at 1,000M in every scenario (RES_WALK_ROW_DAILY), and CAP_FHLB has no inventory at all (RUN_DIAGNOSTIC walk_inventory_missing).",
+            "Extra collateral for the rolled part: the workbook pledges 1.03M more Treasuries by day 7 when a repo rolls (Secured Funding!A69:G69). Nothing in the run shows it.",
+            "ILST_FHLB_HAIRCUT, in Version 3's table list: it values collateral for FHLB borrowing capacity (Contingent capacity), and the run shows no effect on these borrowings."
+          ]
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Assumption tables",
+            "Behaviour by Product",
+            "Roll % at maturity"
+          ],
+          "text": "In the setup version, Assumption tables lists each table by its display name; Roll % at maturity is ILST_SECURED_ROLL, set up with daily keys, LOW interpolation and per-period accumulation, in %. Pick the scenario to see one row per leaf and day key: SF_FHLB_ADV, SF_REPO_UST and the Secured lending leaf SF_REVREPO_AGY. The tab name is from the Securities captures and may differ; the capture will confirm it.",
+          "pending": {
+            "path": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Roll % at maturity"
+            ],
+            "text": "Version 3, Idiosyncratic: SF_FHLB_ADV 50%; SF_REPO_UST 50% from day 1 and 100% from day 31."
+          },
+          "capture": {
+            "menuPath": "Assumption Library › Assumption tables › Behaviour by Product › Roll % at maturity (Version 3, Idiosyncratic)",
+            "what": "The Roll % at maturity table with its settings (daily keys, LOW, per period, %) and the rows for SF_FHLB_ADV and SF_REPO_UST at day keys 1 and 31.",
+            "crop": "The table title, settings and the leaf rows; leave out the navigation."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook works Base and Idiosyncratic only, and its day keys start at 0 where ILST stores day 1. Its rolled amounts tie with the run's Idiosyncratic figures at every horizon.",
+          "items": [
+            {
+              "image": "assets/img/secured-funding-xl-roll.png",
+              "alt": "Excel Secured Funding A9:E23: the roll % table ILST_SECURED_ROLL with its settings, the values by leaf and day key for Base and Idiosyncratic, and the release destinations",
+              "cells": [
+                {
+                  "cell": "Secured Funding!B9",
+                  "holds": "The table: ILST_SECURED_ROLL, mechanic M2."
+                },
+                {
+                  "cell": "Secured Funding!B11:E11",
+                  "holds": "Its settings: daily keys, LOW, per period, %."
+                },
+                {
+                  "cell": "Secured Funding!A13:E13",
+                  "holds": "SF_FHLB_ADV: 100% in Base, 50% in Idiosyncratic."
+                },
+                {
+                  "cell": "Secured Funding!A14:E15",
+                  "holds": "SF_REPO_UST: 50% from day 0, 100% from day 31 in Idiosyncratic."
+                },
+                {
+                  "cell": "Secured Funding!A16:E16",
+                  "holds": "SF_REVREPO_AGY, the reverse repo (Secured lending in ILST)."
+                },
+                {
+                  "cell": "Secured Funding!A21:B23",
+                  "holds": "Release destinations, which ILST doesn't show (see the list above)."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/secured-funding-xl-applies.png",
+              "alt": "Excel Secured Funding A49:G69 (rows 53 to 57 hidden): the calc-engine maturities, then what ILST applies: maturing, rolled, capacity freed, Treasuries returned and extra Treasuries pledged by horizon",
+              "cells": [
+                {
+                  "cell": "Secured Funding!A50:G51",
+                  "holds": "Contractual maturities from the calc engine: FHLB 500 and repos 200 by 7 days, 300 by 90 days."
+                },
+                {
+                  "cell": "Secured Funding!A61:G62",
+                  "holds": "Rolled: FHLB 250; repos 100 by 7 days and 200 by 90 days."
+                },
+                {
+                  "cell": "Secured Funding!A63:G64",
+                  "holds": "Total maturing 700 and rolled 350 at 30 days (800 and 450 at 90 days), the same as the run."
+                },
+                {
+                  "cell": "Secured Funding!A67:G69",
+                  "holds": "Capacity freed (250), Treasuries returned (102) and extra Treasuries pledged (1.03): not seen in the run."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query A1 lists the roll % for each version, scenario, Secured funding leaf and day key: the value entered, the value that applies (a blank counts as 0), and, on the version the latest run used, what that run repaid in the key's days, what it rolled, the % that makes and the business days it happened on. version_name and scenario_name come first in every row; set them in params by name, such as 'Version 3' or 'Idiosyncratic'; NULL shows all. leaf narrows it the same way.",
+          "query": "secured-funding-a-roll",
+          "after": "Default rows: 32 (2 versions × 4 scenarios × 2 leaves × 2 day keys). The run columns are filled on Version 3, and PCT_IN_RUN equals PCT_APPLIED on every key with a repayment (SF_FHLB_ADV day 1 to 30; SF_REPO_UST both keys). Version 2 holds the same values.",
+          "tables": [
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LOOKUP_DATA",
+            "PROJECT_RUN",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "results",
+      "label": "Results",
+      "title": "Results",
+      "kind": "results",
+      "subtitle": "Every result the run produces from secured funding, where it appears in ILST, the Excel worked example and Snowflake, and how to check it.",
+      "summary": "This tab shows what a run produces from the bank's secured borrowings: the repayments due, the part the lenders lend again, and the interest. Together they add to the bank's outflows in each scenario, which the headline ratio and survival day are measured against. For each result it shows where to find it in ILST, in the Excel worked example and in Snowflake.",
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 4.7 and § 5; 05-application-architecture/results-and-reporting.md. Snowflake, Demo Acme dev: RES_LEAF_DAILY, VW_RUN_BUSINESS_DAY, RES_SUMMARY, RES_FUNDING, VW_RUN_POSITION and RUN_DIAGNOSTIC for run c7281bd1 (project 401, Version 3, finished 22 Dec 2026), queried 29 Dec 2026. ILST dev, project 401: Step 4 - Results, Overview (the Securities page captures). Workbook: Institution!A4:H31; Results!A71:I87 and A110:H114; Secured Funding!A73:G78."
+        }
+      ],
+      "parts": [
+        {
+          "type": "explain",
+          "title": "What the run produces from secured funding",
+          "paras": [
+            "Each borrowing produces up to three flows on the business day it is repaid, stored in RES_LEAF_DAILY by leaf, line and day: the principal (PRINCIPAL outflow) and interest (INTEREST outflow) from the calc engine, and the part lent again (ROLL inflow) from the roll % at maturity. The run adds them into its daily outflows and inflows (RES_DAILY), so they feed the net outflows, ratio, surplus and survival day of every scenario. The figures are the latest Demo Acme run's (Version 3), Idiosyncratic unless noted.",
+            "All four scenarios, net outflow from secured funding by day 30 (principal plus interest less rolled): Base 2.0M, Market-wide 152.0M, Idiosyncratic 352.0M, Combined 402.0M. By day 90 REPO002 adds 100M repaid and 100M rolled in every scenario, plus 1.1M of interest."
+          ],
+          "table": {
+            "columns": [
+              "Result",
+              "What it means",
+              "Demo Acme, Idiosyncratic",
+              "Query"
+            ],
+            "rows": [
+              [
+                "Principal repaid",
+                "Each borrowing's face, on the business day it matures.",
+                "700.0M by day 30 (FHLB001 500 on day 5, REPO001 200 on day 2); 800.0M by day 90 (REPO002 100 on day 47)",
+                "R1, R2"
+              ],
+              [
+                "Rolled over",
+                "The part the lender lends again, from the roll %. An inflow on the same day.",
+                "350.0M by day 30 (FHLB 250, REPO001 100); 450.0M by day 90 (REPO002 100)",
+                "R1, R2, A1"
+              ],
+              [
+                "Interest",
+                "The interest paid with the principal. The workbook leaves it out.",
+                "2.0M by day 30 (FHLB 1.9, REPO001 0.2); 3.2M by day 90",
+                "R1, R2"
+              ],
+              [
+                "Net outflow from secured funding",
+                "Principal plus interest less rolled.",
+                "352.0M by day 30, of the run's 2,176.1M net outflows (RES_SUMMARY.NET_OUTFLOWS_30)",
+                "R1"
+              ],
+              [
+                "Funding concentration",
+                "The as-of funding balance by counterparty, with each one's share of all funding. No scenario.",
+                "Federal Home Loan Bank of Dallas 500.0M, rank 6, 3.27% of 15,290.0M; the repos have no counterparty and fall in the 700.0M unattributed",
+                "R3"
+              ]
+            ],
+            "widths": [
+              "18%",
+              "34%",
+              "34%",
+              "14%"
+            ]
+          },
+          "listTitle": "Found in the run but not documented here",
+          "list": [
+            "RES_LEAF_DAILY.PRODUCT: 'ce' on the principal and interest rows (the calc engine) and 'secured_funding' on the roll rows (ILST's behaviour step). It only labels where a row came from.",
+            "RUN_DIAGNOSTIC: none of the run's warnings is about secured funding.",
+            "The release of collateral and capacity after a repayment: not seen in the run (see the Roll % at maturity tab)."
+          ]
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Project",
+            "Step 4 - Results",
+            "Overview"
+          ],
+          "text": "ILST shows the headline results only. Flows by leaf or by product group aren't on any results screen yet: the Breakdown and Liquidity walk pages in 05-application-architecture/results-and-reporting.md aren't built. Secured funding is inside Net Outflows in the Compare table, in the cumulative net outflows of Ratio by horizon and in the red line of the chart, without its own row. Use Snowflake (part 4) to see it.",
+          "shots": [
+            {
+              "src": "assets/img/ilst-sec-results-compare.png",
+              "alt": "ILST Step 4 - Results, Overview, All Scenarios - Compare: resources, net outflows, ratio, surplus and survival horizon for the four scenarios",
+              "caption": "Screenshot from ILST: Step 4 - Results › Overview, All Scenarios - Compare. Net Outflows includes the secured funding repayments less what rolled."
+            },
+            {
+              "src": "assets/img/ilst-sec-results-horizon.png",
+              "alt": "ILST Overview, Idiosyncratic: Ratio by horizon with cumulative resources, net outflows, ratio and surplus at each horizon",
+              "caption": "Screenshot from ILST: Ratio by horizon, Idiosyncratic. Secured funding is part of the cumulative net outflows; it has no row of its own."
+            }
+          ],
+          "table": {
+            "columns": [
+              "Result",
+              "Where ILST shows it"
+            ],
+            "rows": [
+              [
+                "Principal repaid, rolled over, interest",
+                "Not shown by leaf or product group. Inside Net Outflows (Compare table) and cumulative net outflows (Ratio by horizon)."
+              ],
+              [
+                "Net outflow from secured funding",
+                "Not shown on its own."
+              ],
+              [
+                "Funding concentration",
+                "Not found on Step 4 - Results."
+              ]
+            ],
+            "widths": [
+              "32%",
+              "68%"
+            ]
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook works Idiosyncratic only and leaves interest out (Data Input!C7 = No). Its maturities and roll tie with the run at every horizon. REPO002 falls on day 45 in the workbook and day 47 in the run: 14 Nov 2026 is a Saturday, so the run pays it on Monday 16 Nov. The workbook's Results tab shows each product net of what rolled.",
+          "items": [
+            {
+              "image": "assets/img/secured-funding-xl-institution.png",
+              "alt": "Excel Institution A4:H31 (other rows hidden): FHLB advance and repo maturities, FHLB advance and repos rolled, and net outflows by horizon",
+              "cells": [
+                {
+                  "cell": "Institution!B12:G12",
+                  "holds": "FHLB advance and repo maturities: 700.0 at 7 and 30 days, 800.0 from 90 days."
+                },
+                {
+                  "cell": "Institution!B22:G22",
+                  "holds": "FHLB advance and repos rolled: 350.0 at 7 and 30 days, 450.0 from 90 days."
+                },
+                {
+                  "cell": "Institution!B31:G31",
+                  "holds": "Net outflows for the whole bank (2,255.4 at 30 days), which these feed."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/secured-funding-xl-results.png",
+              "alt": "Excel Results A71:I87 (rows 72 to 85 hidden): FHLB advances and repos, balance, outflow net of roll by horizon and % of balance by 30 days",
+              "cells": [
+                {
+                  "cell": "Results!B86:I86",
+                  "holds": "FHLB advances: balance 500, 250 net from 7 days, 50% of the balance by 30 days."
+                },
+                {
+                  "cell": "Results!B87:I87",
+                  "holds": "Repos: balance 300, 100 net from 7 days, 33% by 30 days."
+                }
+              ]
+            }
+          ],
+          "notPictured": [
+            {
+              "cell": "Secured Funding!A73:G78",
+              "holds": "The tab's key totals that feed the Institution tab (maturities 700, rolled 350 at 30 days, with the reverse repo rows)."
+            },
+            {
+              "cell": "Results!A110:H114",
+              "holds": "Top drivers at 30 days: FHLB advances rank 2 (250), repos rank 4 (100)."
+            },
+            {
+              "cell": "Secured Funding!A96:Q462",
+              "holds": "The daily detail, days 0 to 365."
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "One query per result, all on the latest finished run (set version_name to pick the latest run on a version). Each starts with project_id, scenario_name and version_name in params, and shows the version and scenario names first.",
+          "table": {
+            "columns": [
+              "Result",
+              "Query",
+              "Default rows (Demo Acme)"
+            ],
+            "rows": [
+              [
+                "Principal, rolled and interest by scenario and horizon, with the Excel cell",
+                "R1 Secured funding flows by scenario and horizon",
+                "24 (4 scenarios × 2 leaves × 3 lines)"
+              ],
+              [
+                "The same flows, raw, by day",
+                "R2 Secured funding flows: raw daily rows",
+                "36 (4 scenarios × 9 rows)"
+              ],
+              [
+                "Funding concentration",
+                "R3 Funding concentration: top counterparties",
+                "11 (9 counterparties, unattributed, total)"
+              ]
+            ],
+            "widths": [
+              "44%",
+              "36%",
+              "20%"
+            ]
+          },
+          "queries": [
+            "secured-funding-r-summary",
+            "secured-funding-r-daily",
+            "secured-funding-r-concentration"
+          ],
+          "after": "R1's Idiosyncratic rows put the run beside the workbook: PRINCIPAL 700.0 and ROLL 350.0 at 30 days (500 + 200 and 250 + 100) tie with Institution!D12 and D22, and 800.0 and 450.0 at 90 days with E12 and E22. INTEREST has no workbook cell. R2 adds the business date from VW_RUN_BUSINESS_DAY. R3's UNATTRIBUTED row lists REPO001, REPO002, UF001 and DEBT001, the borrowings with no counterparty.",
+          "tables": [
+            "PROJECT_RUN",
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "RES_LEAF_DAILY",
+            "VW_RUN_BUSINESS_DAY",
+            "RES_FUNDING",
+            "VW_RUN_POSITION",
+            "RES_SUMMARY"
+          ]
+        }
+      ]
+    }
+  ]
+}

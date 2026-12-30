@@ -1,0 +1,24 @@
+{
+  "tables": [
+    {
+      "name": "RES_FUNDING",
+      "schema": "APP_ILST_DATA",
+      "kind": "Table",
+      "row": "One row per counterparty ranked by funding balance, plus one unattributed row and one total row, per run: the funding concentration.",
+      "columns": "BATCH_ID, PROJECT_ID, KIND (TOP, UNATTRIBUTED or TOTAL), RANK_NUM, COUNTERPARTY_ID, BALANCE, SHARE (of TOTAL)",
+      "use": "The as-of balance of the bank's funding (deposits, time deposits, secured and unsecured funding) by counterparty. It has no scenario. Positions with no counterparty fall in UNATTRIBUTED; in Demo Acme that is the two repos, the fed funds and the senior notes (700M).",
+      "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_FUNDING LIMIT 100;",
+      "group": "Results"
+    },
+    {
+      "name": "VW_RUN_BUSINESS_DAY",
+      "schema": "APP_ILST_DATA",
+      "kind": "View",
+      "row": "One row per calendar day of a run's horizon: whether it is a business day and the business day a flow due that day is paid on.",
+      "columns": "BATCH_ID, DAY (calendar days from the as-of date), IS_BUSINESS_DAY (1 or 0), BUSINESS_DAY, BUSINESS_DATE",
+      "use": "Shows why a flow due on a weekend lands later in the run, such as a repo due on Saturday 14 Nov 2026 (day 45) paid on Monday 16 Nov (day 47). The funding and known-flow queries add the business date to each RES_LEAF_DAILY row from it.",
+      "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.VW_RUN_BUSINESS_DAY LIMIT 100;",
+      "group": "Results"
+    }
+  ]
+}
