@@ -1,0 +1,516 @@
+{
+  "id": "unfunded-commitments",
+  "name": "Unfunded commitments",
+  "title": "Unfunded commitments · by product group",
+  "stepWord": "Tab",
+  "tabs": [
+    {
+      "key": "positions",
+      "label": "Positions",
+      "title": "Positions",
+      "kind": "position",
+      "subtitle": "What an unfunded commitment is in ILST, which accounts hold them, and every facility on them at the as-of date. The Draws tab is the assumption that turns them into cash going out.",
+      "summary": "These are the credit lines and backstop facilities the bank has promised its customers but they haven't used yet. Nothing has been lent, but customers can draw on them at short notice, and in a stress they do. The undrawn amount on each facility is what the Draws tab works from.",
+      "parts": [
+        {
+          "type": "explain",
+          "title": "What an unfunded commitment is",
+          "paras": [
+            "In ILST an unfunded commitment is a facility on an Unfunded commitments leaf: a leaf whose product group is Unfunded commitments (PRODUCTGROUPID = 4 in REF_SACCOUNTSETUP). The workbook and the catalog call the group Commitments. Facilities come in with the loans, one row per facility: CURR_FACE is the amount drawn and COMMITMENT the total line. The undrawn piece, commitment less drawn, is what customers can still draw, and it is the base the draw rates apply to.",
+            "Each leaf separates facilities that behave differently in a stress: committed revolvers to investment-grade companies, liquidity facilities that back commercial paper, and lines the bank hasn't committed to. Each facility is placed on its leaf by its account number (ILST_ACCOUNT_NUM).",
+            "In Demo Acme (project 401, setup version 1103) three leaves have the Unfunded commitments product group, each with one facility and nothing drawn yet. This is an example: your chart of accounts has its own leaves."
+          ],
+          "table": {
+            "columns": [
+              "Account",
+              "Leaf",
+              "Title",
+              "Facility (as of 2026-09-30)",
+              "Undrawn"
+            ],
+            "rows": [
+              [
+                "18100",
+                "CMT_CR_REV_IG",
+                "IG corporate revolvers",
+                "CMT001: credit facility, committed, revolving, to 2029-01-01",
+                "60.0M"
+              ],
+              [
+                "18200",
+                "CMT_LIQ_CP",
+                "CP backstops",
+                "CMT002: liquidity facility, committed, to 2028-06-01",
+                "50.0M"
+              ],
+              [
+                "18300",
+                "CMT_CR_UNCOMMITTED",
+                "Uncommitted credit lines",
+                "CMT003: credit facility, not committed, to 2027-03-01",
+                "200.0M"
+              ]
+            ],
+            "widths": [
+              "10%",
+              "22%",
+              "20%",
+              "34%",
+              "14%"
+            ]
+          },
+          "after": "The accounts above these leaves (Off balance sheet, Commitments, Credit facilities, Liquidity facilities) group results only. The committed mortgage pipeline also sits under Commitments in the tree, but it carries the Loans product group and is entered as a known future flow, not a facility."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Project",
+            "Step 1 - Data",
+            "By chart"
+          ],
+          "text": "On the project's Step 1 - Data, By chart shows the chart of accounts as a segment tree with the number of records and balance on each account; choose a commitments leaf to see its records, and Export records for a CSV. Which leaves are unfunded commitments is set in Assumption Library › Chart of accounts › Accounts: the Product Group column, in the setup version the project uses, says Unfunded commitments for the three 18xxx leaves.",
+          "pending": {
+            "path": [
+              "Project",
+              "Step 1 - Data",
+              "By chart"
+            ],
+            "text": "Step 1 - Data, By chart with Off balance sheet › Commitments expanded and CMT_CR_REV_IG selected (1 record); and Assumption Library › Chart of accounts › Accounts, Version 3, filtered to accounts 900000-901300 and 18100-18300 with the Product Group column."
+          },
+          "capture": {
+            "menuPath": [
+              "Project",
+              "Step 1 - Data",
+              "By chart"
+            ],
+            "what": "Step 1 - Data, By chart with Off balance sheet › Commitments expanded and CMT_CR_REV_IG selected (1 record); and Assumption Library › Chart of accounts › Accounts, Version 3, filtered to accounts 900000-901300 and 18100-18300 with the Product Group column.",
+            "crop": "The segment tree and the selected leaf's totals panel, showing whether the balance shown is drawn or undrawn; the Accounts grid rows with the Product Group column."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook has the facilities on the Data Input tab, with the undrawn amount in its own column, and the Commitments tab copies them and adds them up by leaf.",
+          "items": [
+            {
+              "image": "assets/img/unfunded-commitments-xl-positions.png",
+              "alt": "Excel Data Input A14:AA30 (other rows and unused columns hidden): the three commitment facilities with account, leaf, face, dates, undrawn amount, commitment date and performing",
+              "caption": "Data Input, rows 28 to 30 (the other positions and unused columns are hidden).",
+              "cells": [
+                {
+                  "cell": "Data Input!A28:C30",
+                  "holds": "SecID, AccountNum and leaf: CMT001 on 18100, CMT003 on 18300, CMT002 on 18200."
+                },
+                {
+                  "cell": "Data Input!G28:G30",
+                  "holds": "CurrFace: nothing drawn on any facility."
+                },
+                {
+                  "cell": "Data Input!Y28:Y30",
+                  "holds": "UndrawnAmount, $M: 60.0, 200.0 and 50.0. Snowflake carries the total line as COMMITMENT instead; with nothing drawn they are equal."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/unfunded-commitments-xl-chart.png",
+              "alt": "Excel Data Input A75:I101: the chart of accounts, every leaf with its account number, name, tree levels, product tab and facility type",
+              "caption": "Data Input, the chart of accounts.",
+              "cells": [
+                {
+                  "cell": "Data Input!A85:C87",
+                  "holds": "The three commitment leaves: 18100 CMT_CR_REV_IG, 18200 CMT_LIQ_CP, 18300 CMT_CR_UNCOMMITTED."
+                },
+                {
+                  "cell": "Data Input!F85:G87",
+                  "holds": "Product tab Commitments and facility type: Credit, Liquidity, Credit."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/unfunded-commitments-xl-aggregation.png",
+              "alt": "Excel Commitments A31:D39: the three facilities and the undrawn amount by leaf",
+              "caption": "Commitments tab, facilities and the undrawn amount by leaf.",
+              "cells": [
+                {
+                  "cell": "Commitments!A32:D34",
+                  "holds": "The Commitments tab's copy of the three facilities."
+                },
+                {
+                  "cell": "Commitments!B37:D39",
+                  "holds": "Positions, balance (0) and undrawn by leaf: 60.0, 50.0 and 200.0."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query P1 lists every facility on an Unfunded commitments leaf at the as-of date in params, from the project's position load: the leaf, account number and title, SEC_ID, facility type, the committed and revolving flags, the amount drawn, the commitment, the undrawn amount and the undrawn amount the latest run copied. Set leaf or sec_id in params to narrow it; NULL shows all.",
+          "query": "unfunded-commitments-positions",
+          "after": "Default rows (Demo Acme, as of 2026-09-30): 3. CMT001 60M, CMT002 50M and CMT003 200M, all with nothing drawn; UNDRAWN_IN_RUN equals UNDRAWN on each. CMT003 has COMMITTED_FACILITY_INDICATOR false.",
+          "tables": [
+            "PROJECT",
+            "PROJECT_RUN",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LEAF",
+            "VW_ILST_LOAN_POSITION_FACT",
+            "VW_RUN_POSITION"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "Assumptions found but not documented",
+          "text": "None. ILST links one assumption table to this product group (REF_ASSUMPTION_PRODUCT_GROUP: ILST_DRAW), and it has its own tab. The mortgage pipeline the catalog discusses with commitments (§ 4.4) is a known future flow on the Other known flows page."
+        },
+        {
+          "title": "Sources",
+          "text": "Product group: REF_ASSUMPTION_PRODUCT_GROUP and ILST's product group list (Unfunded commitments, 4; 04-data-architecture/ilst-product-groupings.md numbers it differently and calls it Commitments). Facility fields: the data dictionary (Commitment: the platform creates an undrawn sub-instrument of Commitment less CurrFace, ILST's draw base). Excel: 06-assumptions/examples/ilst-mvp-worked-example.xlsx, Data Input!A14:AA30 and A75:I101, Commitments!A31:D39. Snowflake, Demo Acme dev, project 401, setup version 1103 (Version 3) and run c7281bd1-e9ca-44bd-97ab-caa8e2bfeea7, queried 29 Dec 2026."
+        }
+      ]
+    },
+    {
+      "key": "draws",
+      "label": "Draws",
+      "title": "Draws",
+      "kind": "assumption",
+      "subtitle": "ILST_DRAW: the share of each undrawn facility customers draw, as a running total by day.",
+      "summary": "In a stress, customers draw on the credit lines and backstops the bank has promised them, and that cash leaves the bank. The draw rates say how much of each unused line is drawn by each day. In Demo Acme the commercial paper backstops are drawn in full after ten days in the bank's own stress, which is most of the 56 million drawn in the first month.",
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "ILST reads the draw table as the cumulative percentage of the undrawn amount drawn by each key day, fills the days between keys by straight-line interpolation, and writes each day's increase as an outflow line (DRAW) on the leaf. The draws are counted on business days only: a draw that falls on a weekend or holiday is carried to the next business day.",
+            "In Demo Acme the table is Draws (ILST_DRAW): interval Daily keys, interpolation LINEAR, accumulation Cumulative, unit %. The view VW_SETUP_LOOKUP_DATA shows every leaf at the same seven key days (1, 2, 9, 10, 30, 90 and 365)."
+          ],
+          "formula": [
+            "Draw on day d = undrawn × (cumulative % on d − cumulative % on the previous day written)"
+          ],
+          "table": {
+            "columns": [
+              "Leaf, cumulative % by day 30 / day 365",
+              "Base",
+              "Market-wide",
+              "Idiosyncratic",
+              "Combined"
+            ],
+            "rows": [
+              [
+                "CMT_CR_REV_IG (60M)",
+                "1% / 4%",
+                "8% / 15%",
+                "7% / 15%",
+                "10% / 20%"
+              ],
+              [
+                "CMT_LIQ_CP (50M)",
+                "0 / 0",
+                "50% from day 10",
+                "100% from day 10",
+                "100% from day 10"
+              ],
+              [
+                "CMT_CR_UNCOMMITTED (200M)",
+                "0.6% / 2%",
+                "1.1% / 2%",
+                "1% from day 2",
+                "1.5% / 2%"
+              ]
+            ],
+            "widths": [
+              "32%",
+              "17%",
+              "17%",
+              "17%",
+              "17%"
+            ]
+          },
+          "example": "Run c7281bd1, Idiosyncratic, by day 30: the revolvers draw 4.2M (7% of 60M, about 0.14M each business day), the uncommitted lines 2.0M (1% of 200M, on days 1 and 2) and the CP backstops 50.0M (100% of 50M). Total 56.2M, the workbook's 56.2 (Commitments!D53). The table puts the backstop draw on day 10, Saturday 10 October; with Monday 12 October a holiday, the run draws it on day 13."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Assumption Library",
+            "Assumption tables",
+            "Behaviour by Product",
+            "Product group: Unfunded commitments",
+            "Draws"
+          ],
+          "text": "Daily-key tables show one row per leaf and key day, with a column per scenario. Check the version picker at the top right: a run uses the version the project points to.",
+          "pending": {
+            "path": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Unfunded commitments",
+              "Draws"
+            ],
+            "text": "Behaviour by Product, Product group: Unfunded commitments, the Draws tab, Version 3: the three leaves with their key days and the cumulative % per scenario."
+          },
+          "capture": {
+            "menuPath": [
+              "Assumption Library",
+              "Assumption tables",
+              "Behaviour by Product",
+              "Product group: Unfunded commitments",
+              "Draws"
+            ],
+            "what": "Behaviour by Product, Product group: Unfunded commitments, the Draws tab, Version 3: the three leaves with their key days and the cumulative % per scenario.",
+            "crop": "The tab strip and the grid rows for the three leaves with the key day column and the four scenario columns."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The workbook works one scenario (Idiosyncratic). The Commitments tab has the draw table and the draws by horizon.",
+          "items": [
+            {
+              "image": "assets/img/unfunded-commitments-xl-draws.png",
+              "alt": "Excel Commitments A9:E24: the draw table with settings and the cumulative % by leaf and key day for Base and Idiosyncratic",
+              "caption": "Commitments tab, the draw table.",
+              "cells": [
+                {
+                  "cell": "Commitments!A9:E11",
+                  "holds": "Draws, table ILST_DRAW, mechanic M2: daily keys, LINEAR, cumulative, %."
+                },
+                {
+                  "cell": "Commitments!A13:E16",
+                  "holds": "CMT_CR_REV_IG: 0, 30, 90 and 365 days; Idiosyncratic 7.0%, 12.0% and 15.0%."
+                },
+                {
+                  "cell": "Commitments!A17:E20",
+                  "holds": "CMT_LIQ_CP: 0% to day 9, 100% from day 10 in Idiosyncratic."
+                },
+                {
+                  "cell": "Commitments!A21:E23",
+                  "holds": "CMT_CR_UNCOMMITTED: 1.0% from day 2 in Idiosyncratic, 2.0% by day 365 in Base."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/unfunded-commitments-xl-flows.png",
+              "alt": "Excel Commitments A46:G61: the draws by leaf cumulative to each horizon, and the key total",
+              "caption": "Commitments tab, what ILST applies and the key total.",
+              "cells": [
+                {
+                  "cell": "Commitments!A47",
+                  "holds": "The rule: draw on day d = starting undrawn × (cumulative % at d − cumulative % at d−1)."
+                },
+                {
+                  "cell": "Commitments!A50:G52",
+                  "holds": "By 30 days: revolvers 4.2, CP backstops 50.0, uncommitted lines 2.0."
+                },
+                {
+                  "cell": "Commitments!A53:G53",
+                  "holds": "Commitment draws: 56.2 by 30 days, 61.0 by 1 year."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Query A1 shows the draw table for each version, scenario, leaf and key day, with the undrawn amount the latest finished run started from, the draw the % implies and the DRAW the run had written by that day. scenario_name and version_name come first in every row. Set them in params by name, such as 'Idiosyncratic' or 'Version 3'; NULL shows all. leaf and account_num narrow it the same way.",
+          "query": "unfunded-commitments-a-draw",
+          "after": "Default rows: 168 (2 versions × 4 scenarios × 3 leaves × 7 key days). On Version 3, DRAW_TO_KEY_IN_RUN equals DRAW_EXPECTED on every row except key day 10, which is a Saturday: there the run has written only what was drawn by day 9 (for CMT_LIQ_CP in Idiosyncratic, 0 against 50M; it arrives on day 13).",
+          "tables": [
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "REF_SACCOUNTSETUP",
+            "VW_SETUP_LOOKUP_DATA",
+            "PROJECT_RUN",
+            "VW_RUN_POSITION",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "06-assumptions/mvp-assumption-catalog.md § 4.4 (Idiosyncratic by day 30: revolvers 4.2 + CP 50 + uncommitted 2 = 56.2). Excel: 06-assumptions/examples/ilst-mvp-worked-example.xlsx, Commitments!A9:E24 and A46:G61. Snowflake, Demo Acme dev, project 401, setup version 1103 (Version 3) and run c7281bd1-e9ca-44bd-97ab-caa8e2bfeea7, queried 29 Dec 2026: VW_SETUP_LOOKUP_DATA for ILST_DRAW, VW_RUN_POSITION, RES_LEAF_DAILY line DRAW."
+        }
+      ]
+    },
+    {
+      "key": "results",
+      "label": "Results",
+      "title": "Results",
+      "kind": "results",
+      "subtitle": "What run c7281bd1 (project 401, Version 3) produced for the Unfunded commitments leaves: draws by leaf and day.",
+      "summary": "Customers drawing on their credit lines is cash going out of the bank. In the bank's own stress they draw 56 million in the first month, most of it when the commercial paper backstops are used in full in the second week. These draws are added to the bank's total outflows.",
+      "parts": [
+        {
+          "type": "explain",
+          "paras": [
+            "The run writes every draw to RES_LEAF_DAILY as an outflow line DRAW (PRODUCT 'unfunded'), one row per scenario, leaf and business day with a draw. The draws go into the run's daily outflows (RES_DAILY), the horizons (RES_HORIZON) and the summary (RES_SUMMARY).",
+            "Cumulative draws by 30 days and 1 year, by scenario:"
+          ],
+          "table": {
+            "columns": [
+              "Scenario",
+              "Revolvers",
+              "CP backstops",
+              "Uncommitted lines",
+              "Total by 30 days",
+              "Total by 1 year"
+            ],
+            "rows": [
+              [
+                "Base",
+                "0.6M",
+                "0",
+                "1.2M",
+                "1.8M",
+                "6.4M"
+              ],
+              [
+                "Market-wide",
+                "4.8M",
+                "25.0M",
+                "2.2M",
+                "32.0M",
+                "38.0M"
+              ],
+              [
+                "Idiosyncratic",
+                "4.2M",
+                "50.0M",
+                "2.0M",
+                "56.2M",
+                "61.0M"
+              ],
+              [
+                "Combined",
+                "6.0M",
+                "50.0M",
+                "3.1M",
+                "59.1M",
+                "66.0M"
+              ]
+            ],
+            "widths": [
+              "20%",
+              "15%",
+              "15%",
+              "18%",
+              "16%",
+              "16%"
+            ]
+          },
+          "after": "Idiosyncratic ties to the workbook at every horizon: 56.2 by 30 days and 61.0 by 1 year (Commitments!D53 and G53). Day by day the run and the workbook differ only in timing: the workbook draws every calendar day, the run on business days, carrying a weekend's draws to the Monday (0.42M on Monday 5 October = three days of revolver draws) and the backstop's day-10 draw to Tuesday 13 October."
+        },
+        {
+          "type": "ilst",
+          "path": [
+            "Project",
+            "Step 4 - Results",
+            "Overview"
+          ],
+          "text": "Step 4 - Results shows the headline results by scenario: resources, net outflows, the ratio, surplus and survival horizon. The draws are inside the net outflows. No results screen yet shows flows by leaf or line, so the draws on this tab are visible only in Snowflake and Excel.",
+          "pending": {
+            "path": [
+              "Project",
+              "Step 4 - Results",
+              "Overview"
+            ],
+            "text": "Step 4 - Results, Overview, run c7281bd1 (Version 3), Idiosyncratic chosen: the headline tiles and Ratio by horizon, to show where the draws end up."
+          },
+          "capture": {
+            "menuPath": [
+              "Project",
+              "Step 4 - Results",
+              "Overview"
+            ],
+            "what": "Step 4 - Results, Overview, run c7281bd1 (Version 3), Idiosyncratic chosen: the headline tiles and Ratio by horizon, to show where the draws end up.",
+            "crop": "The headline tiles and the Ratio by horizon table; no leaf-level view exists to capture."
+          }
+        },
+        {
+          "type": "excel",
+          "text": "The Commitments tab works the draws out day by day; the Results tab carries them into the bank's outflows by horizon.",
+          "items": [
+            {
+              "image": "assets/img/unfunded-commitments-xl-daily.png",
+              "alt": "Excel Commitments A65:I81: the daily detail for days 0 to 15, table value and draw for each leaf and the total",
+              "caption": "Commitments tab, daily detail, days 0 to 15.",
+              "cells": [
+                {
+                  "cell": "Commitments!A67:I68",
+                  "holds": "Days 1 and 2: revolvers 0.14 a day, uncommitted lines 1.0 a day, 1.14 in total."
+                },
+                {
+                  "cell": "Commitments!A76:I76",
+                  "holds": "Day 10: the CP backstop table value reaches 100% and draws 50.0 (the run draws it on day 13)."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/unfunded-commitments-xl-flows.png",
+              "alt": "Excel Commitments A46:G61: the draws by leaf cumulative to each horizon, and the key total",
+              "caption": "Commitments tab, draws by horizon and the key total.",
+              "cells": [
+                {
+                  "cell": "Commitments!A50:G53",
+                  "holds": "Draws by leaf and in total: 1.1 overnight, 3.0 by 7 days, 56.2 by 30 days, 61.0 by 1 year."
+                },
+                {
+                  "cell": "Commitments!A61:G61",
+                  "holds": "Commitment draws in totals, which feed the Institution tab."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/unfunded-commitments-xl-results-flows.png",
+              "alt": "Excel Results A71:I103 (rows 72 to 80 hidden): outflows and inflows by horizon, with commitment draws",
+              "caption": "Results tab, outflows and inflows by horizon.",
+              "cells": [
+                {
+                  "cell": "Results!A90:I90",
+                  "holds": "Commitment draws: 310 undrawn, 56.2 by 30 days (18.1% of it), 61.0 by 1 year."
+                },
+                {
+                  "cell": "Results!A96:H96",
+                  "holds": "Total outflows the draws are part of: 2,403.4 by 30 days."
+                }
+              ]
+            },
+            {
+              "image": "assets/img/unfunded-commitments-xl-results-datacheck.png",
+              "alt": "Excel Results A9:G29 (some rows hidden): positions and balance by leaf, with undrawn and excluded amounts",
+              "caption": "Results tab, the data check by leaf.",
+              "cells": [
+                {
+                  "cell": "Results!A19:G21",
+                  "holds": "The three commitment leaves: one position each, balance 0, undrawn 60, 50 and 200."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "snowflake",
+          "text": "Two queries on the latest finished run (set version_name to pick the latest run on a version). R1 adds each leaf's draws up to each horizon, with the workbook row beside the Idiosyncratic rows. R2 lists the draws day by day with the weekday, which shows the weekend and holiday carry. Both start with project_id, scenario_name and version_name in params, and show the version and scenario names first.",
+          "queries": [
+            "unfunded-commitments-r-horizon",
+            "unfunded-commitments-r-daily"
+          ],
+          "after": "Default rows: R1 11 (4 scenarios × 3 leaves, less Base's backstops, which draw nothing). R2 24 (Idiosyncratic, days 1 to 30: 21 business days of revolver draws, the uncommitted lines on days 1 and 2, and the backstop on day 13).",
+          "tables": [
+            "PROJECT",
+            "PROJECT_RUN",
+            "SETUP_VERSION",
+            "PROJECT_SCENARIO",
+            "VW_SETUP_LEAF",
+            "REF_SACCOUNTSETUP",
+            "RES_LEAF_DAILY"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "title": "Sources",
+          "text": "Excel: 06-assumptions/examples/ilst-mvp-worked-example.xlsx, Commitments!A46:G61 and A65:I81, Results!A9:G29 and A71:I103. Snowflake, Demo Acme dev, project 401, setup version 1103 (Version 3) and run c7281bd1-e9ca-44bd-97ab-caa8e2bfeea7, queried 29 Dec 2026: RES_LEAF_DAILY for the Unfunded commitments leaves."
+        }
+      ]
+    }
+  ]
+}
