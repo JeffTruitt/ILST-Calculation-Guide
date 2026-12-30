@@ -487,7 +487,10 @@
       "Demo Acme pledges one position: LN002, residential mortgages (LN_RESI_MTG, account 13200), 1,282.5M at face, to FHLB001. LN_RESI_MTG carries 28% in Base; every other loan and securities leaf is 0%, in Version 2 and Version 3.",
       "The loans themselves don't change. LN002 pays the same principal and interest in every scenario; only what the FHLB will lend against it changes."
      ],
-     "formula": "Stressed FHLB capacity = reported capacity − Σ (scenario haircut − Base haircut) × pledged collateral",
+     "formula": [
+      "Stressed FHLB capacity = reported capacity − Σ (scenario haircut − Base haircut) × pledged collateral",
+      "Idiosyncratic FHLB capacity = 400.0 − (30% − 28%) × 1,282.5 = 374.35"
+     ],
      "table": {
       "columns": [
        "Scenario",
