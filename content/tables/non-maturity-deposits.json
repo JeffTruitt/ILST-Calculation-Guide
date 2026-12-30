@@ -1,0 +1,44 @@
+{
+  "tables": [
+    {
+      "name": "RES_DEPOSIT",
+      "schema": "APP_ILST_DATA",
+      "kind": "Table",
+      "row": "One row per deposit leaf per run: the balance and its insured split (no scenario).",
+      "columns": "BATCH_ID, JOB_ID, PROJECT_ID, LEAF, BALANCE, INSURED, UNINSURED, INSURED_UNKNOWN, POSITIONS",
+      "use": "Gives each deposit leaf's starting balance in a run, which the runoff, growth and early withdrawal queries multiply by the table value, and the insured split shown on the deposit Results tabs.",
+      "group": "Results",
+      "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_DEPOSIT LIMIT 100;"
+    },
+    {
+      "name": "RES_FUNDING",
+      "schema": "APP_ILST_DATA",
+      "kind": "Table",
+      "row": "One row per ranked depositor or funding counterparty per run (KIND TOP), plus the total (TOTAL) and the funding no counterparty is named for (UNATTRIBUTED).",
+      "columns": "BATCH_ID, JOB_ID, PROJECT_ID, KIND, RANK_NUM, COUNTERPARTY_ID, BALANCE, SHARE",
+      "use": "Depositor concentration: R3 on the deposit pages reads each depositor's rank and share of total funding.",
+      "group": "Results",
+      "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RES_FUNDING LIMIT 100;"
+    },
+    {
+      "name": "VW_RUN_CURVE_CELL",
+      "schema": "APP_ILST_DATA",
+      "kind": "View",
+      "row": "One row per assumption table value a run read: scenario, table (MNEMONIC), leaf, row and day key.",
+      "columns": "BATCH_ID, SCENARIO, MNEMONIC, SUBJECT_KIND, SUBJECT, LEAF, ROW_ID, KEY_NUM (blank for tables with no key, such as renewal), VALUE_NUM",
+      "use": "Shows the value the run actually used beside the value entered, in the deposit A queries.",
+      "group": "Results",
+      "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.VW_RUN_CURVE_CELL LIMIT 100;"
+    },
+    {
+      "name": "RUN_POSITION",
+      "schema": "APP_ILST_DATA",
+      "kind": "Table",
+      "row": "One row per position a run read, as staged from each position view (SOURCE_VIEW).",
+      "columns": "BATCH_ID, STAGE_SEQ, VIEW_ORD, SOURCE_VIEW (e.g. VW_DEPOSITS), ACCOUNT_NUM (as text), SEC_ID, CURR_FACE, UNDRAWN_AMOUNT, TREASURY_CONTROL, MARKET_VALUE, UNENCUMBERED, LENDABLE_VALUE, FACILITY_PLEDGED, SUB_PRODUCT, INSURED, COUNTERPARTY_ID",
+      "use": "R3 on the deposit pages lists the deposits a run read, with their insured status and depositor.",
+      "group": "Positions",
+      "sql": "-- runs as is on Demo Acme dev; change the role, warehouse and database for another environment\nUSE ROLE EDP_ILST_ROLE;\nUSE WAREHOUSE EDP_APP_ILST_WH;\n\nSELECT * FROM EDP__DEMOACME__DEV.APP_ILST_DATA.RUN_POSITION LIMIT 100;"
+    }
+  ]
+}
